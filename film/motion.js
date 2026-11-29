@@ -98,7 +98,11 @@ for (const [id, record, pace] of [[board,observed.arena.arena[0],2.23],[alternat
   replaceText(id+" .route-chip",observed.arenaSteps+" steps",arenaTime+pace+.11);
 }
 
-exchange("#run","#aa",start.aa,{y:45},{x:-77});
+exchange("#run","#setup",start.setup,{y:45},{x:-77});
+tl.fromTo("#setup .flag-config>div",{opacity:0,y:22},{opacity:1,y:0,duration:.65,stagger:.39},start.setup+1.1);
+replaceText("#flag-draft-weight","100%",start.setup+4.25);
+replaceText("#setup .flag-state","• Running",start.setup+4.25);
+exchange("#setup","#aa",start.aa,{y:45},{x:-77});
 tl.fromTo("#aa .stat",{opacity:0,y:45},{opacity:1,y:0,duration:.75,stagger:.26,ease:"power3.out"},start.aa+.47);
 tl.to("#aa .signalline",{strokeDashoffset:0,duration:1.85,stagger:.16,ease:"none"},start.aa+1.05);
 tl.fromTo("#aa .integrity",{opacity:0,x:-29},{opacity:1,x:0,duration:.61},start.aa+3.21);
@@ -116,26 +120,18 @@ tl.fromTo("#ab .abs-gain",{opacity:0,y:25},{opacity:1,y:0,duration:.72},cues.ab[
 exchange("#ab","#decision-shell",start.native,{y:37},{x:-55});
 reveal("#native",start.native+.25,{x:37},.65);
 reveal("#native-decision",start.native+.48,{x:44},.70);
-tl.fromTo("#native-decision .confidence",{opacity:.06},{opacity:1,duration:.47},start.native+2.32);
-tl.fromTo("#native-decision .confidence-dot",{opacity:0,scale:.6,transformOrigin:"center"},
-          {opacity:1,scale:1,duration:.39,ease:"back.out(1.1)"},start.native+2.83);
-
+tl.fromTo("#native-decision .fs-interval",{scaleX:0},{scaleX:1,duration:1.1,ease:"power3.out"},start.native+1.24);
+tl.fromTo("#native-decision .fs-estimate",{opacity:0,y:5},{opacity:1,y:0,duration:.55},start.native+2.05);
+tl.fromTo("#native-decision tbody tr",{opacity:.22,y:8},{opacity:1,y:0,duration:.50,stagger:.32},start.native+2.18);
 exchange("#native","#release",start.release,{x:47},{x:-55});
 exchange("#native-decision","#release-decision",start.release+.07,{x:48},{x:-49});
-tl.fromTo("#release-decision .release-block, #release-decision .arrow",
-  {opacity:.08,x:26},{opacity:1,x:0,duration:.53,stagger:1.08,ease:"power3.out"},start.release+.42);
-replaceText("#decision-status","Experiment 02 · Completed",start.release+3.33);
-tl.fromTo("#release-decision .evidence-line",{opacity:0,x:-23},{opacity:1,x:0,duration:.64},cues.release[1]-.40);
-
+tl.fromTo("#release-decision .flag-receipts>div",{opacity:.06,y:18},{opacity:1,y:0,duration:.53,stagger:1.15},start.release+1.1);
+tl.fromTo("#release-decision .flag-boot",{opacity:0,x:-23},{opacity:1,x:0,duration:.64},cues.release[1]-.40);
 exchange("#release","#sla",start.sla,{x:49},{x:-41});
 exchange("#release-decision","#sla-decision",start.sla+.10,{x:52},{x:-57});
-replaceText("#decision-status","Post-promotion · Segment active",start.sla+.53);
-tl.to("#sla-decision .network",{strokeDashoffset:0,duration:1.73,stagger:1.48,ease:"none"},start.sla+.80);
-const slaLinks=[...document.querySelectorAll("#sla-decision .network")];
-followPath(slaLinks[0],$(".standard-packet"),start.sla+2.72,1.65,.57);
-followPath(slaLinks[1],$(".strict-packet"),start.sla+4.56,1.65,.57);
-tl.fromTo("#sla-decision .sla-options .release-block",{opacity:.11,x:40},{opacity:1,x:0,duration:.62,stagger:2.03,ease:"power3.out"},start.sla+1.65);
-
+tl.fromTo("#sla-decision .flag-drawer",{x:840},{x:0,duration:.94,ease:"power3.out"},start.sla+1.1);
+tl.fromTo("#sla-decision .flag-scrim",{opacity:0},{opacity:1,duration:.8},start.sla+1.14);
+tl.fromTo("#sla-decision .flag-sla-reads",{opacity:0,y:29},{opacity:1,y:0,duration:.63},cues.sla[1]-.35);
 exchange("#decision-shell","#safety",start.safety,{x:49},{x:-42});
 tl.to("#safety .network",{strokeDashoffset:0,duration:1.74,stagger:.80,ease:"none"},start.safety+.77);
 const safetyLinks=[...document.querySelectorAll("#safety .network")];
@@ -145,11 +141,15 @@ tl.fromTo("#safety .release-block",{x:38,opacity:.12},{x:0,opacity:1,duration:.6
 tl.fromTo("#safety .stopstrip",{opacity:0,y:20},{opacity:1,y:0,duration:.64},start.safety+4.75);
 
 exchange("#safety","#agent",start.agent,{y:48},{y:-43});
-tl.fromTo("#agent .term-line",{opacity:0,x:-19},{opacity:1,x:0,duration:.5,stagger:.64},start.agent+.72);
-tl.fromTo("#agent .token-track i",{scaleX:0},{scaleX:1,duration:1.35,stagger:.55,ease:"power3.out"},start.agent+2.0);
-tl.fromTo("#agent .saving",{opacity:0,y:26},{opacity:1,y:0,duration:.61},start.agent+4.35);
-
-conceal("#agent",start.close-.12,{x:-58},.52);
+tl.fromTo("#agent .term-line",{opacity:0,x:-19},{opacity:1,x:0,duration:.52,stagger:1.44},start.agent+.82);
+tl.fromTo("#agent .tool-steps>div",{opacity:0,x:23},{opacity:1,x:0,duration:.46,stagger:1.25},cues.agent[1]-.22);
+exchange("#agent","#tokens",start.tokens,{x:55},{x:-48});
+tl.fromTo("#tokens .term-line",{opacity:0,x:-19},{opacity:1,x:0,duration:.5,stagger:1.02},start.tokens+.65);
+tl.fromTo("#tokens .token-track i",{scaleX:0},{scaleX:1,duration:1.2,stagger:2.7},start.tokens+1.8);
+tl.fromTo("#tokens .saving",{opacity:0,y:26},{opacity:1,y:0,duration:.61},start.tokens+6.15);
+exchange("#tokens","#reuse",start.reuse,{y:48},{y:-43});
+tl.fromTo("#reuse .term-line,#reuse .tool-steps>div",{opacity:0,y:16},{opacity:1,y:0,duration:.46,stagger:.51},start.reuse+.57);
+conceal("#reuse",start.close-.12,{x:-58},.52);
 tl.fromTo("#exit-film",{opacity:0},{opacity:1,duration:1.28,ease:"sine.inOut"},start.close-.56);
 tl.to("#camera-shade",{opacity:1,duration:1.28,ease:"sine.inOut"},start.close-.56);
 reveal("#close",start.close+.13,{x:37},.84);
@@ -158,13 +158,16 @@ tl.fromTo("#close .command",{opacity:0,y:22},{opacity:1,y:0,duration:.57},start.
 for (const [at, section, footer] of [
   [runTime,"INFERENCE ROUTING","RECONSTRUCTED FROM RECORDED REQUESTS"],
   [arenaTime,"HEAD-TO-HEAD","REPLAY OF A RECORDED ARENA MATCH"],
+  [start.setup,"EXPERIMENT SETUP","REBUILT FLAGSMITH 2.295.2 DASHBOARD"],
   [start.aa,"A/A CALIBRATION","NATIVE CALIBRATION RESULTS"],
   [start.ab,"A/B EXPERIMENT","ONE REQUEST PER SIMULATED IDENTITY"],
   [start.native,"BAYESIAN SCORECARD","VISUALIZATION OF NATIVE FLAGSMITH RESULTS"],
   [start.release,"LIVE PROMOTION","RECONSTRUCTED FROM OPERATOR AND SERVING RECEIPTS"],
   [start.sla,"SEGMENT POLICY","OBSERVED POST-PROMOTION REQUESTS"],
   [start.safety,"GUARDRAILS","SEPARATE LOCAL SAFETY REHEARSAL"],
-  [start.agent,"OPERATOR WORKFLOW","MEASURED TOOL OUTPUT WITH THE SAME EVIDENCE"],
+  [start.agent,"OPERATOR WORKFLOW","CLI V2 · HUMAN APPROVAL · SERVING READBACK"],
+  [start.tokens,"TRACK 04 · TOKEN EFFICIENCY","ONE NATIVE SCORECARD READ · REPRODUCIBLE MEASUREMENT"],
+  [start.reuse,"TRACK 03 · OPEN SOURCE","MODEL · VERIFIER · FALLBACK · FLAGSMITH KEY"],
   [start.close,"OPEN SOURCE","FLAGSMITH · TOGGLE WARS"],
 ]) {
   replaceText("#section-name",section,at-.12);
@@ -176,7 +179,8 @@ for (const [from,to,at] of [
   ["#intro-request .copy","#intro-brand .copy",cues.hook[2]-.10],
   ["#intro-brand .copy","#run-copy .copy",runTime+.04],
   ["#run-copy .copy","#arena-copy .copy",arenaTime],
-  ["#arena-copy .copy","#aa .wide",start.aa],
+  ["#arena-copy .copy","#setup .wide",start.setup],
+  ["#setup .wide","#aa .wide",start.aa],
   ["#aa .wide","#cohort .wide",start.ab],
   ["#cohort .wide","#ab .wide",scoreTime],
   ["#ab .wide","#native .wide",start.native+.12],
@@ -184,7 +188,9 @@ for (const [from,to,at] of [
   ["#release .wide","#sla .wide",start.sla],
   ["#sla .wide","#safety .wide",start.safety],
   ["#safety .wide","#agent .wide",start.agent],
-  ["#agent .wide","#close .copy",start.close+.04],
+  ["#agent .wide","#tokens .wide",start.tokens],
+  ["#tokens .wide","#reuse .wide",start.reuse],
+  ["#reuse .wide","#close .copy",start.close+.04],
 ]) cleanHeading(from,to,at);
 for (const at of [runTime, start.ab, start.native, start.close]) {
   tl.fromTo(".sweep",{x:-1250,opacity:0},{x:0,opacity:.40,duration:.37,ease:"power2.in"},at-.30);

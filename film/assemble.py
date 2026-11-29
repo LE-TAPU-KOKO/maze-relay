@@ -16,15 +16,18 @@ ROOT = HERE.parent
 EVIDENCE = ROOT / "evidence"
 ASSETS = HERE / "assets"
 
+from film import dashboard
+
 def read(path):
     return json.loads(path.read_text(encoding="utf-8-sig"))
 
 def prepare(train):
-    sys.path.insert(0, str(ROOT))
     from harness.tasks import grid_id, shortest
     (ASSETS / "vendor").mkdir(parents=True, exist_ok=True)
     shutil.copytree(ROOT / "web/fonts", ASSETS / "fonts", dirs_exist_ok=True)
     shutil.copy2(ROOT / "web/mark.svg", ASSETS / "mark.svg")
+    subprocess.run(["ffmpeg","-v","error","-y","-i",str(EVIDENCE/"media/running-dashboard.png"),
+                    "-vf","crop=26:26:7:13","-frames:v","1",str(ASSETS/"flagsmith-mark.png")],check=True)
     for src in ("gsap/dist/gsap.min.js", "three/build/three.module.js", "three/build/three.core.js"):
         shutil.copy2(HERE / "node_modules" / src, ASSETS / "vendor" / Path(src).name)
     fixture = read(HERE / "request-paths.json")
@@ -129,16 +132,6 @@ def block(label, value, extra="", message=""):
     return (f'<div class="release-block {extra}"><span class="caption">{label}</span><b>{value}</b>'
             f'{f"<p>{message}</p>" if message else ""}</div>')
 
-def interval_chart(inf):
-    marks = [-5,0,10,20,30,35]
-    x = lambda percent: (percent+5)*19.4+30
-    ticks = "".join(f'<line x1="{x(p)}" x2="{x(p)}" y1="44" y2="162"/><text x="{x(p)}" y="192" text-anchor="middle">{p}%</text>' for p in marks)
-    low, high, point = (100*inf[f] for f in ("ci_low", "ci_high", "lift"))
-    return f'''<svg class="interval" viewBox="0 0 836 205" aria-label="Relative lift and 95 percent credible interval">
-    <text x="30" y="26">95% credible interval · +{low:.1f}% to +{high:.1f}%</text>{ticks}
-    <line x1="30" x2="806" y1="162" y2="162"/><line class="confidence" x1="{x(low):.2f}" x2="{x(high):.2f}" y1="113" y2="113"/>
-    <circle class="confidence-dot" cx="{x(point):.2f}" cy="113" r="10"/></svg>'''
-
 def decision_state(id, inner):
     return f'<section id="{id}-decision" class="decision-state">{inner}</section>'
 
@@ -204,28 +197,15 @@ def visuals():
       '<div class="score-view"><div class="score-head"><span class="row-name">TIMELY VERIFIED RATE</span><div class="ticks">'+"".join(f"<span>{k}%</span>" for k in (0,25,50,75,100))+"</div></div>"+
       occurrence("Sapient HRM",ab["arms"][0],"#94c7ff")+occurrence("LoopedWSP",ab["arms"][1],"#d6ff89")+
       f'<div class="abs-gain"><strong>+{ab["absolute_gain_pp"]:.2f} pp</strong><span>Observed absolute gain · 800 receipts reconciled</span></div></div>')
-    native_card=decision_state("native",f'''
-      <div class="native-flex"><div class="native-big"><span class="caption">RELATIVE LIFT</span><strong>+{native["lift"]*100:.1f}%</strong>
-      <p>&gt;99.99% candidate win probability</p></div>{interval_chart(native)}</div>
-      <div class="evidence-line"><span>406 control · 394 candidate</span><strong>{ab["excluded"]} excluded identities</strong></div>''')
-    release_card=decision_state("release",
-      '<div class="release-flow">'+block("BEFORE · CONTROL","Sapient HRM")+'<span class="arrow">→</span>'+
-      block("APPROVED DIGEST", escape(promoted["approved_change"][:7])+"…","center")+'<span class="arrow">→</span>'+
-      block("AFTER · STANDARD","LoopedWSP")+
-      f'</div><div class="evidence-line"><span>Same participant · same maze</span><strong>Same boot · {escape(after["boot"])}</strong></div>')
-    sla_card=decision_state("sla",f'''
-      <div class="sla-diagram"><svg viewBox="0 0 1570 295" preserveAspectRatio="none" aria-hidden="true">
-      <path class="network" pathLength="1" d="M380 150 H480 C565 150 560 78 700 78 H1050"/>
-      <path class="network alt" pathLength="1" d="M380 150 H480 C565 150 560 223 700 223 H1050"/>
-      <circle r="6" class="packet standard-packet"/><circle r="6" class="packet strict-packet"/></svg>
-      {block("FLAGSMITH TRAIT","sla_ms","center","Threshold at 1,500 ms")}
-      <div class="sla-options">{block("STANDARD · 20 S","LoopedWSP","",f"{sla[0]['ms']:,.0f} ms · verified")}
-      {block("STRICT · 1.25 S","Sapient HRM","",f"{sla[1]['ms']:,.0f} ms · verified")}</div></div>
-      <div class="evidence-line"><span>Same participant · same maze</span><strong>&lt;1,500 ms → HRM</strong></div>''')
+    setup=scene("setup",title("Native configuration","Start at zero. Choose the event.",
+          "Flagsmith owns the eligible segment, keyed variant and allocation.")+
+          '<article class="pane decision-card flag-slot">'+dashboard.setup()+'</article>')
+    native_card=decision_state("native",dashboard.analysis(ab,native))
+    release_card=decision_state("release",dashboard.release(ab,promoted["approved_change"],after["boot"]))
+    sla_card=decision_state("sla",dashboard.segment(sla[0],sla[1]))
     decision = ('<div id="decision-shell" class="decision-shell">' +
-        "".join(scene(id, t) for id,t in zip(("native","release","sla"),decision_names()))+
-        '<article class="pane decision-card"><div class="pane-head"><span><i></i>Flagsmith / solver_route</span>'+
-        '<b id="decision-status">Experiment 02 · Running</b></div><div class="decision-content">'+native_card+release_card+sla_card+
+        "".join(scene(id,t) for id,t in zip(("native","release","sla"),decision_names()))+
+        '<article class="pane decision-card flag-slot"><div class="decision-content">'+native_card+release_card+sla_card+
         '</div></article></div>')
     safety=scene("safety",title("Safety rehearsal","Contain the affected cohort.","The local rehearsal exercised the segment and global stop with real requests.")+'''
       <div class="safety-stage"><svg class="safety-svg" viewBox="0 0 1652 440" preserveAspectRatio="none" aria-hidden="true">
@@ -236,25 +216,48 @@ def visuals():
       '<div class="sla-options">'+block("CLEAN","Model served","clean")+block("SHIFTED","Verified rescue","shifted")+
       '</div><div class="stopstrip"><b>GLOBAL STOP</b> One flag bypasses model dispatch for all cohorts.</div></div>')
     raw, compact = [footprint[k]["tokens"] for k in ("unfiltered", "projected")]
-    tool=scene("agent",title("Reusable operator workflow","Bring your own model.","Docker Compose · Flagsmith CLI v2 · Agent Skill")+
-      f'''<div class="tools-stage"><div class="pane terminal"><div class="pane-head"><span><i></i>Operator CLI</span><b>Local environment</b></div>
+    tool=scene("agent",title("Track 04 · Flagsmith Agent Skill","From evidence to approved change.",
+                "A complete release job using the native CLI v2 and API.")+"""
+      <div class="tools-stage workflow-tools"><div class="pane terminal"><div class="pane-head"><span><i></i>Model rollout skill</span><b>CLI v2</b></div>
       <div class="content"><div class="term-line"><b>$</b> python -m ops.agent inspect</div>
-      <div class="term-line">solver_route → review digest</div><div class="term-line">approve → verify serving</div></div></div>
-      <div class="token-side"><span class="caption">Native result inspection</span><div class="token-row"><div class="token-track"><i style="--value:100%;--color:#94c7ff"></i></div><span>{raw}</span></div>
+      <div class="term-line"><b>$</b> python -m ops.rollout promote</div>
+      <div class="term-line status-line">Approval required · stale approval refused</div>
+      <div class="term-line">Apply reviewed digest → verify serving</div></div></div>
+      <div class="tool-steps"><div><b>01</b> Inspect native evidence</div><div><b>02</b> Plan the flag change</div>
+      <div><b>03</b> Ask for approval</div><div><b>04</b> Verify the same-boot route</div></div></div>""")
+    tokens=scene("tokens",title("Measured context cost","431 → 144 tokens.",
+             "One native scorecard read. Identical arm counts, conversions and inference.")+f"""
+      <div class="tools-stage token-demo"><div class="pane terminal"><div class="pane-head"><span><i></i>Flagsmith API · CLI v2</span><b>--jq projection</b></div>
+      <div class="content"><div class="term-line"><b>$</b> python -m ops.agent footprint</div>
+      <div class="term-line">full response &nbsp;&nbsp; {footprint["unfiltered"]["bytes"]:,} bytes</div>
+      <div class="term-line">projected &nbsp;&nbsp;&nbsp;&nbsp;&nbsp; {footprint["projected"]["bytes"]:,} bytes</div>
+      <div class="term-line status-line">facts_equal = true</div></div></div>
+      <div class="token-side"><span class="caption">o200k_base · serialized tool output</span>
+      <div class="token-row"><div class="token-track"><i style="--value:100%;--color:#94c7ff"></i></div><span>{raw}</span></div>
       <div class="token-row"><div class="token-track"><i style="--value:{100*compact/raw:.4f}%;--color:#d6ff89"></i></div><span>{compact}</span></div>
-      <div class="saving">−{footprint["saved_percent"]:.1f}%</div><div class="tokens-note">Tool-response tokens · equivalent facts</div></div></div>''')
+      <div class="saving">−{footprint["saved_percent"]:.1f}%</div><div class="tokens-note">Tool-response tokens for this read</div></div></div>""")
+    reuse=scene("reuse",title("Track 03 · Self-hosted release harness","Bring your own model.",
+               "One local stack with an explicit task contract.")+"""
+      <div class="tools-stage reuse-demo"><div class="pane terminal"><div class="pane-head"><span><i></i>Local Compose stack</span><b>Linux / amd64</b></div>
+      <div class="content"><div class="term-line"><b>$</b> docker compose up -d --build</div>
+      <div class="term-line">flagsmith &amp; task processor</div><div class="term-line">postgres · connected warehouse</div>
+      <div class="term-line">maze-relay · FastAPI model workers</div></div></div>
+      <div class="tool-steps"><div><b>01</b> Model adapter</div><div><b>02</b> Independent verifier</div>
+      <div><b>03</b> Fallback policy</div><div><b>04</b> Keyed Flagsmith value</div></div></div>""")
     close=scene("close",'''<div class="copy hero-copy"><div class="kicker">Open source · Flagsmith</div><h2>Maze Relay.</h2>
       <p>Ship the model that earns the traffic.</p><div class="command">docker compose up -d --build</div>
       <div class="link">github.com/LE-TAPU-KOKO/maze-relay</div></div>''')
     motion_data={"capture":activated,"arena":arena,"arenaSteps":len(paths[chosen["arena"]["hrm"]])-1,"runSteps":len(paths[chosen["control"]])-1}
-    return intro+run+aa_graphics+cohort+ab_graphics+decision+safety+tool+close, motion_data
+    return intro+run+setup+aa_graphics+cohort+ab_graphics+decision+safety+tool+tokens+reuse+close, motion_data
 
 def main():
     total, starts, cues, audio_clips, captions = make_audio(read(HERE / "timeline.json"))
+    if total >= 180:
+        raise ValueError("Submission film must be under three minutes")
     stage, observed = visuals()
     data=json.dumps({"total":total,"starts":starts,"cues":cues,"observed":observed},ensure_ascii=False)
     html=f'''<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Maze Relay | Routing in motion</title>
-    <link rel="stylesheet" href="motion.css"><script src="assets/vendor/gsap.min.js"></script></head><body>
+    <link rel="stylesheet" href="motion.css"><link rel="stylesheet" href="flagsmith.css"><script src="assets/vendor/gsap.min.js"></script></head><body>
     <main id="root" data-composition-id="main" data-width="1920" data-height="1080" data-duration="{total:.3f}" data-start="0">
     <div class="backdrop"></div><div class="grain"></div>
     <video muted playsinline id="intro-film" class="clip hero-video" data-start="0" data-duration="13.000" data-track-index="1" data-has-audio="false" src="assets/maze-cinema.mp4"></video>

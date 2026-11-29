@@ -4,7 +4,7 @@ Maze Relay is a self-hosted Flagsmith release harness for model inference. A par
 
 **On 800 held-out mazes, LoopedWSP solved 394 of 394 requests within 20 seconds. Sapient HRM solved 331 of 406.** The observed gain was 18.47 percentage points. The trade-off was higher p95 request latency, 1.92 seconds versus 0.99 seconds. With operator approval, Experiment 2 completed at `weight_written` (`LoopedWSP`), rolling it out to 100% of standard traffic without a server restart. Post-promotion, a Flagsmith segment override (`sla_ms < 1500`) routes strict-latency traffic back to Sapient HRM (`750 ms`, verified) while standard requests use LoopedWSP (`1.34–1.36 s`, verified). [Native results](evidence/ab-native-results.json) · [Reconciled report](evidence/ab-summary.json) · [Promotion receipt](evidence/promotion.json) · [SLA routing proof](evidence/sla-routing.json) · [Protocol](evidence/protocol.json)
 
-[![Watch Maze Relay’s 1:59 launch film](evidence/launch-cover.jpg)](evidence/maze-relay-demo.mp4)
+[![Watch Maze Relay’s 2:38 launch film](evidence/launch-cover.jpg)](evidence/maze-relay-demo.mp4)
 
 The film reconstructs the request paths, Bayesian scorecard and routing changes from the original evidence. [Launch film](evidence/maze-relay-demo.mp4) · [Captions](evidence/walkthrough.vtt) · [Editable film source](film/README.md) · [Native Bayesian scorecard](evidence/media/bayesian-analysis.png) · [800 request receipts](evidence/ab-receipts.csv)
 

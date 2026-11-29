@@ -38,81 +38,117 @@ The arena runs both models on the same
 board. Those head-to-head results stay outside
 the experiment.
 
-00:00:34.837 --> 00:00:37.697
+00:00:34.837 --> 00:00:37.918
+We started with zero traffic. Then we selected a
+
+00:00:37.918 --> 00:00:42.282
+keyed multivariate flag, a verified-solve
+metric, and an even split.
+
+00:00:43.222 --> 00:00:46.082
 First we calibrated the system. Two identical
 
-00:00:37.697 --> 00:00:40.938
+00:00:46.082 --> 00:00:49.323
 arms, two hundred mazes, every solve accounted
 for.
 
-00:00:41.878 --> 00:00:45.095
+00:00:50.263 --> 00:00:53.480
 Then we sent eight hundred held-out mazes
 through the
 
-00:00:45.095 --> 00:00:48.918
+00:00:53.480 --> 00:00:57.303
 live inference API, with one request per
 simulated participant.
 
-00:00:49.238 --> 00:00:53.453
+00:00:57.623 --> 00:01:01.838
 HRM verified three hundred thirty-one of four
 hundred six.
 
-00:00:53.453 --> 00:00:58.177
+00:01:01.838 --> 00:01:06.562
 Looped WSP verified all three hundred ninety-
 four assigned mazes.
 
-00:00:58.497 --> 00:01:03.361
+00:01:06.882 --> 00:01:11.746
 The candidate needed zero rescues. Its tail
 latency was almost twice as high.
 
-00:01:04.301 --> 00:01:07.810
+00:01:12.686 --> 00:01:16.196
 Flagsmith’s own Bayesian engine reported twenty-
 two point
 
-00:01:07.810 --> 00:01:11.320
+00:01:16.196 --> 00:01:19.705
 seven percent relative lift. Here’s the native
 scorecard.
 
-00:01:12.260 --> 00:01:16.432
+00:01:20.645 --> 00:01:24.817
 An operator approved the change through the
 Flagsmith CLI.
 
-00:01:16.432 --> 00:01:20.388
+00:01:24.817 --> 00:01:28.773
 The next standard request moved from HRM to
 Looped WSP.
 
-00:01:20.708 --> 00:01:23.951
+00:01:29.093 --> 00:01:32.336
 Same participant. Same maze. Same server
 process.
 
-00:01:24.891 --> 00:01:28.690
+00:01:33.276 --> 00:01:37.075
 Now tighten the deadline. Below fifteen hundred
 milliseconds,
 
-00:01:28.690 --> 00:01:31.867
+00:01:37.075 --> 00:01:40.252
 a Flagsmith segment sends that request back to
 HRM.
 
-00:01:32.187 --> 00:01:35.494
+00:01:40.572 --> 00:01:43.879
 The same board. A different policy. Two real
 responses.
 
-00:01:36.434 --> 00:01:39.941
+00:01:44.819 --> 00:01:48.326
 If a cohort shifts, Flagsmith can contain it
 while healthy
 
-00:01:39.941 --> 00:01:43.751
+00:01:48.326 --> 00:01:52.136
 traffic keeps running. A global switch can stop
 model dispatch.
 
-00:01:44.691 --> 00:01:48.470
+00:01:53.076 --> 00:01:56.855
 Bring your own model. Start with Docker Compose.
 The rollout
 
-00:01:48.470 --> 00:01:52.563
+00:01:56.855 --> 00:02:00.948
 skill reads focused CLI results and asks before
 changing traffic.
 
-00:01:53.503 --> 00:01:56.426
+00:02:01.268 --> 00:02:04.951
+The skill keeps the decisions small. Read the
+evidence, draft
+
+00:02:04.951 --> 00:02:08.393
+the change, then stop for approval before the
+CLI writes.
+
+00:02:09.333 --> 00:02:12.397
+For this scorecard, the same counts and
+inference went
+
+00:02:12.397 --> 00:02:16.709
+from four hundred thirty-one tool-response
+tokens to one hundred forty-four.
+
+00:02:16.709 --> 00:02:20.170
+That’s a sixty-six point six percent reduction
+for this read.
+
+00:02:21.110 --> 00:02:26.919
+The local starter includes the Flagsmith
+dashboard, task processor, PostgreSQL warehouse,
+and both
+
+00:02:26.919 --> 00:02:31.009
+model workers. New tasks plug in a model, a
+verifier, and a fallback.
+
+00:02:31.949 --> 00:02:34.872
 Maze Relay. Ship the model that earns the
 traffic.

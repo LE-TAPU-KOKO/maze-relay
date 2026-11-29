@@ -25,3 +25,4 @@
 .sweep{position:absolute;top:134px;bottom:117px;left:134px;right:134px;pointer-events:none;opacity:0;background:linear-gradient(90deg,transparent,#aaf77f25,transparent);transform-origin:center;z-index:20}
 
 .packet{opacity:0;fill:var(--lime)}.strict-packet{fill:var(--sky)}.rescue-packet{fill:var(--amber)}
+.flag-slot.decision-card{top:260px;height:550px;padding:0;border:0;overflow:hidden}.flag-slot .decision-content{inset:0}.flag-slot .decision-state{inset:0}.flag-slot .decision-state .flag-ui{height:100%}.tool-steps{font:27px var(--mono);color:#d1e0d6}.tool-steps>div{border-bottom:1px solid #466052;padding:23px 0}.tool-steps b{color:var(--lime);font-size:20px;margin-right:14px}.term-line.status-line{color:#d6ff89}.workflow-tools .terminal .content{font-size:24px}.token-demo .terminal .content{font-size:28px}

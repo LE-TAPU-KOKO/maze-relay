@@ -1,6 +1,6 @@
 # Maze Relay launch film
 
-This is the editable source for the [1:59 launch film](../evidence/maze-relay-demo.mp4). HyperFrames renders one continuous composition. GSAP animates the verified routes, study outcomes, Bayesian interval and release policy. Three.js supplies the opening and closing camera moves. Kokoro provides the narration.
+This is the editable source for the [2:38 launch film](../evidence/maze-relay-demo.mp4). HyperFrames renders one continuous composition. GSAP animates the verified routes, study outcomes, Bayesian interval and release policy. Three.js supplies the opening and closing camera moves. Kokoro provides the narration. The Flagsmith experiment layout, Analysis scorecard and Segment Overrides drawer are rebuilt from the archived 2.295.2 captures. The dedicated token comparison uses the recorded 431 and 144 token payloads.
 
 Every experiment, scorecard and routing view in the film is redrawn. `request-paths.json` contains redacted path indices exported from the original local request ledger. It references the published request IDs and omits raw grids, private identities and credentials. The matching Maze-Hard fixture is loaded by its hash and verified before animation. Route drawing is paced for the edit. The labeled latency values come from the original requests. The [original recordings and captures](../evidence/media) remain independently available.
 
@@ -11,15 +11,15 @@ Use Node.js 24, Python 3.12, FFmpeg with libx264, NumPy, and Playwright Chromium
 ```sh
 npm ci --prefix film
 python -m playwright install chromium
-python film/assemble.py --prepare .local/references/maze-30x30/train.csv
+python -m film.assemble --prepare .local/references/maze-30x30/train.csv
 python film/voice.py
 python film/render_maze.py
-python film/assemble.py
+python -m film.assemble
 cd film
 npm run check -- --json
 npm run preview
-npm run render -- -f 30 -q looks --strict -o renders/maze-relay-continuous.mp4
-ffmpeg -i renders/maze-relay-continuous.mp4 -i captions.vtt -map 0:v -map 0:a -map 1:s -c:v copy -c:a aac -af loudnorm=I=-16:TP=-1.5:LRA=8 -c:s mov_text -metadata:s:s:0 language=eng -movflags +faststart ../evidence/maze-relay-demo.mp4
+npm run render -- -f 30 -q looks --strict -o renders/maze-relay-submission.mp4
+ffmpeg -i renders/maze-relay-submission.mp4 -i captions.vtt -map 0:v -map 0:a -map 1:s -c:v copy -c:a aac -af loudnorm=I=-16:TP=-1.5:LRA=8 -c:s mov_text -metadata:s:s:0 language=eng -movflags +faststart ../evidence/maze-relay-demo.mp4
 ```
 
 Edit narration in `script.json`, choreography in `motion.js`, visual components in `assemble.py` and `motion.css`, and the bookend camera in `maze.mjs`. The optional `export_paths.py` script regenerates the redacted path indices from the original local ledger. The checked-in fixture is sufficient to render the film. Copy `captions.vtt` to `evidence/walkthrough.vtt` to update the standalone captions.

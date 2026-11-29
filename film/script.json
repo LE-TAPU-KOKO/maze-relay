@@ -35,6 +35,11 @@
     "The arena runs both models on the same board. Those head to head results stay outside the experiment."
   ],
   [
+    "setup",
+    "We started with zero traffic. Then we selected a keyed multivariate flag, a verified-solve metric, and an even split.",
+    "We started with zero traffic. Then we selected a keyed multi-variate flag, a verified solve metric, and an even split."
+  ],
+  [
     "aa",
     "First we calibrated the system. Two identical arms, two hundred mazes, every solve accounted for.",
     "First we calibrated the system. Two identical arms, two hundred mazes, every solve accounted for."
@@ -88,6 +93,21 @@
     "agent",
     "Bring your own model. Start with Docker Compose. The rollout skill reads focused CLI results and asks before changing traffic.",
     "Bring your own model. Start with Docker Compose. The rollout skill reads focused C L I results and asks before changing traffic."
+  ],
+  [
+    "agent",
+    "The skill keeps the decisions small. Read the evidence, draft the change, then stop for approval before the CLI writes.",
+    "The skill keeps the decisions small. Read the evidence, draft the change, then stop for approval before the C L I writes."
+  ],
+  [
+    "tokens",
+    "For this scorecard, the same counts and inference went from four hundred thirty-one tool-response tokens to one hundred forty-four. That’s a sixty-six point six percent reduction for this read.",
+    "For this scorecard, the same counts and inference went from four hundred thirty one tool response tokens to one hundred forty four. That's a sixty six point six percent reduction for this read."
+  ],
+  [
+    "reuse",
+    "The local starter includes the Flagsmith dashboard, task processor, PostgreSQL warehouse, and both model workers. New tasks plug in a model, a verifier, and a fallback.",
+    "The local starter includes the Flagsmith dashboard, task processor, Postgres warehouse, and both model workers. New tasks plug in a model, a verifier, and a fallback."
   ],
   [
     "close",
