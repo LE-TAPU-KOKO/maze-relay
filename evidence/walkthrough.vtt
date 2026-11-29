@@ -1,22 +1,22 @@
 WEBVTT
 
-00:00:00.700 --> 00:00:18.769
-AI labs hit the same wall every release: offline evals pass until live traffic brings weird edge cases or tight latency budgets. Maze Relay lets teams deploy, gate, and hot-swap models behind one endpoint, powered natively by open-source Flagsmith.
+00:00:00.700 --> 00:00:18.876
+AI labs hit the same wall every release: offline benchmarks look clean until live traffic brings weird edge cases or tight latency budgets. Maze Relay lets teams deploy, gate, and hot-swap models behind one live service, powered natively by open-source Flagsmith.
 
-00:00:19.519 --> 00:00:40.810
+00:00:19.626 --> 00:00:40.810
 Each incoming maze gets a Flagsmith identity, traits, and variant, verified at every step. In 1v1 Arena mode, Sapient HRM and LoopedWSP race the same board simultaneously, with experiment enrollment bypassed so match traffic stays out of A/B telemetry.
 
-00:00:41.560 --> 00:01:01.016
-Delete Flagsmith and routing halts: every gate and segment rule lives inside Flagsmith. A 200-maze A/A calibration proved split parity first: 101/101 control vs 99/99 replica, 50% win probability.
+00:00:41.560 --> 00:01:03.917
+Delete Flagsmith and routing halts: every gate and segment rule lives inside Flagsmith. A 200-maze A/A calibration across LoopedWSP replicas proved split parity first: 101/101 control vs 99/99 replica, 50% win probability.
 
-00:01:01.766 --> 00:01:39.157
+00:01:04.667 --> 00:01:42.677
 800-maze A/B release study: Sapient HRM solved 331/406 (81.53%, 75 rescues, p95 0.99 s), while LoopedWSP solved 394/394 (100.00%, 0 rescues, p95 1.92 s). Flagsmith Bayesian analysis: +22.7% relative lift at >99.99% win probability.
 
-00:01:39.957 --> 00:02:06.346
+00:01:43.477 --> 00:02:09.717
 CLI v2 compact envelopes cut inspection cost from 431 to 144 tokens (66.6% savings). Exact digest approval (ec70ac758a91cf79) closes Experiment 2 and hot-swaps live traffic to LoopedWSP with zero restart.
 
-00:02:07.096 --> 00:02:34.680
+00:02:10.467 --> 00:02:41.672
 Weighted terrains, larger grids, shifted cohorts, and load bursts hit deterministic fallbacks or Flagsmith's global kill switch. At 20 s SLA, Flagsmith serves LoopedWSP (1359 ms); switching to Strict 1.25 s triggers the sla_ms < 1500 segment override and routes that participant back to Sapient HRM (750 ms).
 
-00:02:35.430 --> 00:02:50.171
+00:02:42.422 --> 00:02:57.163
 Any model swaps in via a 3-line adapter (including non-maze tasks like reverse spelling), backed by our agent skill and zero-config Docker Compose stack.
