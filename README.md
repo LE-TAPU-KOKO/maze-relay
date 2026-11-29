@@ -6,7 +6,7 @@ Maze Relay is a self-hosted Flagsmith release harness for model inference. A par
 
 [![Watch Maze Relay’s 1:59 launch film](evidence/launch-cover.jpg)](evidence/maze-relay-demo.mp4)
 
-[Launch film](evidence/maze-relay-demo.mp4) · [Captions](evidence/walkthrough.vtt) · [Editable film source](film/README.md) · [Native Bayesian scorecard](evidence/media/bayesian-analysis.png) · [800 request receipts](evidence/ab-receipts.csv)
+The film reconstructs the request paths, Bayesian scorecard and routing changes from the original evidence. [Launch film](evidence/maze-relay-demo.mp4) · [Captions](evidence/walkthrough.vtt) · [Editable film source](film/README.md) · [Native Bayesian scorecard](evidence/media/bayesian-analysis.png) · [800 request receipts](evidence/ab-receipts.csv)
 
 ![Maze Relay showing the assigned model and its shadow solving the same maze](evidence/console.png)
 

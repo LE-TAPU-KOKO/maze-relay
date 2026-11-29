@@ -1,15 +1,12 @@
 # Maze Relay launch film
 
-The film follows a single question. Which model should serve this request? Open on a generated three-dimensional maze, move into the console where the same problem runs for real, then return to the geometry after the decision.
+The film follows one question. Which model should serve this request? The camera opens on a Three.js maze, finds the same board in recorded inference, and returns to the maze after the rollout.
 
-- 1920 × 1080 at 30 fps. Target 115–145 seconds. Rec. 709 MP4, narrated and captioned.
-- Generated shots use monochrome graphite, lime signal paths and blue for HRM. Real interface shots retain the original palette. All reconstructed telemetry has an evidence or receipt label.
-- Typed claims occupy one or two lines. Per-shot hierarchy favors one large decision, one supporting value, and evidence.
-- Ban rotating product screenshots, fake controls, captions over evidence, synthetic native numbers, market-size claims, and long static chapter cards.
-- Opening camera drops across a 3D maze. Transition follows the path into genuine console footage.
-- Product action shows a submitted maze, assignment inspector, and actual head-to-head replay. A small receipt panel makes original 1440 × 900 captures legible without changing them.
-- A/A becomes two instrument traces, followed by an A/B comparison with calibrated axes and a separate native scorecard shot.
-- Promotion uses the recorded Flagsmith change and before/after receipts. A surviving latency override is visible on the real feature dashboard and verified by the runtime.
-- Safety and agent slides visualize actual decision/readback order. One command and the project mark close the film.
-
-The narration drives the edit. A low original pulse builds under the hook, drops under the policy cuts and resolves under the mark. Cue changes are timed by rendered speech duration.
+- 1920 × 1080 at 30 fps. A 119-second narrated MP4 with optional English captions.
+- Persistent brand and progress rail bridge the console, study and decision. Graphite backgrounds carry lime for the selected path, blue for HRM and amber for rescue.
+- One full-size maze panel splits into two at the arena reveal. Replay verified paths from the archived request ledger and show the recorded inference times. Draw speed follows the edit.
+- The 800 study receipts appear in schedule order as individual tiles before the solve-rate comparison. Draw the credible interval from the native result and preserve its scale.
+- Keep the same Flagsmith decision panel mounted through the native result, approved promotion and latency segment. Show the approval digest prefix and the verified process boot ID.
+- Use packet motion to follow standard, strict, clean and shifted routes through the corresponding policy.
+- Rebuild the product-facing views from evidence. Raw recordings stay available as references. The only video layers in the timeline are the generated Three.js bookends.
+- The narration determines each reveal. Keep the original low pulse under speech and accent the stage transitions.
