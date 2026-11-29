@@ -12,8 +12,12 @@ class Task:
 
 async def serve(*, sdk, flags, feature, identity, traits, allow_enrollment, claim,
                 workers, task, payload, proof, deadline, receipt, persist):
-    flag=flags.get_flag(feature)
-    exp=flag.experiment
+    try:
+        flag=flags.get_flag(feature)
+    except Exception:
+        receipt.update(status="complete",served="rescue",reason="route_unavailable",path=task.fallback(payload,proof))
+        return
+    exp=getattr(flag,"experiment",None)
     if allow_enrollment and exp and exp.in_experiment and claim(str(exp.id),identity,receipt["id"]):
         try:
             flag=await asyncio.to_thread(sdk.get_experiment_flag,feature,identity,traits)
@@ -24,7 +28,7 @@ async def serve(*, sdk, flags, feature, identity, traits, allow_enrollment, clai
         if flag.experiment and flag.experiment.in_experiment and flag.variant:
             receipt.update(enrolled=True,experiment=flag.experiment.id)
     key=flag.value
-    receipt.update(assigned=key,variant=flag.variant or "default")
+    receipt.update(assigned=key,variant=getattr(flag,"variant",None) or "default")
     persist(receipt)
     if flag.enabled and key in workers:
         result=await workers[key].infer(payload,deadline)

@@ -1,0 +1,62 @@
+{
+  "scope": "isolated Docker rehearsal, zero A/B enrollment",
+  "same_boot": true,
+  "stale_approval_refused": true,
+  "before": [
+    {
+      "profile": "standard",
+      "boot": "a7a3d471b99a",
+      "route": "wsp",
+      "variant": "weight_written",
+      "reason": "flagsmith_route",
+      "traffic": "clean",
+      "sla_ms": 20000
+    },
+    {
+      "profile": "strict",
+      "boot": "a7a3d471b99a",
+      "route": "hrm",
+      "variant": "control",
+      "reason": "flagsmith_route",
+      "traffic": "clean",
+      "sla_ms": 1250
+    }
+  ],
+  "after": [
+    {
+      "profile": "standard",
+      "boot": "a7a3d471b99a",
+      "route": "hrm",
+      "variant": "control",
+      "reason": "flagsmith_route",
+      "traffic": "clean",
+      "sla_ms": 20000
+    },
+    {
+      "profile": "strict",
+      "boot": "a7a3d471b99a",
+      "route": "hrm",
+      "variant": "control",
+      "reason": "flagsmith_route",
+      "traffic": "clean",
+      "sla_ms": 1250
+    }
+  ],
+  "native_readback": {
+    "enabled": true,
+    "value": {
+      "type": "string",
+      "value": "hrm"
+    },
+    "variants": [
+      {
+        "id": 2,
+        "weight": 0
+      }
+    ]
+  },
+  "historical": {
+    "rollout_decision": "variant",
+    "status": "completed"
+  }
+}

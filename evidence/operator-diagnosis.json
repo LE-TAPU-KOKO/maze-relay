@@ -1,0 +1,61 @@
+{
+  "feature": "solver_route",
+  "environment_hash": "722ab4647515",
+  "experiment": {
+    "id": 2,
+    "rollout": null,
+    "rollout_decision": "variant",
+    "status": "completed"
+  },
+  "warehouse": [
+    {
+      "status": "connected",
+      "warehouse_type": "postgres"
+    }
+  ],
+  "probes": [
+    {
+      "profile": "standard",
+      "boot": "148d58833698",
+      "route": "wsp",
+      "variant": "weight_written",
+      "reason": "flagsmith_route",
+      "traffic": "clean",
+      "sla_ms": 20000
+    },
+    {
+      "profile": "strict",
+      "boot": "148d58833698",
+      "route": "hrm",
+      "variant": "control",
+      "reason": "flagsmith_route",
+      "traffic": "clean",
+      "sla_ms": 1250
+    },
+    {
+      "profile": "boundary",
+      "boot": "148d58833698",
+      "route": "wsp",
+      "variant": "weight_written",
+      "reason": "flagsmith_route",
+      "traffic": "clean",
+      "sla_ms": 1500
+    },
+    {
+      "profile": "shifted",
+      "boot": "148d58833698",
+      "route": "wsp",
+      "variant": "weight_written",
+      "reason": "flagsmith_route",
+      "traffic": "shifted",
+      "sla_ms": 20000
+    }
+  ],
+  "same_boot": true,
+  "strict_policy_ok": true,
+  "next": "verify_serving",
+  "cli_reads": 2,
+  "sdk_probes": 4,
+  "elapsed_ms": 1037,
+  "writes": 0
+}

@@ -3,11 +3,13 @@ WORKDIR /app
 ENV PYTHONUNBUFFERED=1 OPENBLAS_NUM_THREADS=1 PIP_DISABLE_PIP_VERSION_CHECK=1
 COPY requirements-linux.txt .
 RUN pip install --no-cache-dir -r requirements-linux.txt
+RUN pip install --no-cache-dir tiktoken==0.12.0
+COPY ops/install_cli.py ops/
+COPY docs/plans/reference-artifacts.lock.json docs/plans/
+RUN python -m ops.install_cli
 COPY harness harness
 COPY ops ops
 COPY adapters.json .
-COPY docs/plans/reference-artifacts.lock.json docs/plans/
-RUN python -m ops.install_cli
 COPY web web
 COPY skills skills
 COPY examples examples

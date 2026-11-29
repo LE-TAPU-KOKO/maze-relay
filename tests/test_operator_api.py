@@ -1,0 +1,63 @@
+import tempfile
+import unittest
+import uuid
+from pathlib import Path
+from types import SimpleNamespace
+from unittest.mock import AsyncMock, Mock, patch
+
+from fastapi.testclient import TestClient
+
+from harness import service
+from harness.store import Ledger
+
+
+class OperatorAPI(unittest.TestCase):
+    def setUp(self):
+        temp=tempfile.TemporaryDirectory()
+        self.addCleanup(temp.cleanup)
+        self.ledger=Ledger(Path(temp.name)/"test.sqlite3")
+        self.app=service.app
+        self.flags=Mock()
+        self.flags.get_flag.return_value=SimpleNamespace(value="hrm",enabled=True,variant="control",
+            experiment=SimpleNamespace(id=3,in_experiment=True))
+        self.worker=SimpleNamespace(infer=AsyncMock(return_value={"prediction":"", "model_ms":1}))
+        self.sdk=Mock()
+        runtime={"active":set(),"workers":{"hrm":self.worker},"shadow":{},"arena_busy":False,
+                 "cfg":{"sim_token":"test-token","session":"test-key"},"boot":"test-boot","limit":20,
+                 "ledger":self.ledger,"sdk":self.sdk,"outbox_error":None}
+        context=patch.multiple(self.app,create=True,**runtime)
+        context.start()
+        self.addCleanup(context.stop)
+        self.client=TestClient(self.app)
+        self.addCleanup(self.client.close)
+        self.auth={"Authorization":"Bearer test-token"}
+        self.payload={"simulated_user":"qa","grid":"S"+" "*898+"G",
+                      "intent":"evaluate","request_id":str(uuid.uuid4()),"mode":"serve"}
+
+    def test_evaluation_has_zero_exposures_even_when_the_flag_is_running(self):
+        with patch.object(service,"resolve_policy",AsyncMock(return_value=(self.flags,{},None))):
+            result=self.client.post("/api/solve",headers=self.auth,json=self.payload)
+        self.assertEqual(result.status_code,200)
+        self.assertFalse(result.json()["enrolled"])
+        self.assertEqual(result.json()["served"],"rescue")
+        self.sdk.get_experiment_flag.assert_not_called()
+        sampled=self.client.get("/api/operator/telemetry",headers=self.auth)
+        self.assertEqual(sampled.status_code,200)
+        self.assertEqual(sampled.json()["sample"],0)
+        with self.ledger.db() as connection:
+            self.assertEqual(connection.execute("SELECT count(*) FROM trials").fetchone()[0],0)
+            self.assertEqual(connection.execute("SELECT count(*) FROM outbox").fetchone()[0],0)
+
+    def test_operator_routes_and_intents_are_private(self):
+        self.assertEqual(self.client.get("/api/operator/routing").status_code,403)
+        raw="a"*24
+        self.client.cookies.set("maze_session",raw+"."+service.signed(raw))
+        self.assertEqual(self.client.post("/api/solve",json=self.payload).status_code,403)
+
+    def test_replaying_arena_containment_preserves_the_http_result(self):
+        self.payload["mode"]="arena"
+        with patch.object(service,"resolve_policy",AsyncMock(return_value=(self.flags,{},"segment_override"))):
+            statuses=[self.client.post("/api/solve",headers=self.auth,json=self.payload) for _ in range(2)]
+        for status in statuses:
+            self.assertEqual(status.status_code,409)
+            self.assertEqual(status.json()["detail"],"segment_override")

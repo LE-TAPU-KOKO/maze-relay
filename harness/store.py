@@ -1,4 +1,5 @@
 """Append-only event cursor and transactional terminal receipts in SQLite WAL."""
+from collections import Counter
 import json
 import sqlite3
 import time
@@ -70,6 +71,30 @@ class Ledger:
                            "metadata": {"experiment_id": receipt["experiment"], "run_id": receipt["id"]}}
                 connection.execute("INSERT OR IGNORE INTO outbox(run,event,payload) VALUES(?,?,?)",
                                    (receipt["id"], event, json.dumps(payload)))
+
+    def telemetry(self, boot, limit=60):
+        with self.db() as connection:
+            rows=connection.execute("""
+                SELECT receipt FROM runs
+                WHERE json_extract(receipt,'$.boot')=?
+                  AND json_extract(receipt,'$.status')='complete'
+                  AND json_extract(receipt,'$.mode') IN ('serve','shadow')
+                  AND COALESCE(json_extract(receipt,'$.intent'),'study')='study'
+                ORDER BY rowid DESC LIMIT ?
+            """,(boot,limit)).fetchall()
+            pending,oldest=connection.execute("""
+                SELECT COUNT(*),MIN(json_extract(payload,'$.timestamp')) FROM outbox WHERE sent=0
+            """).fetchone()
+        cohorts={}
+        for raw, in rows:
+            receipt=json.loads(raw)
+            group=cohorts.setdefault(receipt["traffic"],{"requests":0,"rescues":0,"reasons":Counter()})
+            group["requests"]+=1
+            if receipt["served"]=="rescue":
+                group["rescues"]+=1
+                group["reasons"][receipt["reason"]]+=1
+        return {"sample":len(rows),"cohorts":cohorts,"pending_events":pending,
+                "oldest_pending_ms":max(0,int(time.time()*1000)-oldest) if oldest is not None else None}
 
     def recent(self,who,limit=32):
         with self.db() as c:

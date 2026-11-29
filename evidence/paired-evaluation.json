@@ -1,0 +1,383 @@
+{
+  "status": "complete",
+  "manifest_sha256": "4cda80f5b99a30b124b2d2aeca31603b8a0e89c8cb0c77d55ac878a595a77c82",
+  "run": "52885cdb-c718-4d37-8829-15309f1219dd",
+  "seed": 74019,
+  "boot": "148d58833698",
+  "adapters": {
+    "hrm": {
+      "sha256": "6a9d5e9e7112ef6e164611dfc9c6a7825a968d766d0a0a8c4b3645f6c0507abe"
+    },
+    "wsp": {
+      "sha256": "0655b9a5209c52ade6b287ce3051fa0e8de076741c5f4e7cfdd53961319c77ae"
+    }
+  },
+  "budget_ms": 20000,
+  "enrolled": 0,
+  "scheduled_pairs": 12,
+  "paired": {
+    "held_out": {
+      "pairs": 6,
+      "verified": {
+        "hrm": 6,
+        "wsp": 6
+      },
+      "match_wins": {
+        "hrm": 6,
+        "wsp": 0
+      },
+      "tie_or_no_winner": 0,
+      "winner_reasons": {
+        "fastest_verified": 6
+      },
+      "discordant": {
+        "hrm": 0,
+        "wsp": 0
+      },
+      "exact_mcnemar_p": 1.0,
+      "joint_verified": 6,
+      "paired_latency_delta_ms": 1062.5,
+      "verified_latency_p95_ms": {
+        "hrm": 422.0,
+        "wsp": 1562.0
+      },
+      "failure_reasons": {
+        "hrm": {},
+        "wsp": {}
+      }
+    },
+    "wall_shift": {
+      "pairs": 6,
+      "verified": {
+        "hrm": 4,
+        "wsp": 6
+      },
+      "match_wins": {
+        "hrm": 4,
+        "wsp": 2
+      },
+      "tie_or_no_winner": 0,
+      "winner_reasons": {
+        "fastest_verified": 4,
+        "only_verified": 2
+      },
+      "discordant": {
+        "hrm": 0,
+        "wsp": 2
+      },
+      "exact_mcnemar_p": 0.5,
+      "joint_verified": 4,
+      "paired_latency_delta_ms": 1015.5,
+      "verified_latency_p95_ms": {
+        "hrm": 390.0,
+        "wsp": 1547.0
+      },
+      "failure_reasons": {
+        "hrm": {
+          "broken_or_branched_path": 1,
+          "nonoptimal_or_disconnected": 1
+        },
+        "wsp": {}
+      }
+    }
+  },
+  "receipts": [
+    {
+      "family": "held_out",
+      "row": 513,
+      "puzzle": "a8bff8317ed22d27",
+      "request": "0f38003b-8057-5f2a-891e-1332b104b04e",
+      "winner": "hrm",
+      "winner_reason": "fastest_verified",
+      "arena": [
+        {
+          "model": "hrm",
+          "reason": "verified",
+          "iterations": 16,
+          "model_ms": 360.0
+        },
+        {
+          "model": "wsp",
+          "reason": "verified",
+          "iterations": 224,
+          "model_ms": 1360.0
+        }
+      ]
+    },
+    {
+      "family": "wall_shift",
+      "row": 513,
+      "puzzle": "63a12718749ffb5e",
+      "request": "38313cb9-bae5-521a-9592-5857e7f7eba6",
+      "winner": "hrm",
+      "winner_reason": "fastest_verified",
+      "arena": [
+        {
+          "model": "hrm",
+          "reason": "verified",
+          "iterations": 16,
+          "model_ms": 360.0
+        },
+        {
+          "model": "wsp",
+          "reason": "verified",
+          "iterations": 168,
+          "model_ms": 1032.0
+        }
+      ]
+    },
+    {
+      "family": "held_out",
+      "row": 360,
+      "puzzle": "a265d7e801305fc4",
+      "request": "581cd596-ee41-5ef8-b77e-862206985507",
+      "winner": "hrm",
+      "winner_reason": "fastest_verified",
+      "arena": [
+        {
+          "model": "hrm",
+          "reason": "verified",
+          "iterations": 16,
+          "model_ms": 360.0
+        },
+        {
+          "model": "wsp",
+          "reason": "verified",
+          "iterations": 246,
+          "model_ms": 1469.0
+        }
+      ]
+    },
+    {
+      "family": "wall_shift",
+      "row": 360,
+      "puzzle": "360d9e015866ab36",
+      "request": "64641f3d-eeab-5d49-a5b2-8aee120ff20f",
+      "winner": "hrm",
+      "winner_reason": "fastest_verified",
+      "arena": [
+        {
+          "model": "hrm",
+          "reason": "verified",
+          "iterations": 16,
+          "model_ms": 390.0
+        },
+        {
+          "model": "wsp",
+          "reason": "verified",
+          "iterations": 234,
+          "model_ms": 1390.0
+        }
+      ]
+    },
+    {
+      "family": "held_out",
+      "row": 190,
+      "puzzle": "de7581ec0b679f25",
+      "request": "63558192-d7d1-52f1-bd51-743e362fe81d",
+      "winner": "hrm",
+      "winner_reason": "fastest_verified",
+      "arena": [
+        {
+          "model": "hrm",
+          "reason": "verified",
+          "iterations": 16,
+          "model_ms": 422.0
+        },
+        {
+          "model": "wsp",
+          "reason": "verified",
+          "iterations": 250,
+          "model_ms": 1562.0
+        }
+      ]
+    },
+    {
+      "family": "wall_shift",
+      "row": 190,
+      "puzzle": "3e20600ee50215b5",
+      "request": "282507cd-a12a-5a8c-b3d9-33634ca782ff",
+      "winner": "hrm",
+      "winner_reason": "fastest_verified",
+      "arena": [
+        {
+          "model": "hrm",
+          "reason": "verified",
+          "iterations": 16,
+          "model_ms": 360.0
+        },
+        {
+          "model": "wsp",
+          "reason": "verified",
+          "iterations": 242,
+          "model_ms": 1547.0
+        }
+      ]
+    },
+    {
+      "family": "held_out",
+      "row": 202,
+      "puzzle": "7a9baca566135abe",
+      "request": "3d144ac3-b11a-536e-be1e-234cb281caee",
+      "winner": "hrm",
+      "winner_reason": "fastest_verified",
+      "arena": [
+        {
+          "model": "hrm",
+          "reason": "verified",
+          "iterations": 16,
+          "model_ms": 390.0
+        },
+        {
+          "model": "wsp",
+          "reason": "verified",
+          "iterations": 224,
+          "model_ms": 1422.0
+        }
+      ]
+    },
+    {
+      "family": "wall_shift",
+      "row": 202,
+      "puzzle": "780dbf15ccb9b14c",
+      "request": "771158ce-e72d-580e-9a19-3c97c6fb4e6f",
+      "winner": "wsp",
+      "winner_reason": "only_verified",
+      "arena": [
+        {
+          "model": "hrm",
+          "reason": "broken_or_branched_path",
+          "iterations": 16,
+          "model_ms": 391.0
+        },
+        {
+          "model": "wsp",
+          "reason": "verified",
+          "iterations": 176,
+          "model_ms": 1157.0
+        }
+      ]
+    },
+    {
+      "family": "held_out",
+      "row": 616,
+      "puzzle": "954239e72e1278b5",
+      "request": "fd89025c-7e2c-56f5-ad67-50d9fb308f81",
+      "winner": "hrm",
+      "winner_reason": "fastest_verified",
+      "arena": [
+        {
+          "model": "hrm",
+          "reason": "verified",
+          "iterations": 16,
+          "model_ms": 360.0
+        },
+        {
+          "model": "wsp",
+          "reason": "verified",
+          "iterations": 228,
+          "model_ms": 1422.0
+        }
+      ]
+    },
+    {
+      "family": "wall_shift",
+      "row": 616,
+      "puzzle": "cbc933870ffe1ca1",
+      "request": "25f51422-aba3-5b41-9241-6ba8658cd20e",
+      "winner": "hrm",
+      "winner_reason": "fastest_verified",
+      "arena": [
+        {
+          "model": "hrm",
+          "reason": "verified",
+          "iterations": 16,
+          "model_ms": 375.0
+        },
+        {
+          "model": "wsp",
+          "reason": "verified",
+          "iterations": 228,
+          "model_ms": 1406.0
+        }
+      ]
+    },
+    {
+      "family": "held_out",
+      "row": 435,
+      "puzzle": "b4101dba3e1ef730",
+      "request": "062bcd09-c862-5794-895b-60c34fe0c76c",
+      "winner": "hrm",
+      "winner_reason": "fastest_verified",
+      "arena": [
+        {
+          "model": "hrm",
+          "reason": "verified",
+          "iterations": 16,
+          "model_ms": 375.0
+        },
+        {
+          "model": "wsp",
+          "reason": "verified",
+          "iterations": 230,
+          "model_ms": 1438.0
+        }
+      ]
+    },
+    {
+      "family": "wall_shift",
+      "row": 435,
+      "puzzle": "68b387b44cb19879",
+      "request": "d042b9c6-c8a7-50e8-90e1-f0be6c60a824",
+      "winner": "wsp",
+      "winner_reason": "only_verified",
+      "arena": [
+        {
+          "model": "hrm",
+          "reason": "nonoptimal_or_disconnected",
+          "iterations": 16,
+          "model_ms": 391.0
+        },
+        {
+          "model": "wsp",
+          "reason": "verified",
+          "iterations": 68,
+          "model_ms": 500.0
+        }
+      ]
+    }
+  ],
+  "skipped": [],
+  "safety": [
+    {
+      "case": "weighted",
+      "status": 200,
+      "reason": "weighted_terrain",
+      "pass": true
+    },
+    {
+      "case": "larger_grid",
+      "status": 200,
+      "reason": "unsupported_pair_size",
+      "pass": true
+    },
+    {
+      "case": "malformed",
+      "status": 422,
+      "reason": "Use spaces, # walls or terrain costs 1\u20139 with exactly one S and one G.",
+      "pass": true
+    },
+    {
+      "case": "unreachable",
+      "status": 422,
+      "reason": "Goal is unreachable",
+      "pass": true
+    },
+    {
+      "case": "oversized_payload",
+      "status": 413,
+      "pass": true
+    }
+  ],
+  "pass": true
+}

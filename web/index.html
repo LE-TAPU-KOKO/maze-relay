@@ -3,7 +3,7 @@
 <body>
 <header class="top"><a class="brand" href="#monitor"><img src="/mark.svg" alt=""><strong>Maze Relay</strong></a><span class="product">Inference console</span><div class="topright"><span class="state"><i id="liveDot"></i><span id="conn">Connecting</span></span><span class="divide"></span><button id="account" class="avatar" aria-label="Participant credentials">MR</button></div></header>
 <div class="frame"><aside class="sidebar"><div class="workspace"><span class="stackicon">⌘</span><div><b>Release lab</b><small>Local development</small></div></div>
-<nav aria-label="Workspace"><button data-page="monitor" class="nav active"><span>▦</span>Run monitor</button><button data-page="experiments" class="nav"><span>⑂</span>Experiments</button><button data-page="arena" class="nav"><span>⚑</span>1v1 arena</button><button data-page="history" class="nav"><span>≡</span>Run history</button></nav>
+<nav aria-label="Workspace"><button data-page="monitor" class="nav active"><span>▦</span>Run monitor</button><button data-page="experiments" class="nav"><span>⑂</span>Experiments</button><button data-page="arena" class="nav"><span>⚑</span>1v1 arena</button><button data-page="evaluation" class="nav"><span>◫</span>Evaluation</button><button data-page="history" class="nav"><span>≡</span>Run history</button></nav>
 <div class="sidebottom"><a id="flaglink" href="http://localhost:8000" target="_blank" rel="noreferrer"><span>⚐</span> Flagsmith <span>↗</span></a><span class="local"><i></i> Self-hosted</span></div></aside>
 <main><div class="crumb"><span>Release lab</span><b>/</b><span id="breadcrumb">Run monitor</span></div>
 <div class="titleline"><div><h1 id="title">Run monitor</h1><p id="sub">Inspect model assignments and verified paths as requests arrive.</p></div><button id="run" class="primary"><span>▶</span> Run maze</button></div>
@@ -19,6 +19,9 @@
 <div class="receipt"><span>↳</span><div><label>Verifier</label><p id="verdict">Waiting for a completed run.</p></div></div></aside></div>
 <section id="racePanel" class="card" hidden><div class="cardhead"><h2 id="raceHeading">Match results</h2><button class="textbtn" id="replayPath">Replay paths</button></div><div id="raceRows"></div></section></section>
 <section id="experimentPage" hidden><div class="card"><div class="cardhead"><h2>Native experiment results</h2><span class="tag">Flagsmith Bayesian</span></div><div id="evidence"></div></div></section>
+<section id="evaluationPage" hidden><div class="card evaluation-pane">
+<div class="cardhead"><h2>Paired robustness evaluation</h2><button id="refreshEval" class="textbtn">Refresh report</button></div>
+<div id="evalContents" class="evaluation-content" aria-live="polite">Run the operator evaluation to publish a report.</div></div></section>
 <section class="card activity" id="activity"><div class="cardhead"><div class="sect"><i class="pulse"></i><h2 id="activityTitle">Recent activity</h2></div><button id="follow" class="textbtn">Pause feed</button></div><div class="tablebox"><table><thead><tr><th>Request</th><th>Mode</th><th>Assignment</th><th>Latency</th><th>Outcome</th></tr></thead><tbody id="rows"></tbody></table></div><div id="empty">Completed requests will appear here.</div></section>
 </main></div>
 <dialog id="modal"><form method="dialog"><button class="close" aria-label="Close">×</button></form><h2 id="modalTitle">Custom maze</h2><div id="modalBody"></div></dialog>

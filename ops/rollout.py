@@ -1,79 +1,150 @@
-"""Review an exact Flagsmith change, then apply its precondition-bound approval."""
+"""Preview a Flagsmith change and apply only its current reviewed digest."""
 import argparse
 import hashlib
+import hmac
 import json
-import os
 import time
-from pathlib import Path
 
 from .platform import Platform, atomic_json
 from harness.tasks import STATE
 
-def plan(action,phase):
-    ctl=Platform()
+ACTIONS = ("start","control","promote","quarantine","release","kill","resume","rollback")
+
+
+def digest(value):
+    return hashlib.sha256(json.dumps(value,sort_keys=True,separators=(",",":")).encode()).hexdigest()
+
+
+def environment_default(ctl, feature):
+    path=f"api/__future__/environments/{ctl.sdk['key']}/features/{feature}/"
+    return ctl.cli("api",path,projection=".environment_default")
+
+
+def plan(action,phase,ctl=None):
+    ctl=ctl or Platform()
     manifest=json.loads((STATE/"platform.json").read_text())
     spec=manifest["phases"][phase]
-    experiment=ctl.api(f"experiments/{spec['id']}/")
     flag=spec["flag"]
+    experiment=ctl.api(f"experiments/{spec['id']}/")
+    before=experiment["status"]
+    updated=experiment.get("updated_at")
     if action=="start":
-        if experiment["status"] not in {"created","running"}: raise ValueError("Experiment cannot start")
-        if experiment["experiment_rollout"]["rollout_percentage"]!=0: raise ValueError("Rollout already open")
+        rollout=experiment["experiment_rollout"]
+        if before not in {"created","running"} or rollout["rollout_percentage"]!=0:
+            raise ValueError("An unopened experiment is required")
+        warehouse=ctl.api("warehouse-connections/",projection="[.[].status]")
+        if "connected" not in warehouse:
+            raise ValueError("A connected warehouse is required")
+        options=ctl.cli("feature","variant","list",flag)
+        if not options or any(not option.get("key") for option in options):
+            raise ValueError("Every variation needs a stable key")
         if phase=="ab":
-            calibration=STATE/"aa-gate.json"
-            if not calibration.exists() or not json.loads(calibration.read_text()).get("pass"): raise ValueError("A/A reconciliation required")
-        after="100% of the registered local pilot, split 50/50"
+            gate=STATE/"aa-gate.json"
+            result=json.loads(gate.read_text()) if gate.exists() else {}
+            aa=manifest["phases"]["aa"]["id"]
+            if not result.get("pass") or result.get("experiment")!=aa:
+                raise ValueError("A/A reconciliation required")
+            calibration=ctl.api(f"experiments/{aa}/",projection="{status,rollout_decision}")
+            if calibration!={"status":"completed","rollout_decision":"control"}:
+                raise ValueError("Complete the calibrated A/A at control before starting A/B")
+        payload={**spec["rollout"],"rollout_percentage":100}
+        payload.pop("audience",None)
+        after="100% of the configured audience, split 50/50"
+        proof={"native_rollout":digest(rollout),"keyed_options":digest(options)}
     elif action in {"control","promote"}:
-        if experiment["status"]!="running":raise ValueError("Experiment is not running")
+        if before!="running":
+            raise ValueError("Experiment is not running")
         if action=="promote":
             report=json.loads((STATE/"public-report.json").read_text())
-            if report.get("recommendation")!="promote" or report.get("experiment")!=spec["id"]:raise ValueError("Evidence does not support promotion")
-        after="complete at "+("control" if action=="control" else "candidate")
+            if report.get("recommendation")!="promote" or report.get("experiment")!=spec["id"]:
+                raise ValueError("Evidence does not support promotion")
+            proof={"report":digest(report),"as_of":report["as_of"]}
+            after="complete at candidate"
+            payload={"rollout_decision":"variant","rollout_variant":spec["variant_id"]}
+        else:
+            proof={}
+            after="complete at control"
+            payload={"rollout_decision":"control"}
+    elif action=="rollback":
+        if phase!="ab" or before!="completed" or experiment["rollout_decision"]!="variant":
+            raise ValueError("Rollback applies to a completed A/B candidate rollout")
+        feature=ctl.cli("feature","get",flag,projection=".id")
+        old=environment_default(ctl,feature)
+        candidate=next((v for v in old["variants"] if v["id"]==spec["variant_id"]),None)
+        if not old["enabled"] or candidate is None or candidate["weight"]!=100:
+            raise ValueError("The candidate is no longer the active default")
+        control=spec["rollout"]["feature_state_value"]["value"]
+        proof={"environment_default":digest(old)}
+        after=f"restore {control} default"
+        payload={"value":control,"candidate":candidate["id"],"feature":feature}
     else:
         flag="solver_emergency_stop" if action in {"kill","resume"} else "solver_safe_mode"
-        target=[] if flag=="solver_emergency_stop" else ["--segment",str(manifest["segments"]["shifted"])]
-        try: state=ctl.cli("flag","get",flag,*target)
+        segment=None if flag=="solver_emergency_stop" else manifest["segments"]["shifted"]
+        target=[] if segment is None else ["--segment",str(segment)]
+        try:
+            state=ctl.cli("flag","get",flag,*target,projection="{feature,enabled,value,priority}")
         except RuntimeError as error:
-            if "override" not in str(error).lower() and "404" not in str(error):raise
+            if "no override" not in str(error).lower() and "404" not in str(error):raise
             state={"enabled":False}
+        before=state
+        updated=None
         after=action in {"kill","quarantine"}
-        experiment={"id":spec["id"],"status":state,"updated_at":None}
-    data={"action":action,"phase":phase,"flag":flag,"experiment":spec["id"],"project":ctl.operator["project"],
-          "environment_hash":hashlib.sha256(ctl.sdk["key"].encode()).hexdigest()[:12],"origin":ctl.operator["url"],
-          "before":experiment["status"],"updated":experiment.get("updated_at"),"after":after}
-    data["approval"]=hashlib.sha256(json.dumps(data,sort_keys=True).encode()).hexdigest()[:16]
-    return data
+        payload={"segment":segment,"enabled":after}
+        proof={}
+    result={"action":action,"phase":phase,"flag":flag,"experiment":spec["id"],"project":ctl.operator["project"],
+            "environment_hash":hashlib.sha256(ctl.sdk["key"].encode()).hexdigest()[:12],
+            "origin":ctl.operator["url"],"before":before,"updated":updated,"after":after,
+            "payload":payload,"preconditions":proof}
+    result["approval"]=digest(result)[:16]
+    return result
 
 
 def apply(action,phase,approval):
-    proposed=plan(action,phase)
-    if approval!=proposed["approval"]:raise ValueError("Approval is missing or stale; request the current plan")
     ctl=Platform()
-    manifest=json.loads((STATE/"platform.json").read_text())
-    spec=manifest["phases"][phase];base=f"experiments/{spec['id']}/"
+    proposed=plan(action,phase,ctl)
+    if not hmac.compare_digest(approval,proposed["approval"]):
+        raise ValueError("Approval is missing or stale; request the current plan")
+    base=f"experiments/{proposed['experiment']}/"
+    payload=proposed["payload"]
+    flag=proposed["flag"]
     if action=="start":
-        if proposed["before"]=="created":ctl.api(base+"start/","POST")
-        body={**spec["rollout"],"rollout_percentage":100};body.pop("audience",None)
-        ctl.api(base+"rollout/","PATCH",body)
+        if proposed["before"]=="created":
+            ctl.api(base+"start/","POST")
+        ctl.api(base+"rollout/","PATCH",payload)
         result=ctl.api(base,projection="{status,rollout:.experiment_rollout.rollout_percentage}")
+        if result!={"status":"running","rollout":payload["rollout_percentage"]}:
+            raise RuntimeError("Native rollout readback differs from the reviewed start")
     elif action in {"control","promote"}:
-        body={"rollout_decision":"control"} if action=="control" else {"rollout_decision":"variant","rollout_variant":spec["variant_id"]}
-        ctl.api(base+"complete/","POST",body)
+        ctl.api(base+"complete/","POST",payload)
         result=ctl.api(base,projection="{status,rollout_decision}")
+        if result!={"status":"completed","rollout_decision":payload["rollout_decision"]}:
+            raise RuntimeError("Native completion readback differs from the reviewed change")
+    elif action=="rollback":
+        ctl.cli("flag","update",flag,"--value",payload["value"],"--weight",str(payload["candidate"])+"=0")
+        setting=environment_default(ctl,payload["feature"])
+        if (not setting["enabled"] or setting["value"]["value"]!=payload["value"]
+                or any(v["weight"]!=0 for v in setting["variants"])):
+            raise RuntimeError("Rollback readback differs from the reviewed change")
+        result=setting
     else:
-        target=[] if action in {"kill","resume"} else ["--segment",str(manifest["segments"]["shifted"])]
-        ctl.cli("flag","update",proposed["flag"],*target,"--enable" if proposed["after"] else "--disable")
-        result=ctl.cli("flag","get",proposed["flag"],*target,projection="{feature,enabled}")
-    if action in {"control","promote"}:
-        atomic_json(STATE/("release-"+phase+".json"),{"experiment":spec["id"],"status":result["status"],
-                   "decision":result["rollout_decision"],"feature":spec["flag"],"time":time.time()})
+        target=[] if payload["segment"] is None else ["--segment",str(payload["segment"])]
+        ctl.cli("flag","update",flag,*target,"--enable" if payload["enabled"] else "--disable")
+        result=ctl.cli("flag","get",flag,*target,projection="{feature,enabled}")
+        if result["enabled"]!=payload["enabled"]:
+            raise RuntimeError("Flag readback differs from the reviewed change")
+    if action in {"control","promote","rollback"}:
+        atomic_json(STATE/("release-"+phase+".json"),{"experiment":proposed["experiment"],
+                    "status":result.get("status","completed"),"decision":result.get("rollout_decision","rollback"),
+                    "feature":flag,"time":time.time()})
     receipt={"time":time.time(),"plan":proposed,"observed":result,"cli_calls":ctl.calls,"stdout_bytes":ctl.bytes}
-    with (STATE/"operator-audit.jsonl").open("a",encoding="utf-8") as f:f.write(json.dumps(receipt)+"\n")
+    with (STATE/"operator-audit.jsonl").open("a",encoding="utf-8") as stream:
+        stream.write(json.dumps(receipt)+"\n")
     return receipt
 
 
 if __name__=="__main__":
-    parser=argparse.ArgumentParser()
-    parser.add_argument("action",choices=["start","control","promote","quarantine","release","kill","resume"])
+    parser=argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("action",choices=ACTIONS)
     parser.add_argument("--phase",choices=["aa","ab"],default="ab")
     parser.add_argument("--approve")
     args=parser.parse_args()

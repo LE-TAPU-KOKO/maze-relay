@@ -10,6 +10,43 @@ The film reconstructs the request paths, Bayesian scorecard and routing changes 
 
 ![Maze Relay showing the assigned model and its shadow solving the same maze](evidence/console.png)
 
+## Choose your workflow
+
+| I want to | Where to start |
+|---|---|
+| Review this Toggle Wars entry | Play the 2:38 film, then use the evidence map below. |
+| Run a local demo | Follow **Start the lab**. Open the console and play an arena match. |
+| Reproduce a model comparison | Use **Reproduce a release** for native A/A and A/B. |
+| Evaluate two models on the same inputs | Run the paired suite and open **Evaluation** to replay matches. |
+| Operate and contain an incident | Use the read-only diagnosis and the approval-bound controls in the operator runbook. |
+| Add an adapter, task or CI check | Start with the adapter contract and the CI template. |
+| Give a coding agent the workflow | Install the packaged skill and run its reproducible context check. |
+
+[Operator runbook](docs/operations.md) · [Paired evaluation](docs/evaluation.md) · [Adapter contract](examples/custom-adapter/README.md) · [CI starter](examples/ci/checks.yml) · [Agent Skill](skills/flagsmith-model-rollout/SKILL.md)
+
+## What the system does
+
+A model can dominate an offline benchmark and still be a poor fit for tight latency, malformed inputs, or a shifted traffic segment. Maze Relay lets a release team test the whole serving decision while keeping the model's prediction checkable. The control plane uses Flagsmith for eligibility, assignment, native exposure, scorecards, promotion, and fallback policy.
+
+```mermaid
+flowchart LR
+  User[Participant or simulator] --> API[FastAPI ingress]
+  API --> SDK[Flagsmith SDK]
+  SDK --> FS[Self-hosted Flagsmith]
+  API --> Workers[Isolated model workers]
+  Workers --> Check[Independent path verifier]
+  API --> Rescue[Safe fallback]
+  Check --> Ledger[Receipt ledger and outbox]
+  Rescue --> Ledger
+  Ledger --> FS
+  FS --> Warehouse[PostgreSQL experimentation warehouse]
+  Agent[Operator CLI v2 and Agent Skill] --> FS
+  Agent --> API
+  Ledger --> Console[Run monitor and arena replay]
+```
+
+Eligibility and safety are evaluated at request time. The same service can host an assigned worker and a shadow model. Arena execution gives both models one input and a common deadline in a separate worker pool. Runtime receipts retain the native assignment, actual serving result, verification verdict, duration and process boot.
+
 ## Start the lab
 
 Requires Docker with Compose, Linux/amd64 support and network access on the first run to fetch the pinned platform, CLI and model assets. CPU inference works without a provider key. Give Docker several GB of memory and disk. The first build and model download can take a few minutes.
@@ -73,6 +110,21 @@ Separately from the sealed Bayesian study, a post-experiment Flagsmith segment r
 
 Those live requests demonstrate policy routing after promotion. In this probe, budgets below 1,500 ms selected GPU HRM and budgets at or above the boundary selected LoopedWSP. [SLA probe](evidence/sla-routing.json) · [Segment override UI](evidence/media/sla-feature-dashboard.png) · [Live SLA capture](evidence/media/sla-routing.png)
 
+## Paired robustness and replay
+
+```sh
+docker compose run --rm operator ops.evaluate --count 6 --seed 74019 --budget-ms 20000
+```
+
+The suite reserves unused test rows, generates seeded wall shifts, warms both workers, and sends each pair through the deployed route. It also checks weighted terrain, a 40 × 40 maze, malformed input, an unreachable goal, and the 16 KB ingress cap. Open **Evaluation** to review the scores and replay a receipt. Model digests, budget, case hashes, boot ID, and winner reasons travel with the report.
+
+| Recorded family | HRM verified | LoopedWSP verified | Notes |
+|---|---:|---:|---|
+| Unused clean rows | 6 / 6 | 6 / 6 | HRM was faster in all six pairs. |
+| Seeded wall shift | 4 / 6 | 6 / 6 | LoopedWSP was the only verified model twice. |
+
+All five boundary checks passed. The 12 paired matches had zero native experiment enrollments. This small diagnostic suite supports replay and failure inspection. The 800-request native experiment remains the release evidence. [Run report](evidence/paired-evaluation.json) · [Reproduction and scoring](docs/evaluation.md)
+
 ## How decisions and events work
 
 | At runtime | Responsibility |
@@ -93,24 +145,41 @@ For a new maze solver, implement `infer(input, deadline)`, add its Python entry 
 
 For a different task, embed the same asynchronous `harness.release.serve` function with your validator, proof, verifier, rescue policy and chosen Flagsmith feature. Configure occurrence names on `Ledger` and in the corresponding native metrics. The spelling example and regression test exercise a second task with the same routing code and subprocess interface. [Release function](harness/release.py) · [Adapter](examples/custom-adapter/reverse_spelling.py) · [Tests](tests/test_release.py)
 
-The HTTP surface is documented in [local OpenAPI](http://localhost:8787/api/docs). `POST /api/join` creates a session. `POST /api/solve` accepts `grid`, `request_id` (UUID) and `mode` (`serve`, `shadow` or `arena`). The same ID and input returns the receipt. Conflicting reuse returns 409. `GET /api/stream` streams updates and accepts `Last-Event-ID`; `GET /api/runs/{id}` retrieves an authorized receipt. Simulated runs are visible to participants, and private runs are scoped to their owner.
+The HTTP surface is documented in [local OpenAPI](http://localhost:8787/api/docs). `POST /api/join` creates a session. `POST /api/solve` accepts `grid`, `request_id` (UUID) and `mode` (`serve`, `shadow` or `arena`). The same ID and input returns the receipt. Conflicting reuse returns 409. `GET /api/stream` streams updates and accepts `Last-Event-ID`; `GET /api/runs/{id}` retrieves an authorized receipt. Simulated runs are visible to participants, and private runs are scoped to their owner. The participant-gated `GET /api/evaluation` returns the latest paired report. `GET /api/operator/routing` and `GET /api/operator/telemetry` require the simulator bearer token.
 
 ## Operate with a coding agent
 
-Install the [Flagsmith model rollout Agent Skill](skills/flagsmith-model-rollout/SKILL.md) in your agent's skill directory. Its tools use the authenticated CLI and its API command. `ops.agent inspect` returns the experiment, warehouse, traffic percentage and next justified action. Management commands remain in the operator environment. Projected event evidence required **144 tool-response tokens** versus **431** for an unfiltered native result, with identical arm counts and inference. This is a 66.6% reduction for that read, measured with o200k_base. Provider prompts, reasoning and completions are outside the measurement. [Measured CLI output](evidence/cli-token-footprint.json)
+Copy the entire `skills/flagsmith-model-rollout` directory into your coding agent's project skill directory. It includes a short entrypoint, workflows, commands, measurement rules and an executable demo check. Give the agent a task such as “Explain which adapter a standard request and a strict request would receive in the local environment. Show the evidence and stop before writes.” Start in a configured operator environment so the agent can run the CLI without exposing its credentials. [Skill entrypoint](skills/flagsmith-model-rollout/SKILL.md) · [Workflow selection](skills/flagsmith-model-rollout/references/workflows.md)
 
 ## Run the regression checks
 
-In a local Python 3.12 environment with the harness dependencies installed, run `python -m unittest discover -s tests -v`. The suite covers alternate paths, weighted routes, second-task adapters, deadlines, exposure isolation, replay and crash recovery. To exercise the actual HTTP service, run `docker compose run --rm operator ops.loadcheck --unused-local-lab` against a fresh draft stack. [Recorded load check](evidence/load-check.json)
+In a local Python 3.12 environment with the harness dependencies installed, run `python -m unittest discover -s tests -v`. The suite covers operator authentication, exposure isolation, paired scoring, alternate paths, weighted routes, second-task adapters, deadlines, replay and crash recovery. To exercise the actual HTTP service, run `docker compose run --rm operator ops.loadcheck --unused-local-lab` against a fresh draft stack. [Recorded load check](evidence/load-check.json)
+
+## Rollout diagnostics and recovery
+
+`ops.agent diagnose` reads the native experiment and warehouse, then evaluates standard, strict, exact-boundary, and shifted profiles in the serving process. The recorded run used two CLI reads and four SDK probes in 1.04 seconds with zero writes. `ops.agent telemetry` summarizes recent same-boot serving receipts, fallback reasons by traffic cohort, and pending event delivery. The operator can inspect both without loading private participants or full result time series.
+
+`ops.rollout rollback` restores the reviewed control value and clears the candidate weight after approval. The isolated rehearsal refused a stale digest, restored standard traffic to HRM on the same boot, and preserved the completed experiment record. [Diagnosis](evidence/operator-diagnosis.json) · [Rollback rehearsal](evidence/rollback-rehearsal.json)
+
+### Replay the Track 04 measurement
+
+```sh
+python -m pip install tiktoken==0.12.0
+python skills/flagsmith-model-rollout/scripts/check_demo.py
+```
+
+The archived scorecard reproduces **431 → 144 tool-response tokens**, a **66.6% reduction** under `o200k_base`. The live command `docker compose run --rm operator ops.agent footprint` uses two CLI reads and compares their normalized facts. Arm exposure counts, conversions and native inference survive the projection. End-to-end model turn usage is a separate measure. [CLI measurement](evidence/cli-token-footprint.json) · [Skill workflows](skills/flagsmith-model-rollout/references/workflows.md)
 
 ## Event evidence and credits
 
-| Toggle Wars track | What to inspect |
-|---|---|
-| 01 · Test Something Real | Frozen [protocol](evidence/protocol.json), separate [A/A calibration](evidence/aa-summary.json), 800-maze [A/B report](evidence/ab-summary.json), [native Bayesian results](evidence/ab-native-results.json) (`+22.66%` lift, `>99.99%` prob), [promotion receipt](evidence/promotion.json), and [post-promotion readback](evidence/after-promotion.json). |
-| 02 · AI Agents and Feature Flags | CLI-driven inspection (`ops/agent.py`), precondition-bound human approval (`ops/rollout.py`), rejected stale approval & live segment containment ([safety drill](evidence/safety-drill.json)), and live [SLA routing proof](evidence/sla-routing.json). |
-| 03 · Build on Open Source Flagsmith | One-command [Compose stack](docker-compose.yml) with embedded Postgres warehouse, `race_access` participant gating, documented HTTP API, pluggable [adapter registry](adapters.json) & [custom task example](examples/custom-adapter/README.md). |
-| 04 · Flagsmith Agent Skills | Installable [SKILL.md](skills/flagsmith-model-rollout/SKILL.md), measured `--jq` context reduction (`431 -> 144` tokens, [footprint](evidence/cli-token-footprint.json)), and operator audit receipts. |
+| Track | Where to look in the film | Evidence to inspect |
+|---|---|---|
+| 01 · Test Something Real | 0:34 draft and keyed split, 0:42 A/A, 0:49 A/B, 1:12 native Analysis | [Protocol](evidence/protocol.json), [800 receipts](evidence/ab-receipts.csv), [native scorecard](evidence/ab-native-results.json). |
+| 02 · AI Agents and Feature Flags | 1:20 approval and serving readback, 1:33 segment override, 1:52 operator workflow | [Diagnosis](evidence/operator-diagnosis.json), [promotion](evidence/promotion.json), [rollback](evidence/rollback-rehearsal.json). |
+| 03 · Build on Open Source Flagsmith | 0:28 1v1, 2:20 Compose and adapter contract | [Compose](docker-compose.yml), [paired eval](docs/evaluation.md), [other-task adapter](examples/custom-adapter/README.md). |
+| 04 · Flagsmith Agent Skills | 1:52 complete CLI job, 2:09 measured projection | [Skill package](skills/flagsmith-model-rollout), [measurement protocol](skills/flagsmith-model-rollout/references/measurement.md), [431-to-144 check](skills/flagsmith-model-rollout/scripts/check_demo.py). |
+
+The event scores core Flagsmith use, impact, creativity, and clarity of the demo. Each track has its own evidence above. [Toggle Wars scorecard](https://www.wemakedevs.org/hackathons/flagsmith#judging)
 
 The [research brief](docs/plans/2026-11-29-event-and-research.md) covers every event page, four tracks, judging, related projects and source limitations. The [design](docs/plans/2026-11-29-ml-rollout-plan.md) records the original hypothesis and trade-offs. The [artifact lock](docs/plans/reference-artifacts.lock.json) lists upstream revisions, sizes and SHA-256 hashes.
 

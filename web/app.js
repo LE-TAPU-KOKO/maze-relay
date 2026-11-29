@@ -2,7 +2,7 @@
 const $=id=>document.getElementById(id);
 let grid="", fixture=0, who="", page="monitor", selected=null, stream=null, paused=false, pinned=false, receipts=[];
 const names={hrm:"Sapient HRM",wsp:"LoopedWSP",rescue:"Verified rescue"};
-const captions={monitor:["Run monitor","Inspect model assignments and verified paths as requests arrive."],experiments:["Experiments","Native Bayesian results and release evidence from Flagsmith."],arena:["1v1 arena","Run both models on the same board. Match outcomes stay outside the experiment."],history:["Run history","Open a request to inspect its assignment, path and verification receipt."]};
+const captions={monitor:["Run monitor","Inspect model assignments and verified paths as requests arrive."],experiments:["Experiments","Native Bayesian results and release evidence from Flagsmith."],arena:["1v1 arena","Run both models on the same board. Match outcomes stay outside the experiment."],evaluation:["Evaluation","Replay held-out and shifted mazes, inspect verified outcomes, and review the safety checks."],history:["Run history","Open a request to inspect its assignment, path and verification receipt."]};
 function text(id,value){$(id).textContent=value??"—"}
 function signal(message,up=false){text("conn",message);$("liveDot").classList.toggle("up",up)}
 function notice(message=""){text("notice",message)}
@@ -49,7 +49,7 @@ function inspect(r){
   text("verdict",r.reason?.replaceAll("_"," ")||"Inference in progress");
   text("boardstate",(r.mode==="arena"?"Arena match":r.enrolled?"Enrolled request":"Request")+" / "+r.id.slice(0,8));
   text("fixture",r.puzzle);$("racePanel").hidden=!(r.shadow||r.arena);
-  text("raceHeading",r.arena?(r.winner?"Match winner · "+(names[r.winner]||r.winner):"No verified finisher"):"Shadow comparison");
+  text("raceHeading",r.arena?(r.winner?"Match winner · "+(names[r.winner]||r.winner):r.winner_reason==="tie"?"Tie · equally fast verified paths":"No verified finisher"):"Shadow comparison");
   const outcomes=r.arena||(r.shadow?[{model:r.assigned,model_ms:r.model_ms,reason:r.reason,path:r.served===r.assigned?r.path:[]},r.shadow]:[]);
   $("raceRows").replaceChildren(...outcomes.map(o=>{const row=document.createElement("div");row.className="match";const a=document.createElement("strong"),b=document.createElement("code");a.textContent=names[o.model]||o.model;b.textContent=(o.reason||"pending")+" · "+(o.model_ms==null?"—":Math.round(o.model_ms)+" ms")+(o.path?.length?" · "+(o.path.length-1)+" steps":"");row.append(a,b);return row}));
   draw(r.arena?.[0]?.path||r.path||[],r.arena?.[1]?.path||r.shadow?.path||[])
@@ -76,14 +76,59 @@ async function evidence(){
  for(const arm of data.arms||[]){const line=document.createElement("p");line.textContent=arm.variant+" · "+arm.exposures+" exposed · "+arm.conversions+" verified in budget · p95 "+(arm.p95_ms??"—")+" ms · "+arm.rescues+" rescues";box.append(line)}
  if(data.as_of){const t=document.createElement("small");t.textContent="Native result as of "+data.as_of;box.append(t)}
 }
-function setPage(key){page=key;history.replaceState(null,"","#"+key);document.querySelectorAll(".nav").forEach(n=>n.classList.toggle("active",n.dataset.page===key));text("title",captions[key][0]);text("breadcrumb",captions[key][0]);text("sub",captions[key][1]);$("monitorPage").hidden=!["monitor","arena"].includes(key);$("experimentPage").hidden=key!=="experiments";$("activity").hidden=key==="experiments";$("run").hidden=!["monitor","arena"].includes(key);$("mode").value=key==="arena"?"arena":"shadow";budgetView();text("activityTitle",key==="history"?"All recent requests":"Recent activity");$("run").lastChild.textContent=key==="arena"?" Start match":" Run maze";if(key==="experiments")evidence().catch(e=>notice(e.message));showRows()}
+function node(tag,label,className=""){
+ const element=document.createElement(tag);element.className=className;element.textContent=label;return element;
+}
+async function loadEvaluation(){
+ const view=$("evalContents");
+ if(!who){view.replaceChildren(node("p","Join the local event to view evaluation receipts."));return}
+ const report=await api("/api/evaluation");
+ if(report.status==="empty"){
+   view.replaceChildren(node("p","Run python -m ops.evaluate from the operator environment to publish a report."));return;
+ }
+ const head=node("div","","evgrid");
+ for(const [label,value] of [["Published pairs",report.receipts.length],["Experiment enrollments",report.enrolled],
+     ["Model deadline",report.budget_ms+" ms"],["Safety cases",report.safety.filter(c=>c.pass).length+"/"+report.safety.length]]){
+   const cell=node("div","");cell.append(node("small",label),node("b",value));head.append(cell);
+ }
+ const cards=node("div","","paired-grid");
+ const families={held_out:"Unused held-out rows",wall_shift:"Seeded wall shift"};
+ for(const [family,result] of Object.entries(report.paired)){
+   const group=node("article","","paired-card");
+   group.append(node("h3",families[family]||family));
+   for(const [model,number] of Object.entries(result.verified)){
+     group.append(node("p",(names[model]||model)+" · "+number+"/"+result.pairs+" verified · "+result.match_wins[model]+" match wins"));
+   }
+   group.append(node("small",result.joint_verified+" jointly verified · paired latency change "+
+     (result.paired_latency_delta_ms??"unavailable")+" ms"));
+   cards.append(group);
+ }
+ const list=node("div","","eval-matches");
+ list.append(node("h3","Replay a recorded pair"));
+ report.receipts.forEach(match=>{
+   const item=node("button",(families[match.family]||match.family)+" / row "+match.row+" · "+
+      (names[match.winner]||match.winner||match.winner_reason),"eval-match");
+   item.onclick=async()=>{
+     try{const run=await api("/api/runs/"+match.request);setPage("arena");pinned=true;inspect(run)}
+     catch(error){notice(error.message)}
+   };
+   list.append(item);
+ });
+ const safeguards=node("div","","eval-guards");
+ safeguards.append(node("h3","Safety checks"));
+ report.safety.forEach(check=>safeguards.append(node("p",check.case.replaceAll("_"," ")+" · HTTP "+check.status+
+   " · "+(check.pass?"Passed":"Review"),check.pass?"ok":"warn")));
+ view.replaceChildren(head,cards,safeguards,list);
+}
+$("refreshEval").onclick=()=>loadEvaluation().catch(e=>notice(e.message));
+function setPage(key){page=key;history.replaceState(null,"","#"+key);document.querySelectorAll(".nav").forEach(n=>n.classList.toggle("active",n.dataset.page===key));text("title",captions[key][0]);text("breadcrumb",captions[key][0]);text("sub",captions[key][1]);$("monitorPage").hidden=!["monitor","arena"].includes(key);$("experimentPage").hidden=key!=="experiments";$("evaluationPage").hidden=key!=="evaluation";$("activity").hidden=["experiments","evaluation"].includes(key);$("run").hidden=!["monitor","arena"].includes(key);$("mode").value=key==="arena"?"arena":"shadow";budgetView();text("activityTitle",key==="history"?"All recent requests":"Recent activity");$("run").lastChild.textContent=key==="arena"?" Start match":" Run maze";if(key==="experiments")evidence().catch(e=>notice(e.message));if(key==="evaluation")loadEvaluation().catch(e=>notice(e.message));showRows()}
 function modal(title,content){text("modalTitle",title);$("modalBody").replaceChildren(...content);$("modal").showModal()}
 function btn(name,fn){const b=document.createElement("button");b.className="primary";b.textContent=name;b.onclick=fn;return b}
 async function connect(invite=""){
  const q=await api("/api/join",{method:"POST",body:JSON.stringify({invite})});who=q.identity;text("who",who);
  stream?.close();stream=new EventSource("/api/stream");stream.onopen=()=>signal("Stream live",true);stream.onerror=()=>signal("Reconnecting");
  stream.onmessage=e=>upsert(JSON.parse(e.data));
- receipts=await api("/api/runs");showRows();if(receipts.length&&!pinned)inspect(receipts[0]);notice();
+ receipts=await api("/api/runs");showRows();if(receipts.length&&!pinned)inspect(receipts[0]);if(page==="evaluation")await loadEvaluation();notice();
 }
 function credentials(){const p=document.createElement("p");p.textContent=who?"This browser is registered as "+who+".":"Enter the invitation issued by the event operator.";const input=document.createElement("input");input.placeholder="Event invitation";input.type="password";modal("Participant access",who?[p]:[p,input,btn("Join event",async()=>{try{await connect(input.value);$("modal").close()}catch(e){notice(e.message)}})])}
 $("replayPath").onclick=()=>{
