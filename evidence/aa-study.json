@@ -1,0 +1,8 @@
+{
+  "phase": "aa",
+  "count": 200,
+  "seed": 20261129,
+  "split": "train",
+  "deadline_s": 20.0,
+  "schedule_sha256": "170d0fe11edbadcd043618a83dc5e62ccb08733de8e085894521f1b62c039ffa"
+}

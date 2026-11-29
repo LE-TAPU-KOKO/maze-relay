@@ -1,0 +1,163 @@
+{
+  "scope": "isolated self-hosted Flagsmith, experiments drafted at zero",
+  "unused_approval_refused": true,
+  "same_boot": true,
+  "mutations": [
+    {
+      "action": "quarantine",
+      "enabled": true
+    },
+    {
+      "action": "release",
+      "enabled": false
+    },
+    {
+      "action": "kill",
+      "enabled": true
+    },
+    {
+      "action": "resume",
+      "enabled": false
+    }
+  ],
+  "requests": [
+    {
+      "case": "clean sentinel",
+      "http": 200,
+      "boot": "b18b5059dce8",
+      "identity": "sim-guardrail-clean",
+      "puzzle": "9533c870222248fe",
+      "assigned": "wsp",
+      "reason": "verified",
+      "served": "wsp",
+      "traffic": "clean",
+      "ms": 789.1,
+      "enrolled": false
+    },
+    {
+      "case": "shifted identity contained",
+      "http": 200,
+      "boot": "b18b5059dce8",
+      "identity": "sim-guardrail-shifted",
+      "puzzle": "a4cb57082cf6557a",
+      "assigned": null,
+      "reason": "segment_override",
+      "served": "rescue",
+      "traffic": "shifted",
+      "ms": 60.39,
+      "enrolled": false
+    },
+    {
+      "case": "clean identity unaffected",
+      "http": 200,
+      "boot": "b18b5059dce8",
+      "identity": "sim-guardrail-clean",
+      "puzzle": "9533c870222248fe",
+      "assigned": "wsp",
+      "reason": "verified",
+      "served": "wsp",
+      "traffic": "clean",
+      "ms": 689.69,
+      "enrolled": false
+    },
+    {
+      "case": "weighted detour",
+      "http": 200,
+      "boot": "b18b5059dce8",
+      "identity": "sim-guardrail-clean",
+      "puzzle": "33159fcac530919a",
+      "assigned": null,
+      "reason": "weighted_terrain",
+      "served": "rescue",
+      "traffic": "shifted",
+      "ms": 43.29,
+      "enrolled": false
+    },
+    {
+      "case": "larger grid",
+      "http": 200,
+      "boot": "b18b5059dce8",
+      "identity": "sim-guardrail-clean",
+      "puzzle": "438bff0aa02782b7",
+      "assigned": null,
+      "reason": "unsupported_pair_size",
+      "served": "rescue",
+      "traffic": "shifted",
+      "ms": 55.06,
+      "enrolled": false
+    },
+    {
+      "case": "corrupt symbols",
+      "http": 422
+    },
+    {
+      "case": "unreachable goal",
+      "http": 422
+    },
+    {
+      "case": "global emergency stop",
+      "http": 200,
+      "boot": "b18b5059dce8",
+      "identity": "sim-guardrail-clean",
+      "puzzle": "9533c870222248fe",
+      "assigned": null,
+      "reason": "emergency_stop",
+      "served": "rescue",
+      "traffic": "clean",
+      "ms": 39.19,
+      "enrolled": false
+    },
+    {
+      "case": "serving restored",
+      "http": 200,
+      "boot": "b18b5059dce8",
+      "identity": "sim-guardrail-clean",
+      "puzzle": "9533c870222248fe",
+      "assigned": "wsp",
+      "reason": "verified",
+      "served": "wsp",
+      "traffic": "clean",
+      "ms": 634.12,
+      "enrolled": false
+    },
+    {
+      "case": "draft default before swap",
+      "http": 200,
+      "boot": "b18b5059dce8",
+      "identity": "sim-guardrail-clean",
+      "puzzle": "9533c870222248fe",
+      "assigned": "hrm",
+      "reason": "verified",
+      "served": "hrm",
+      "traffic": "clean",
+      "ms": 5883.75,
+      "enrolled": false
+    },
+    {
+      "case": "draft default after swap",
+      "http": 200,
+      "boot": "b18b5059dce8",
+      "identity": "sim-guardrail-clean",
+      "puzzle": "9533c870222248fe",
+      "assigned": "wsp",
+      "reason": "verified",
+      "served": "wsp",
+      "traffic": "clean",
+      "ms": 644.77,
+      "enrolled": false
+    },
+    {
+      "case": "draft default restored",
+      "http": 200,
+      "boot": "b18b5059dce8",
+      "identity": "sim-guardrail-clean",
+      "puzzle": "9533c870222248fe",
+      "assigned": "hrm",
+      "reason": "verified",
+      "served": "hrm",
+      "traffic": "clean",
+      "ms": 5846.69,
+      "enrolled": false
+    }
+  ]
+}

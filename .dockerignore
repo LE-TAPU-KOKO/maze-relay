@@ -1,0 +1,16 @@
+**
+!requirements-linux.txt
+!adapters.json
+!harness/
+!harness/*.py
+!ops/
+!ops/*.py
+!docs/
+!docs/plans/
+!docs/plans/reference-artifacts.lock.json
+!web/
+!web/**
+!skills/
+!skills/**
+!examples/
+!examples/**

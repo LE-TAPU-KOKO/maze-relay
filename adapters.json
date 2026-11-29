@@ -1,0 +1,14 @@
+{
+  "hrm": {
+    "label": "Sapient HRM",
+    "entry": "harness.models:TrainedHRM",
+    "sha256": "6a9d5e9e7112ef6e164611dfc9c6a7825a968d766d0a0a8c4b3645f6c0507abe",
+    "family": "Gradient-trained"
+  },
+  "wsp": {
+    "label": "LoopedWSP",
+    "entry": "harness.models:WeightWritten",
+    "family": "Weight-written",
+    "sha256": "0655b9a5209c52ade6b287ce3051fa0e8de076741c5f4e7cfdd53961319c77ae"
+  }
+}

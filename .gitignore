@@ -1,0 +1,9 @@
+.local/
+.runtime/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.env
+flagsmith.json
+*.sqlite*
+

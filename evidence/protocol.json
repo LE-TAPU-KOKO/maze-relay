@@ -1,0 +1,26 @@
+{
+  "study": "maze-release-20261129",
+  "primary_metric": "maze_verified_in_budget",
+  "direction": "increase",
+  "population": "800 distinct simulated registered participants, each receiving one unique held-out 30x30 maze",
+  "unit": "stable identity",
+  "traffic": "serial requests over loopback HTTP; randomized input order independent of native bucketing",
+  "seed": 20261129,
+  "deadline_seconds": 20,
+  "allocation": {"eligible_percent": 100, "control_percent": 50, "candidate_percent": 50},
+  "control": "original Sapient HRM weights; CPU-port PR 54 SDPA on GeForce RTX 4050, bfloat16, 16 steps",
+  "candidate": "original 19936-weight LoopedWSP; CPU NumPy float64, one BLAS thread, invariant attention and full-state fixed point",
+  "comparison": "Deployable model plus runtime policies on this workstation. Training method alone is not identified.",
+  "holdout": "800 of 1000 test mazes without replacement; reference answers are unavailable to the worker",
+  "calibration": "200 training mazes, identical WSP runtimes on both arms, separate flag and identities",
+  "promote_requires": {
+    "native_chance_to_win_above": 0.95,
+    "native_relative_lift_interval_lower_above": 0,
+    "observed_absolute_gain_percentage_points_at_least": 5,
+    "candidate_p95_seconds_at_most": 20,
+    "candidate_minus_control_rescue_rate_at_most": 0.02,
+    "all_counts_reconciled": true,
+    "no_srm_or_quarantine": true,
+    "human_approval": true
+  }
+}

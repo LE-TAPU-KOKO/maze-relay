@@ -1,0 +1,328 @@
+import asyncio
+import hashlib
+import hmac
+import json
+import math
+import os
+import secrets
+import time
+import uuid
+from contextlib import asynccontextmanager
+from pathlib import Path
+from typing import Literal
+
+import httpx
+from fastapi import FastAPI, HTTPException, Request
+from fastapi.responses import JSONResponse, StreamingResponse
+from fastapi.staticfiles import StaticFiles
+from flagsmith import EventProcessorConfig, Flagsmith
+from pydantic import BaseModel, Field
+from starlette.background import BackgroundTask
+
+from .tasks import ROOT, STATE, grid_id, normalize, puzzles, shortest, verify
+from .runtime import Worker, settings
+from .store import Ledger
+from .release import Task, serve
+
+MAZE=Task(verify=verify,fallback=lambda grid, optimum: optimum)
+
+
+async def deliver_outbox(app):
+    async with httpx.AsyncClient(timeout=5,trust_env=False) as client:
+        while True:
+            with app.ledger.db() as c:
+                batch=c.execute("SELECT rowid,payload FROM outbox WHERE sent=0 ORDER BY rowid LIMIT 100").fetchall()
+            if batch:
+                try:
+                    response=await client.post(app.cfg["url"]+"/api/v1/events/",headers={"X-Environment-Key":app.cfg["key"]},
+                                               json={"events":[json.loads(r[1]) for r in batch]})
+                    response.raise_for_status()
+                    ack=response.json()
+                    if ack.get("rejected") or ("accepted" in ack and ack["accepted"]!=len(batch)):
+                        app.outbox_error="ingestion_rejected"
+                        await asyncio.sleep(5)
+                        continue
+                    with app.ledger.db() as c:
+                        c.executemany("UPDATE outbox SET sent=1 WHERE rowid=?",[(r[0],) for r in batch])
+                    app.outbox_error=None
+                except httpx.HTTPError as e:
+                    app.outbox_error=type(e).__name__
+            await asyncio.sleep(1)
+
+
+@asynccontextmanager
+async def lifespan(app):
+    app.cfg=settings()
+    app.ledger=Ledger()
+    app.sdk=Flagsmith(environment_key=app.cfg["key"],api_url=app.cfg["url"]+"/api/v1/",
+                      request_timeout_seconds=3,enable_events=True,
+                      event_processor_config=EventProcessorConfig(events_api_url=app.cfg["url"]+"/api/",flush_interval_seconds=1))
+    app.specs=json.loads(Path(os.getenv("ADAPTER_REGISTRY",ROOT/"adapters.json")).read_text())
+    app.workers={key:Worker(key,spec) for key,spec in app.specs.items()}
+    app.shadow={key:Worker(key,spec) for key,spec in app.specs.items()}
+    app.jobs=set()
+    app.active=set()
+    app.boot=uuid.uuid4().hex[:12]
+    app.outbox_error=None
+    app.limit=float(os.getenv("SOLVE_DEADLINE","20"))
+    await asyncio.gather(*(w.start() for w in app.workers.values()))
+    if os.getenv("HRM_DEVICE")=="cuda" and "hrm" in app.workers:
+        warm=await app.workers["hrm"].infer(puzzles("train")[0]["question"],time.monotonic()+60)
+        if warm.get("error"):raise RuntimeError("HRM inference warmup failed")
+    delivery=asyncio.create_task(deliver_outbox(app))
+    try: yield
+    finally:
+        delivery.cancel()
+        for t in list(app.jobs): t.cancel()
+        await asyncio.gather(delivery,*app.jobs,return_exceptions=True)
+        await asyncio.gather(*(w.stop() for w in [*app.workers.values(),*app.shadow.values()]))
+        app.sdk.close()
+
+
+app=FastAPI(title="Maze Relay",lifespan=lifespan,docs_url="/api/docs")
+
+
+@app.middleware("http")
+async def ingress(request,call_next):
+    request.state.started=time.monotonic()
+    if request.method=="POST":
+        origin=request.headers.get("origin")
+        if origin and origin.split("://",1)[-1] != request.headers.get("host"):
+            return JSONResponse({"detail":"Origin mismatch"},403)
+        # Accept only bounded, non-chunked request bodies at the public edge.
+        length=request.headers.get("content-length","")
+        if not length.isdigit() or int(length)>16000:
+            return JSONResponse({"detail":"Payload must fit in 16 KB"},413)
+    return await call_next(request)
+
+
+def signed(text):
+    return hmac.digest(app.cfg["session"].encode(),text.encode(),"sha256").hex()
+
+
+def is_operator(request):
+    return hmac.compare_digest(request.headers.get("authorization",""),"Bearer "+app.cfg["sim_token"])
+
+
+def identity(request,sim=None):
+    if sim and is_operator(request): return "sim-"+sim
+    value=request.cookies.get("maze_session","")
+    raw,_,sig=value.partition(".")
+    if len(raw)!=24 or not hmac.compare_digest(signed(raw),sig):
+        raise HTTPException(401,"Join the local event to run a model")
+    return "pilot-"+raw
+
+
+async def access(who,traffic=None,sla_ms=None):
+    traits={"member":"yes"}
+    if traffic is not None:traits["traffic"]=traffic
+    if sla_ms is not None:traits["sla_ms"]=sla_ms
+    try:
+        flags=await asyncio.to_thread(app.sdk.get_identity_flags,who,traits)
+        if not flags.is_feature_enabled("race_access"): raise HTTPException(403,"Participant segment is disabled")
+        return flags,traits
+    except HTTPException: raise
+    except Exception as exc: raise HTTPException(503,"Flagsmith is unavailable") from exc
+
+
+class Join(BaseModel):
+    invite: str=Field(default="",max_length=180)
+
+
+@app.post("/api/join")
+async def join(request:Request, data:Join):
+    invite=os.getenv("EVENT_INVITE")
+    if invite:
+        if not hmac.compare_digest(data.invite,invite): raise HTTPException(403,"Invalid event invitation")
+    elif os.getenv("LOCAL_EVENT","1")!="1" or request.url.hostname not in {"localhost","127.0.0.1","::1","testserver"}:
+        raise HTTPException(403,"A private invitation is required")
+    try: who=identity(request);raw=who.removeprefix("pilot-")
+    except HTTPException: raw=secrets.token_hex(12);who="pilot-"+raw
+    await access(who)
+    response=JSONResponse({"identity":who,"member":True})
+    response.set_cookie("maze_session",raw+"."+signed(raw),httponly=True,samesite="strict",max_age=86400,secure=request.url.scheme=="https")
+    return response
+
+
+@app.get("/api/health")
+def health():
+    return {"ready":True,"boot":app.boot,"outbox_error":app.outbox_error,"deadline_s":app.limit,
+            "dashboard_url":os.getenv("DASHBOARD_URL","http://localhost:8000")}
+
+
+@app.get("/api/puzzle/{index}")
+def sample(index:int):
+    row=puzzles("train")[index%len(puzzles("train"))]
+    return {"grid":row["question"],"split":"train","index":index%len(puzzles("train")),"size":30}
+
+
+@app.get("/api/session")
+async def session(request:Request):
+    who=identity(request)
+    await access(who)
+    return {"identity":who,"member":True}
+
+
+class Job(BaseModel):
+    grid:str=Field(min_length=9,max_length=1800)
+    request_id:uuid.UUID
+    mode:Literal["serve","shadow","arena"]="serve"
+    phase:Literal["aa","ab"]="ab"
+    simulated_user:str|None=Field(default=None,pattern=r"^[a-zA-Z0-9_-]{1,80}$")
+    traffic:Literal["clean","shifted"]="clean"
+    sla_ms:int|None=Field(default=None,ge=100,le=120000)
+
+
+@app.post("/api/solve")
+@app.post("/solve",include_in_schema=False)
+async def solve(request:Request,job:Job):
+    who=identity(request,job.simulated_user)
+    if job.phase=="aa" and not is_operator(request): raise HTTPException(403,"Calibration is operator-only")
+    try: grid=normalize(job.grid)
+    except ValueError as e: raise HTTPException(422,str(e)) from e
+    optimum=shortest(grid)
+    if not optimum: raise HTTPException(422,"Goal is unreachable")
+    size=math.isqrt(len(grid))
+    weighted=any(c.isdigit() for c in grid)
+    open_fraction=(len(grid)-grid.count("#"))/len(grid)
+    traffic=("shifted" if weighted or size!=30 or open_fraction<.10 or open_fraction>.85 or (job.traffic=="shifted" and is_operator(request)) else "clean")
+    start=request.state.started
+    budget=min(app.limit,job.sla_ms/1000) if job.sla_ms is not None else app.limit
+    sla_ms=job.sla_ms if job.sla_ms is not None else int(app.limit*1000)
+    flags=traits=None
+    stop=True
+    policy_error="platform_unavailable"
+    deadline=start+budget
+    if budget<1.5:deadline-=min(.08,budget*.1)
+    try:
+        async with asyncio.timeout(max(0,deadline-time.monotonic())):
+            identity_result,global_flags=await asyncio.gather(access(who,traffic,sla_ms),
+                                      asyncio.to_thread(app.sdk.get_environment_flags),return_exceptions=True)
+        if isinstance(identity_result,HTTPException):raise identity_result
+        if isinstance(identity_result,Exception) or isinstance(global_flags,Exception):
+            raise HTTPException(503,"Flagsmith is unavailable")
+        flags,traits=identity_result
+        stop=global_flags.is_feature_enabled("solver_emergency_stop")
+    except TimeoutError:
+        policy_error="policy_lookup_deadline"
+        if job.mode!="serve":raise HTTPException(503,"Policy lookup exceeded request deadline")
+    except HTTPException as exc:
+        if exc.status_code!=503 or job.mode!="serve":raise
+    run=str(job.request_id)
+    with app.ledger.db() as c:
+        cached=c.execute("SELECT who,fingerprint,receipt FROM runs WHERE id=?",(run,)).fetchone()
+    finger=hashlib.sha256(json.dumps([grid,job.mode,job.phase,traffic]+([job.sla_ms] if job.sla_ms is not None else [])).encode()).hexdigest()
+    if cached:
+        if (who,finger)!=cached[:2]: raise HTTPException(409,"Request ID already used")
+        previous=json.loads(cached[2])
+        return JSONResponse(previous,status_code=202 if previous["status"]=="running" else 200,
+                            background=BackgroundTask(app.ledger.delivered,previous) if previous["status"]=="complete" else None)
+    if who in app.active or len(app.active)>=int(os.getenv("MAX_INFLIGHT","8")):
+        raise HTTPException(429,"Inference capacity reached",headers={"Retry-After":"1"})
+    r={"id":run,"identity":who,"grid":grid,"puzzle":grid_id(grid),"size":size,"mode":job.mode,
+       "phase":job.phase,"traffic":traffic,"traits":{"member":"yes","traffic":traffic,"sla_ms":sla_ms},"budget_ms":round(budget*1000),
+       "status":"running","created":time.time(),"boot":app.boot,"variant":None,"assigned":None,"served":None,
+       "experiment":None,"enrolled":False,"converted":False,"iterations":0,"path":[],"reason":None}
+    app.active.add(who)
+    try:
+        app.ledger.begin(r,finger)
+        flag_name="calibration_route" if job.phase=="aa" else "solver_route"
+        if not flags or stop or flags.is_feature_enabled("solver_safe_mode") or weighted or size!=30:
+            reason=policy_error if not flags else "emergency_stop" if stop else "segment_override" if flags.is_feature_enabled("solver_safe_mode") else "weighted_terrain" if weighted else "unsupported_pair_size"
+            if job.mode=="arena":raise HTTPException(409,reason)
+            r.update(status="complete",served="rescue",reason=reason,path=optimum)
+        elif job.mode=="arena":
+            if any(w.lock.locked() for w in app.shadow.values()):raise HTTPException(429,"Arena workers are busy")
+            app.ledger.save(r)
+            async def race(key,worker):
+                result=await worker.infer(grid,time.monotonic()+max(90,app.limit))
+                path,reason=verify(grid,result.get("prediction",""),optimum)
+                return {"model":key,"path":path,"reason":result.get("error",reason),
+                        "iterations":result.get("iterations",0),"model_ms":result.get("model_ms")}
+            outcomes=await asyncio.gather(*(race(k,w) for k,w in app.shadow.items()))
+            valid=[o for o in outcomes if o["reason"]=="verified"]
+            r.update(status="complete",arena=outcomes,reason="arena_complete",
+                     winner=min(valid,key=lambda x:(len(x["path"]),x["model_ms"]))["model"] if valid else None)
+        else:
+            scored=is_operator(request) or os.getenv("SCORED_TRAFFIC","participants")=="participants"
+            await serve(sdk=app.sdk,flags=flags,feature=flag_name,identity=who,traits=traits,allow_enrollment=scored,
+                        claim=app.ledger.first,workers=app.workers,task=MAZE,payload=grid,proof=optimum,
+                        deadline=deadline,receipt=r,persist=app.ledger.save)
+        r["ms"]=round((time.monotonic()-start)*1000,2)
+        if await request.is_disconnected():
+            r.update(converted=False,reason="client_disconnected")
+        app.ledger.save(r)
+        if job.mode=="shadow" and r["assigned"] in app.shadow:
+            other=next((k for k in app.shadow if k!=r["assigned"]),None)
+            if other and not app.shadow[other].lock.locked():
+                task=asyncio.create_task(shadow(run,other,grid,optimum))
+                app.jobs.add(task);task.add_done_callback(app.jobs.discard)
+        return JSONResponse(r,background=BackgroundTask(app.ledger.delivered,r))
+    except HTTPException as exc:
+        r.update(status="rejected",reason=exc.detail);app.ledger.save(r);raise
+    except Exception:
+        r.update(status="failed",reason="dispatch_error");app.ledger.save(r);raise
+    finally:
+        app.active.discard(who)
+
+
+async def shadow(run,key,grid,optimum):
+    result=await app.shadow[key].infer(grid,time.monotonic()+max(90,app.limit))
+    path,reason=verify(grid,result.get("prediction",""),optimum)
+    with app.ledger.db() as c:
+        r=json.loads(c.execute("SELECT receipt FROM runs WHERE id=?",(run,)).fetchone()[0])
+    r["shadow"]={"model":key,"path":path,"reason":result.get("error",reason),"model_ms":result.get("model_ms"),
+                 "iterations":result.get("iterations",0)}
+    app.ledger.save(r)
+
+
+@app.get("/api/runs")
+async def recent(request:Request):
+    who=identity(request);await access(who)
+    return app.ledger.recent(who)
+
+
+@app.get("/api/runs/{run_id}")
+async def receipt(request:Request,run_id:uuid.UUID):
+    who=identity(request)
+    await access(who)
+    with app.ledger.db() as c:
+        row=c.execute("SELECT receipt FROM runs WHERE id=? AND (who=? OR who GLOB 'sim-*')",
+                      (str(run_id),who)).fetchone()
+    if not row:raise HTTPException(404,"Run not found")
+    return json.loads(row[0])
+
+
+@app.get("/api/stream")
+async def stream(request:Request):
+    who=identity(request);await access(who)
+    last=request.headers.get("last-event-id",request.query_params.get("after"))
+    with app.ledger.db() as c:
+        cursor=int(last) if last and last.isdigit() else c.execute("SELECT coalesce(max(seq),0) FROM feed").fetchone()[0]
+    async def send():
+        nonlocal cursor
+        tick=0
+        while not await request.is_disconnected():
+            if tick%30==0:
+                try: await access(who)
+                except HTTPException: return
+            for seq,payload in app.ledger.events(cursor,who):
+                yield f"id: {seq}\ndata: {payload}\n\n";cursor=seq
+            if tick%10==0: yield ": heartbeat\n\n"
+            tick+=1
+            await asyncio.sleep(1)
+    return StreamingResponse(send(),media_type="text/event-stream",headers={"Cache-Control":"no-cache","X-Accel-Buffering":"no"})
+
+
+@app.get("/api/evidence")
+def evidence():
+    p=STATE/"public-report.json"
+    if not p.exists():return {"status":"awaiting_native_results"}
+    report=json.loads(p.read_text())
+    decision=STATE/("release-"+report["phase"]+".json")
+    if decision.exists():
+        state=json.loads(decision.read_text())
+        if state["experiment"]==report["experiment"]:report["release"]=state
+    return report
+
+app.mount("/",StaticFiles(directory=ROOT/"web",html=True),name="console")

@@ -1,0 +1,19 @@
+{
+  "experiment": 2,
+  "task": "Retrieve native arm counts, conversions and inference for each metric",
+  "encoding": "o200k_base",
+  "scope": "serialized tool response only",
+  "unfiltered": {
+    "bytes": 1278,
+    "tokens": 431,
+    "elapsed_ms": 310
+  },
+  "projected": {
+    "bytes": 415,
+    "tokens": 144,
+    "elapsed_ms": 305
+  },
+  "saved_percent": 66.6,
+  "facts_equal": true,
+  "projection": "{as_of:.results.as_of,metrics:[.results.payload.metrics[]|{id:.metric_id,variants:(.variants|map_values({n,sum})),inference:.inference}]}"
+}

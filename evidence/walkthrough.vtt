@@ -1,0 +1,70 @@
+WEBVTT
+
+00:00:00.000 --> 00:00:04.950
+Can a transformer whose weights were written by an agent earn a production rollout?
+
+00:00:04.950 --> 00:00:11.667
+Maze Relay answers that question with a self hosted Flagsmith experiment, where every conversion comes from verified model inference.
+
+00:00:12.220 --> 00:00:15.190
+A participant submits a thirty by thirty maze.
+
+00:00:15.190 --> 00:00:23.729
+Flagsmith assigns the baseline control variant, Sapient H R M, while an isolated shadow worker runs Looped W S P side by side.
+
+00:00:23.729 --> 00:00:27.441
+Only the assigned serving arm can earn an experimental conversion.
+
+00:00:27.990 --> 00:00:33.759
+For another participant, Flagsmith routes to the keyed weight written candidate, Looped W S P.
+
+00:00:33.759 --> 00:00:40.297
+An independent shortest-path verifier checks the returned path before emitting a timely conversion within the twenty-second budget.
+
+00:00:40.850 --> 00:00:46.245
+Before comparing models, we ran a separate two-hundred-maze A A calibration with identical weights.
+
+00:00:46.245 --> 00:00:53.952
+All two hundred solves reconciled with Flagsmith's ledger and zero exclusions, passing the gate for the eight-hundred-maze A B trial.
+
+00:00:54.500 --> 00:01:00.379
+In the local Flagsmith dashboard, all eight hundred held-out mazes reconcile with the request ledger.
+
+00:01:00.379 --> 00:01:12.136
+Flagsmith's Bayesian engine reports a twenty-two point seven percent relative lift, a ninety-five percent interval from seventeen to twenty-eight point three percent, and over ninety-nine percent probability of beating control.
+
+00:01:12.690 --> 00:01:21.727
+Sapient H R M solved three hundred thirty-one of four hundred six requests with seventy-five verifier-caught rescues, at zero point nine nine seconds p95.
+
+00:01:21.727 --> 00:01:31.140
+Looped W S P solved all three hundred ninety-four assigned requests with zero rescues at one point nine two seconds p95, clearing every release gate.
+
+00:01:31.690 --> 00:01:37.537
+Outside the experiment, our clean Docker rehearsal verifies Flagsmith safety controls on one server boot.
+
+00:01:37.537 --> 00:01:48.841
+A segment override contains shifted inputs while clean users continue unaffected, weighted terrain falls back to least-cost rescue, and a global kill switch halts and restores dispatches without restarting.
+
+00:01:49.390 --> 00:01:53.955
+With operator approval, the rollout CLI completes the Flagsmith experiment at weight written.
+
+00:01:53.955 --> 00:02:05.191
+Flagsmith immediately rolls Looped W S P out to all standard traffic, switching subsequent requests for the same participant from H R M to Looped W S P without a server restart.
+
+00:02:05.740 --> 00:02:09.042
+Flagsmith also acts as a live SLA policy router.
+
+00:02:09.042 --> 00:02:20.047
+Standard twenty-second requests route to promoted Looped W S P, while switching the latency policy to one point two five seconds triggers Flagsmith's strict-latency segment override on the same boot.
+
+00:02:20.600 --> 00:02:25.774
+Here is the Flagsmith segment override for under fifteen hundred milliseconds alongside real probe receipts.
+
+00:02:25.774 --> 00:02:37.846
+On the exact same maze and participant, standard traffic ran on Looped W S P in one point three six seconds, while strict traffic routed to GPU H R M in seven hundred fifty milliseconds.
+
+00:02:38.400 --> 00:02:45.846
+Boot the complete stack with one Docker Compose command, or swap in a new model and verifier through one adapter contract.
+
+00:02:45.846 --> 00:02:54.002
+The Flagsmith rollout skill enforces human approval and jq projections, cutting native response size from four hundred thirty-one to one hundred forty-four tokens.

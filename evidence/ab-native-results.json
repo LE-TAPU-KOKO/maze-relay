@@ -1,0 +1,101 @@
+{
+  "as_of": "2026-11-29T11:12:46.797561Z",
+  "last_error_at": null,
+  "refresh_requested_at": "2026-11-29T11:12:46.562112Z",
+  "payload": {
+    "metrics": [
+      {
+        "variants": {
+          "control": {
+            "n": 406,
+            "sum": 331.0,
+            "sum_squares": 331.0
+          },
+          "weight_written": {
+            "n": 394,
+            "sum": 394.0,
+            "sum_squares": 394.0
+          }
+        },
+        "inference": {
+          "weight_written": {
+            "lift": 0.22658610271903332,
+            "ci_low": 0.16972238450220908,
+            "ci_high": 0.2834498209358575,
+            "chance_to_win": 0.9999999999999971
+          }
+        },
+        "metric_id": 1,
+        "conversions_timeseries": {
+          "points": [
+            {
+              "bucket": "2026-11-29T10:00:00+00:00",
+              "converted_identities": {
+                "control": 322,
+                "weight_written": 381
+              }
+            },
+            {
+              "bucket": "2026-11-29T11:00:00+00:00",
+              "converted_identities": {
+                "control": 9,
+                "weight_written": 13
+              }
+            }
+          ],
+          "granularity": "hour"
+        }
+      },
+      {
+        "variants": {
+          "control": {
+            "n": 406,
+            "sum": 75.0,
+            "sum_squares": 75.0
+          },
+          "weight_written": {
+            "n": 394,
+            "sum": 0.0,
+            "sum_squares": 0.0
+          }
+        },
+        "inference": {
+          "weight_written": null
+        },
+        "metric_id": 2,
+        "conversions_timeseries": {
+          "points": [
+            {
+              "bucket": "2026-11-29T10:00:00+00:00",
+              "converted_identities": {
+                "control": 75
+              }
+            }
+          ],
+          "granularity": "hour"
+        }
+      }
+    ],
+    "srm_p_value": null,
+    "exposures_timeseries": {
+      "points": [
+        {
+          "bucket": "2026-11-29T10:00:00+00:00",
+          "new_identities": {
+            "control": 398,
+            "weight_written": 381
+          }
+        },
+        {
+          "bucket": "2026-11-29T11:00:00+00:00",
+          "new_identities": {
+            "control": 8,
+            "weight_written": 13
+          }
+        }
+      ],
+      "granularity": "hour"
+    }
+  },
+  "is_final": false
+}

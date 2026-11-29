@@ -1,0 +1,8 @@
+{
+  "phase": "ab",
+  "count": 800,
+  "seed": 20261129,
+  "split": "test",
+  "deadline_s": 20.0,
+  "schedule_sha256": "5e1679b64a4caf73abb616f5215358ac5a1f49ed37919eee0268b7bc63d0d97c"
+}

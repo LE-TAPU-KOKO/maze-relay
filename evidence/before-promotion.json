@@ -1,0 +1,13 @@
+{
+  "id": "50421d7d-8b0a-40b5-b2ab-66dd60814843",
+  "identity": "pilot-93604712e4da7bed6d80cde2",
+  "puzzle": "7d521fa0d36460eb",
+  "assigned": "hrm",
+  "served": "hrm",
+  "variant": "control",
+  "boot": "91b1ab737ca0",
+  "reason": "verified",
+  "ms": 813.0,
+  "enrolled": false,
+  "created": 1795950805.261589
+}

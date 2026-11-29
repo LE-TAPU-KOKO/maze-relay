@@ -1,0 +1,97 @@
+{
+  "rule": "sla_ms LESS_THAN 1500",
+  "feature": "solver_route",
+  "native_configuration": {
+    "environment_default": {
+      "enabled": true,
+      "value": {
+        "type": "string",
+        "value": "hrm"
+      },
+      "variants": [
+        {
+          "id": 2,
+          "weight": 100.0
+        }
+      ]
+    },
+    "segment_overrides": [
+      {
+        "segment": {
+          "id": 5
+        },
+        "priority": 1,
+        "enabled": true,
+        "value": {
+          "type": "string",
+          "value": "hrm"
+        },
+        "variants": [
+          {
+            "id": 2,
+            "weight": 0.0
+          }
+        ]
+      }
+    ]
+  },
+  "readbacks": [
+    {
+      "sla_ms": 20000,
+      "native_route": "wsp",
+      "native_variant": "weight_written",
+      "enrolled": false,
+      "id": "105d37d2-03b7-4701-a7e4-4e83adff8771",
+      "identity": "pilot-75cb35e673df8a9c68b0014b",
+      "puzzle": "7d521fa0d36460eb",
+      "boot": "45ce2334a7de",
+      "assigned": "wsp",
+      "served": "wsp",
+      "ms": 1359.0,
+      "reason": "verified",
+      "budget_ms": 20000
+    },
+    {
+      "sla_ms": 1250,
+      "native_route": "hrm",
+      "native_variant": "control",
+      "enrolled": false,
+      "id": "5b26525a-f0a9-4245-94ed-e6406850d8d9",
+      "identity": "pilot-75cb35e673df8a9c68b0014b",
+      "puzzle": "7d521fa0d36460eb",
+      "boot": "45ce2334a7de",
+      "assigned": "hrm",
+      "served": "hrm",
+      "ms": 750.0,
+      "reason": "verified",
+      "budget_ms": 1250
+    },
+    {
+      "sla_ms": 1499,
+      "native_route": "hrm",
+      "native_variant": "control",
+      "enrolled": false
+    },
+    {
+      "sla_ms": 1500,
+      "native_route": "wsp",
+      "native_variant": "weight_written",
+      "enrolled": false
+    },
+    {
+      "sla_ms": 20000,
+      "native_route": "wsp",
+      "native_variant": "weight_written",
+      "enrolled": false,
+      "id": "34443a72-d625-4da4-950c-b88a1adaa812",
+      "identity": "pilot-75cb35e673df8a9c68b0014b",
+      "puzzle": "7d521fa0d36460eb",
+      "boot": "45ce2334a7de",
+      "assigned": "wsp",
+      "served": "wsp",
+      "ms": 1343.0,
+      "reason": "verified",
+      "budget_ms": 20000
+    }
+  ]
+}

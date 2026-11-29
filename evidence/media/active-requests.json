@@ -1,0 +1,24 @@
+[
+  {
+    "id": "fd3f89e5-a985-44d9-994f-3a813f1bdb2e",
+    "puzzle": "7d521fa0d36460eb",
+    "variant": "control",
+    "assigned": "hrm",
+    "served": "hrm",
+    "enrolled": false,
+    "ms": 1188.0,
+    "reason": "verified",
+    "boot": "91b1ab737ca0"
+  },
+  {
+    "id": "1a70582a-ccb8-495a-b061-83235d023575",
+    "puzzle": "7d521fa0d36460eb",
+    "variant": "weight_written",
+    "assigned": "wsp",
+    "served": "wsp",
+    "enrolled": false,
+    "ms": 3094.0,
+    "reason": "verified",
+    "boot": "91b1ab737ca0"
+  }
+]

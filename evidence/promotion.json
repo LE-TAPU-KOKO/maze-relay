@@ -1,0 +1,11 @@
+{
+  "approved_change": "ec70ac758a91cf79",
+  "flag": "solver_route",
+  "experiment": 2,
+  "previous": "running",
+  "native_readback": {
+    "rollout_decision": "variant",
+    "status": "completed"
+  },
+  "time": 1795951944.9768686
+}

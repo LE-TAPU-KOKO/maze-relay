@@ -1,0 +1,146 @@
+[
+  {
+    "path": "Flagsmith/docker-compose.yml",
+    "source": "https://raw.githubusercontent.com/Flagsmith/flagsmith/v2.295.2/docker-compose.yml",
+    "bytes": 3504,
+    "sha256": "2f09eddfeaa9437b39048679654a1e4c80e17e201118cdbc9c409206df12b879"
+  },
+  {
+    "path": "HRM-checkpoint/all_config.yaml",
+    "source": "https://huggingface.co/sapientinc/HRM-checkpoint-maze-30x30-hard/resolve/0091ad91ff3f32b3562a5ac25a9bd06ad9154b2e/all_config.yaml",
+    "bytes": 850,
+    "sha256": "5625aef093abea8b1ec5e3abb1fddf84d76429bfb179083b11310c60d815353d"
+  },
+  {
+    "path": "HRM-checkpoint/checkpoint",
+    "source": "https://huggingface.co/sapientinc/HRM-checkpoint-maze-30x30-hard/resolve/0091ad91ff3f32b3562a5ac25a9bd06ad9154b2e/checkpoint",
+    "bytes": 109103458,
+    "sha256": "6a9d5e9e7112ef6e164611dfc9c6a7825a968d766d0a0a8c4b3645f6c0507abe"
+  },
+  {
+    "path": "HRM-cpu-reference/LICENSE",
+    "source": "https://raw.githubusercontent.com/Next-AI-Labs-Inc/hrm/b3d6be35f2f35ea3efc0535d5184b0e1d21ac021/LICENSE",
+    "bytes": 11357,
+    "sha256": "58d1e17ffe5109a7ae296caafcadfdbe6a7d176f0bc4ab01e12a689b0499d8bd"
+  },
+  {
+    "path": "HRM-cpu-reference/models/common.py",
+    "source": "https://raw.githubusercontent.com/Next-AI-Labs-Inc/hrm/b3d6be35f2f35ea3efc0535d5184b0e1d21ac021/models/common.py",
+    "bytes": 1216,
+    "sha256": "fa749ad9b68ac0852f9cda157baa3a9c2ff8abaee973751b32b7cd010a4cf859"
+  },
+  {
+    "path": "HRM-cpu-reference/models/hrm/hrm_act_v1.py",
+    "source": "https://raw.githubusercontent.com/Next-AI-Labs-Inc/hrm/b3d6be35f2f35ea3efc0535d5184b0e1d21ac021/models/hrm/hrm_act_v1.py",
+    "bytes": 12161,
+    "sha256": "b9c5195fc14c6f451569434905cd16849d6c56ff7723f5844604b48065ebfd39"
+  },
+  {
+    "path": "HRM-cpu-reference/models/layers.py",
+    "source": "https://raw.githubusercontent.com/Next-AI-Labs-Inc/hrm/b3d6be35f2f35ea3efc0535d5184b0e1d21ac021/models/layers.py",
+    "bytes": 6420,
+    "sha256": "f2cde44a82239f6654f1cda067c620f12b1c005c3487a0250cd321128cd462c1"
+  },
+  {
+    "path": "HRM-cpu-reference/models/sparse_embedding.py",
+    "source": "https://raw.githubusercontent.com/Next-AI-Labs-Inc/hrm/b3d6be35f2f35ea3efc0535d5184b0e1d21ac021/models/sparse_embedding.py",
+    "bytes": 4366,
+    "sha256": "e827a577d2f8bc1e2e56ef0b5151a269a424fc33c8da38cfc63f6ea6f5814ec6"
+  },
+  {
+    "path": "HRM-source.zip",
+    "source": "https://codeload.github.com/sapientinc/HRM/zip/ac15626f8db096a63c775b84c9dc868776a6feda",
+    "bytes": 140752,
+    "sha256": "8c1962871739ddc4fde1640c2af6aac41fc05015247704b116ddb97c1821c5ef"
+  },
+  {
+    "path": "LoopedWSP-demo/maze.html",
+    "source": "https://raw.githubusercontent.com/mbzuai-oryx/LoopedWSP/5e67d93617ffadea5734e913de442663bef1eb3d/demo/maze.html",
+    "bytes": 21449,
+    "sha256": "001cbe0992a5d62233fa48f8b3fc166517d7be10f2180e30d47c2fe76d405254"
+  },
+  {
+    "path": "LoopedWSP-demo/maze_model.js",
+    "source": "https://raw.githubusercontent.com/mbzuai-oryx/LoopedWSP/5e67d93617ffadea5734e913de442663bef1eb3d/demo/maze_model.js",
+    "bytes": 10539,
+    "sha256": "2c37021578c4ae832adb5ece081580c83c8e735a4cc26e9d8a1bfe20fccd4ab4"
+  },
+  {
+    "path": "LoopedWSP/CITATION.cff",
+    "source": "https://raw.githubusercontent.com/mbzuai-oryx/LoopedWSP/2752cd9f2d2e1e3e30e6686b3dbc23d8bcab875c/CITATION.cff",
+    "bytes": 1376,
+    "sha256": "c861aa59bb817eb722e9cc2907d24fe48d6bc9ea0aea386bb9ccf664e7d8f5a0"
+  },
+  {
+    "path": "LoopedWSP/LICENSE",
+    "source": "https://raw.githubusercontent.com/mbzuai-oryx/LoopedWSP/2752cd9f2d2e1e3e30e6686b3dbc23d8bcab875c/LICENSE",
+    "bytes": 1092,
+    "sha256": "06b0af64ac2a3f15aeb794cc17fcb0a4184d53a48fd47f797b6be4a3047e6cbc"
+  },
+  {
+    "path": "LoopedWSP/README.md",
+    "source": "https://raw.githubusercontent.com/mbzuai-oryx/LoopedWSP/2752cd9f2d2e1e3e30e6686b3dbc23d8bcab875c/README.md",
+    "bytes": 11213,
+    "sha256": "21042bbe27f4544a33731a63b3b7ae8dc128842b349d549e02ebb9aa8ef2600f"
+  },
+  {
+    "path": "LoopedWSP/prompts/01_maze_hard_network_brief.txt",
+    "source": "https://raw.githubusercontent.com/mbzuai-oryx/LoopedWSP/2752cd9f2d2e1e3e30e6686b3dbc23d8bcab875c/prompts/01_maze_hard_network_brief.txt",
+    "bytes": 4542,
+    "sha256": "6d965e0422e920a041196c128755177571fa67268c040b6fd8aa552e2373a33b"
+  },
+  {
+    "path": "LoopedWSP/weights/README.md",
+    "source": "https://raw.githubusercontent.com/mbzuai-oryx/LoopedWSP/2752cd9f2d2e1e3e30e6686b3dbc23d8bcab875c/weights/README.md",
+    "bytes": 1913,
+    "sha256": "7283b5be3df84ebd2783864a097c1628cf6e026b96f871e8f00d6b686bf7731c"
+  },
+  {
+    "path": "LoopedWSP/weights/networks/maze.json",
+    "source": "https://raw.githubusercontent.com/mbzuai-oryx/LoopedWSP/2752cd9f2d2e1e3e30e6686b3dbc23d8bcab875c/weights/networks/maze.json",
+    "bytes": 295,
+    "sha256": "164fead14d182d6ed9b51948beadf27f1032c9033e83bba540c47f9e44520295"
+  },
+  {
+    "path": "LoopedWSP/weights/networks/maze.npz",
+    "source": "https://raw.githubusercontent.com/mbzuai-oryx/LoopedWSP/2752cd9f2d2e1e3e30e6686b3dbc23d8bcab875c/weights/networks/maze.npz",
+    "bytes": 10743,
+    "sha256": "0655b9a5209c52ade6b287ce3051fa0e8de076741c5f4e7cfdd53961319c77ae"
+  },
+  {
+    "path": "LoopedWSP/weights/run.py",
+    "source": "https://raw.githubusercontent.com/mbzuai-oryx/LoopedWSP/2752cd9f2d2e1e3e30e6686b3dbc23d8bcab875c/weights/run.py",
+    "bytes": 17537,
+    "sha256": "f014fe8fa479fd8df4822c43e8367594d14881ce2ab23d04a867b06ccf3965c2"
+  },
+  {
+    "path": "cli/flagsmith_2.0.0_linux_amd64.tar.gz",
+    "source": "https://github.com/Flagsmith/flagsmith-cli/releases/download/v2.0.0/flagsmith_2.0.0_linux_amd64.tar.gz",
+    "bytes": 5796026,
+    "sha256": "7f7cf6f67682b369dbb33c6f7a11e5edb558397b26852409c46f931236aed179"
+  },
+  {
+    "path": "cli/flagsmith_2.0.0_windows_amd64.zip",
+    "source": "https://github.com/Flagsmith/flagsmith-cli/releases/download/v2.0.0/flagsmith_2.0.0_windows_amd64.zip",
+    "bytes": 5783953,
+    "sha256": "e4f5b33df93199c81142546e9cb1af5a9a48e28673084b54f6c2d4f5dcb66e19"
+  },
+  {
+    "path": "kaggle/maze-crawler-v1.json",
+    "source": "https://api.kaggle.com/v1/kernels/pull/quatlify/head-to-head-comparing-maze-agents",
+    "bytes": 87180,
+    "sha256": "7cf48098f8e8b947d3d2aa10e66e9c22dd71cb3563daac26cc900641db875930"
+  },
+  {
+    "path": "maze-30x30/test.csv",
+    "source": "https://huggingface.co/datasets/sapientinc/maze-30x30-hard-1k/resolve/549754de3d67eebe57b6b22c7d226b9412d55b07/test.csv",
+    "bytes": 1807030,
+    "sha256": "5120d52088fb3f8036e62e90103808a79ba58847d8601f9451f40991b0903a62"
+  },
+  {
+    "path": "maze-30x30/train.csv",
+    "source": "https://huggingface.co/datasets/sapientinc/maze-30x30-hard-1k/resolve/549754de3d67eebe57b6b22c7d226b9412d55b07/train.csv",
+    "bytes": 1807030,
+    "sha256": "25f9e39b5aee16967da41ba63b2d1d75cf608c2360d8a1419d827f9859dbafa0"
+  }
+]

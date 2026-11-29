@@ -1,0 +1,38 @@
+{
+  "phase": "aa",
+  "experiment": 1,
+  "identities": 200,
+  "arms": [
+    {
+      "variant": "control",
+      "exposures": 101,
+      "conversions": 101,
+      "rescues": 0,
+      "p95_ms": 2094.0
+    },
+    {
+      "variant": "replica",
+      "exposures": 99,
+      "conversions": 99,
+      "rescues": 0,
+      "p95_ms": 2093.0
+    }
+  ],
+  "probability": 0.5,
+  "native_lift": 0.0,
+  "ci": [
+    0.0,
+    0.0
+  ],
+  "absolute_gain_pp": 0.0,
+  "as_of": "2026-11-29T10:42:00.784771Z",
+  "native_srm_p": null,
+  "split_check_p": 0.943652,
+  "excluded": 0,
+  "counts_reconciled": true,
+  "schedule_reconciled": true,
+  "guardrails_pass": true,
+  "pending_events": 0,
+  "recommendation": "calibrated",
+  "summary": "200 simulated identities. Ledger reconciliation passed. Absolute change +0.00 percentage points."
+}

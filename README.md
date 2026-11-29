@@ -1,0 +1,117 @@
+# Maze Relay
+
+Maze Relay is a self-hosted Flagsmith release harness for model inference. A participant submits a maze. Flagsmith assigns a model, the model runs, and a verifier checks the returned path against an independent shortest-path calculation. The operator can see whether a model release helped users, who needed a fallback, and how much latency the change cost.
+
+**On 800 held-out mazes, LoopedWSP solved 394 of 394 requests within 20 seconds. Sapient HRM solved 331 of 406.** The observed gain was 18.47 percentage points. The trade-off was higher p95 request latency, 1.92 seconds versus 0.99 seconds. With operator approval, Experiment 2 completed at `weight_written` (`LoopedWSP`), rolling it out to 100% of standard traffic without a server restart. Post-promotion, a Flagsmith segment override (`sla_ms < 1500`) routes strict-latency traffic back to Sapient HRM (`750 ms`, verified) while standard requests use LoopedWSP (`1.34–1.36 s`, verified). [Native results](evidence/ab-native-results.json) · [Reconciled report](evidence/ab-summary.json) · [Promotion receipt](evidence/promotion.json) · [SLA routing proof](evidence/sla-routing.json) · [Protocol](evidence/protocol.json)
+
+[Watch the narrated demo](evidence/maze-relay-demo.mp4) · [Captions](evidence/walkthrough.vtt) · [800 request receipts](evidence/ab-receipts.csv) · [Flagsmith Bayesian analysis](evidence/media/bayesian-analysis.png)
+
+![Maze Relay showing the assigned model and its shadow solving the same maze](evidence/console.png)
+
+## Start the lab
+
+Requires Docker with Compose, Linux/amd64 support and network access on the first run to fetch the pinned platform, CLI and model assets. CPU inference works without a provider key. Give Docker several GB of memory and disk. The first build and model download can take a few minutes.
+
+```sh
+docker compose up -d --build
+docker compose ps
+```
+
+Open the [inference console](http://localhost:8787), select **Next maze**, choose an **Execution mode** and **Latency policy** (`Standard · 20 s` or `Strict · 1.25 s`), then click **Run maze**. The console displays the identity, traits, variant, serving model, steps and elapsed time. Select **1v1 arena** to compare the models on the same board. A fresh lab seeds two draft experiments at **0%** (restricted to `Standard experiment participants` with `sla_ms >= 1500`), a `Strict latency · under 1500 ms` segment override on `solver_route` pointing to `hrm`, and serves the baseline until an operator starts a study. The Experiments screen fills in after collection and the native report refresh.
+
+The [Flagsmith dashboard](http://localhost:8000) runs on the same machine. The setup container creates a private local operator account, both segments, keyed variations, occurrence metrics and a connected PostgreSQL warehouse. To sign into your own dashboard, retrieve your local credentials privately with `docker compose run --rm --no-deps --entrypoint cat operator /operator/login.json`. The relay container has no access to that volume. For nondefault ports, set `FLAGS_PORT` and `RELAY_PORT` before starting. To stop the stack and keep the data, run `docker compose stop`.
+
+## Reproduce a release
+
+The default study enrolls only operator-authenticated simulation requests. Interactive participants can still inspect live model assignments. For an independent study using real participant requests, set `SCORED_TRAFFIC=participants` in a separate environment and use a corresponding analysis cohort.
+
+The commands below run the Flagsmith v2 CLI inside the operator container. The environment uses separate calibration and comparison flags. A study is resumable with the same seed, request IDs and sealed schedule.
+
+```sh
+docker compose run --rm operator ops.agent inspect --phase aa
+docker compose run --rm operator ops.rollout start --phase aa
+# After reviewing the proposed change, supply its current digest.
+docker compose run --rm operator ops.rollout start --phase aa --approve REVIEWED_DIGEST
+docker compose run --rm operator ops.traffic aa
+docker compose run --rm operator ops.report aa --refresh
+docker compose run --rm operator ops.report aa
+```
+
+Wait for the native task processor between refresh and report. With a passing A/A, review and apply `ops.rollout control --phase aa`. Then use the same start, traffic, refresh and report sequence with `ab`. A/B defaults to 800 unique test mazes. Flagsmith can rate-limit a native refresh for five minutes. Repeat the read after the processor finishes. Faster smoke runs can use a separate draft environment and a smaller declared horizon. The published release figures use the full schedule.
+
+Read `ops.agent inspect` and the final native result. Use `ops.rollout promote` to propose completing at the candidate or `ops.rollout control` to propose retaining the baseline. Review and approve the digest from the desired command. The CLI reads the native state again and rejects a stale approval. The runtime fetches remote decisions at request time, so the next eligible request can change models on the same server boot.
+
+## Measured comparison
+
+| Phase and assignment | Timely verified / exposed | Rescue | Request p95 |
+|---|---:|---:|---:|
+| A/A · WSP control | 101 / 101 | 0 | 2.09 s |
+| A/A · WSP replica | 99 / 99 | 0 | 2.09 s |
+| A/B · trained HRM | 331 / 406 | 75 | 0.99 s |
+| A/B · weight-written WSP | 394 / 394 | 0 | 1.92 s |
+
+The 75 HRM rescues came from path verification. The verifier found 34 broken or branched paths and 41 nonoptimal or disconnected paths. None of these 75 was a request timeout. [Per-request evidence](evidence/ab-receipts.csv)
+
+The native Bayesian relative lift was **22.66%**, with a **95% interval of 16.97% to 28.34%** and a probability above 99.99% of beating control. Exposure and conversion counts matched the independent receipt ledger. Both studies had zero excluded identities and zero events waiting for delivery at reconciliation. Native SRM was null, so the separately reported exact 50/50 split check was used (A/B p = 0.697). [Native exposures](evidence/ab-native-exposures.json) · [A/A calibration](evidence/aa-summary.json)
+
+These are serial, simulated requests on unique 30 × 30 Maze-Hard inputs. The control ran on an RTX 4050 using the original HRM weights, and the candidate ran on one CPU BLAS thread using the original LoopedWSP maze weights. The estimate applies to those deployed policies. It does not establish performance on arbitrary reasoning tasks, real customer traffic, identical hardware or concurrent service load. The Docker quick start uses CPU for both models and may produce different timing and results.
+
+### Promotion & strict-latency routing (post-experiment)
+
+After the fixed 800-maze trial cleared all release gates, the operator approved digest `ec70ac758a91cf79` to complete Experiment 2 at `weight_written` (`LoopedWSP`), rolling it out to 100% of standard traffic. Replaying the same participant and puzzle on the same running server (`boot 91b1ab737ca0`) shifted assignment from `hrm` (`813 ms`, `verified`) to `wsp` (`4219 ms`, `verified`) with zero restart. [Promotion receipt](evidence/promotion.json) · [Before](evidence/before-promotion.json) · [After](evidence/after-promotion.json) · [Completed dashboard](evidence/media/completed-dashboard.png)
+
+Separately from the sealed Bayesian study, a post-experiment Flagsmith segment rule (`sla_ms LESS_THAN 1500` on `solver_route`) acts as an SLA-aware policy router on the promoted stack (`boot 45ce2334a7de`):
+
+| Request SLA trait | Native Flagsmith decision | Served model | Request latency | Outcome |
+|---:|---|---|---:|---|
+| 20,000 ms (Standard) | `wsp` (`weight_written`) | `wsp` | 1,359 ms | `verified` |
+| 1,500 ms (Boundary) | `wsp` (`weight_written`) | — | — | SDK threshold readback |
+| 1,499 ms (Boundary) | `hrm` (`control`) | — | — | SDK threshold readback |
+| 1,250 ms (Strict) | `hrm` (`control`) | `hrm` | 750 ms | `verified` |
+
+This proves Flagsmith acts as a live policy router rather than a static coin flip: strict sub-1.5 s SLA traffic uses fast GPU HRM while standard traffic uses 100%-accurate LoopedWSP. [SLA probe](evidence/sla-routing.json) · [Segment override UI](evidence/media/sla-feature-dashboard.png) · [Live SLA capture](evidence/media/sla-routing.png)
+
+## How decisions and events work
+
+| At runtime | Responsibility |
+|---|---|
+| Eligibility | The server signs participant sessions and supplies the membership trait. Flagsmith's participant segment gates inference, race results and the event stream. Localhost registration is open by default. Set `LOCAL_EVENT=0` and `EVENT_INVITE` for an invitation-only pilot. |
+| Assignment | `calibration_route` compares WSP with itself; `solver_route` compares HRM control with the keyed `weight_written` option. A request can claim one exposure per experiment and identity. Native exposure evaluation occurs at dispatch. |
+| Primary metric | An occurrence of `maze_verified_in_budget` requires the assigned model to return a valid shortest path within the original request deadline. A fallback keeps the user moving and records `solver_rescue_used`. Arena calls and shadow competitors do not emit experimental events. |
+| Safety | The global `solver_emergency_stop` takes precedence, then the `solver_safe_mode` segment override. A lookup outage routes existing signed participants to the independent solver. Oversized, malformed or unreachable inputs are rejected before exposure. Valid square grids outside 30 × 30 and weighted terrain use a verified fallback. |
+| Operator evidence | Flagsmith's built-in database warehouse and native Bayesian engine compute the scorecard. SQLite stores individual receipts, a replayable SSE cursor and a durable event outbox. A transport timeout can yield repeated event submissions; the occurrence analysis counts distinct identities. Reports compare native counts with receipts before allowing promotion. |
+
+Workers receive only the question. Queue waiting counts toward the serving deadline. The independent verifier accepts any connected, unbranched shortest path. Each serving model has a persistent subprocess; arena and shadow use separate workers. Native request latency includes queueing, verification and fallback selection. A conversion is based on server completion and observable connection state. It does not measure browser acknowledgement or user satisfaction.
+
+**Safe rehearsal.** In a fresh lab, run `docker compose run --rm operator ops.rehearse --unused-local-lab`. It verifies a shifted participant's override, a healthy sentinel, malformed and weighted inputs, a global stop and restoration on one process boot (`boot b18b5059dce8`, all verified without restart). It first checks that both experiments are unused drafts. It also changes the default model (`hrm` → `wsp` → `hrm`), replaying the same maze on the same boot. A separate 16-request burst (`8` served + `8` rate-limited `429` in `5.2 s`) exercises backpressure, retry and privacy. [Safety drill](evidence/safety-drill.json) · [Burst results](evidence/load-check.json)
+
+## Integrate a model or a new task
+
+For a new maze solver, implement `infer(input, deadline)`, add its Python entry point and artifact digest to an adapter registry, configure `ADAPTER_REGISTRY`, then create a keyed variation whose value matches the registry entry. The worker protocol is newline-delimited JSON, with model imports and weights isolated from request handling. [Adapter example](examples/custom-adapter/README.md) · [Registry](adapters.json)
+
+For a different task, embed the same asynchronous `harness.release.serve` function with your validator, proof, verifier, rescue policy and chosen Flagsmith feature. Configure occurrence names on `Ledger` and in the corresponding native metrics. The spelling example and regression test exercise a second task with the same routing code and subprocess interface. [Release function](harness/release.py) · [Adapter](examples/custom-adapter/reverse_spelling.py) · [Tests](tests/test_release.py)
+
+The HTTP surface is documented in [local OpenAPI](http://localhost:8787/api/docs). `POST /api/join` creates a session. `POST /api/solve` accepts `grid`, `request_id` (UUID) and `mode` (`serve`, `shadow` or `arena`). The same ID and input returns the receipt. Conflicting reuse returns 409. `GET /api/stream` streams updates and accepts `Last-Event-ID`; `GET /api/runs/{id}` retrieves an authorized receipt. Simulated runs are visible to participants, and private runs are scoped to their owner.
+
+## Operate with a coding agent
+
+Install the [Flagsmith model rollout Agent Skill](skills/flagsmith-model-rollout/SKILL.md) in your agent's skill directory. Its tools use the authenticated CLI and its API command. `ops.agent inspect` returns the experiment, warehouse, traffic percentage and next justified action. Management commands remain in the operator environment. Projected event evidence required **144 tool-response tokens** versus **431** for an unfiltered native result, with identical arm counts and inference. This is a 66.6% reduction for that read, measured with o200k_base. Provider prompts, reasoning and completions are outside the measurement. [Measured CLI output](evidence/cli-token-footprint.json)
+
+## Run the regression checks
+
+In a local Python 3.12 environment with the harness dependencies installed, run `python -m unittest discover -s tests -v`. The suite covers alternate paths, weighted routes, second-task adapters, deadlines, exposure isolation, replay and crash recovery. To exercise the actual HTTP service, run `docker compose run --rm operator ops.loadcheck --unused-local-lab` against a fresh draft stack. [Recorded load check](evidence/load-check.json)
+
+## Event evidence and credits
+
+| Toggle Wars track | What to inspect |
+|---|---|
+| 01 · Test Something Real | Frozen [protocol](evidence/protocol.json), separate [A/A calibration](evidence/aa-summary.json), 800-maze [A/B report](evidence/ab-summary.json), [native Bayesian results](evidence/ab-native-results.json) (`+22.66%` lift, `>99.99%` prob), [promotion receipt](evidence/promotion.json), and [post-promotion readback](evidence/after-promotion.json). |
+| 02 · AI Agents and Feature Flags | CLI-driven inspection (`ops/agent.py`), precondition-bound human approval (`ops/rollout.py`), rejected stale approval & live segment containment ([safety drill](evidence/safety-drill.json)), and live [SLA routing proof](evidence/sla-routing.json). |
+| 03 · Build on Open Source Flagsmith | One-command [Compose stack](docker-compose.yml) with embedded Postgres warehouse, `race_access` participant gating, documented HTTP API, pluggable [adapter registry](adapters.json) & [custom task example](examples/custom-adapter/README.md). |
+| 04 · Flagsmith Agent Skills | Installable [SKILL.md](skills/flagsmith-model-rollout/SKILL.md), measured `--jq` context reduction (`431 -> 144` tokens, [footprint](evidence/cli-token-footprint.json)), and operator audit receipts. |
+
+The [research brief](docs/plans/2026-11-29-event-and-research.md) covers every event page, four tracks, judging, related projects and source limitations. The [design](docs/plans/2026-11-29-ml-rollout-plan.md) records the original hypothesis and trade-offs. The [artifact lock](docs/plans/reference-artifacts.lock.json) lists upstream revisions, sizes and SHA-256 hashes.
+
+The LoopedWSP weights and reference algorithm come from Abdelrahman Elsayed and Ahmed Heakl. The baseline checkpoint and Maze-Hard dataset come from Sapient. This project supplies the serving integration, optimized CPU execution, verifier, experiments, safety controls, operator tooling and console. Model weights and datasets are fetched from their original sources under their respective terms. Fonts include their licenses under `web/fonts`. Original harness code is [MIT licensed](LICENSE). [LoopedWSP research](https://mbzuai-oryx.github.io/LoopedWSP/) · [HRM](https://github.com/sapientinc/HRM) · [Maze-Hard](https://huggingface.co/datasets/sapientinc/maze-30x30-hard-1k) · [Flagsmith](https://github.com/Flagsmith/flagsmith)
+
+This starter runs one ASGI process and one bounded queue per model on a local host. SQLite receipt ownership and workers assume a single application replica. A multi-host deployment needs shared transactional claims, worker scheduling, authenticated ingress and load testing at its target concurrency.

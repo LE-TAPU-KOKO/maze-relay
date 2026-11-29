@@ -1,0 +1,77 @@
+name: maze-relay
+x-platform: &platform
+  image: docker.io/flagsmith/flagsmith:2.295.2@sha256:48905c664152d8ae2c843ec9cee72ff197e7caff6e91b959bb851a235915ea35
+  entrypoint: ["/bin/sh","-ec", 'export DJANGO_SECRET_KEY="$(cat /secrets/django)" WAREHOUSE_CREDENTIALS_SECRET="$(cat /secrets/warehouse)" DATABASE_URL="postgresql://postgres:$(cat /secrets/postgres)@postgres:5432/flagsmith"; exec flagsmith "$$@"', "--"]
+  volumes: [platform-secrets:/secrets:ro]
+  environment:
+    EXPERIMENTATION_ENABLED: "true"
+    USE_POSTGRES_FOR_ANALYTICS: "true"
+    TASK_RUN_METHOD: TASK_PROCESSOR
+    DJANGO_ALLOWED_HOSTS: "*"
+    FLAGSMITH_DOMAIN: localhost:${FLAGS_PORT:-8000}
+x-harness: &harness
+  image: maze-relay:local
+  build: .
+  platform: linux/amd64
+  environment: &runtime
+    HARNESS_STATE: /state
+    MODEL_ASSETS: /assets
+    SOLVE_DEADLINE: ${SOLVE_DEADLINE:-20}
+    LOCAL_EVENT: ${LOCAL_EVENT:-1}
+    SCORED_TRAFFIC: ${SCORED_TRAFFIC:-scheduled}
+    MAX_INFLIGHT: ${MAX_INFLIGHT:-8}
+    ADAPTER_REGISTRY: ${ADAPTER_REGISTRY:-/app/adapters.json}
+    EVENT_INVITE: ${EVENT_INVITE:-}
+    DASHBOARD_URL: http://localhost:${FLAGS_PORT:-8000}
+services:
+  secrets:
+    image: python:3.12-slim-bookworm@sha256:44cf1793efa7c7a476bb0f2cff81443f4a072c90c1cb127e2924933daa3e8c64
+    volumes: [platform-secrets:/secrets]
+    command:
+      - python
+      - -c
+      - |
+        import secrets
+        from pathlib import Path
+        for key in ["django","warehouse","postgres"]:
+            p=Path("/secrets")/key
+            if not p.exists(): p.write_text(secrets.token_hex(32))
+  postgres:
+    image: docker.io/library/postgres:15-alpine@sha256:71280c83ff4f237f613c69f706729310e1ab65f70f6c06824bc53ba6b7480875
+    environment: {POSTGRES_PASSWORD_FILE: /secrets/postgres, POSTGRES_DB: flagsmith}
+    volumes: [pgdata:/var/lib/postgresql/data,platform-secrets:/secrets:ro]
+    depends_on: {secrets: {condition: service_completed_successfully}}
+    healthcheck: {test: ["CMD-SHELL","pg_isready -U postgres -d flagsmith"],interval: 3s,timeout: 3s,retries: 40}
+  migrate:
+    <<: *platform
+    command: ["migrate"]
+    depends_on: {postgres: {condition: service_healthy}}
+    healthcheck: {disable: true}
+  flagsmith:
+    <<: *platform
+    command: ["serve"]
+    ports: ["127.0.0.1:${FLAGS_PORT:-8000}:8000"]
+    depends_on: {migrate: {condition: service_completed_successfully}}
+  processor:
+    <<: *platform
+    command: ["run-task-processor"]
+    depends_on: {migrate: {condition: service_completed_successfully}}
+  setup:
+    <<: *harness
+    environment: {<<: *runtime, CONTROL_STATE: /operator}
+    volumes: [appstate:/state,assets:/assets,operator:/operator]
+    depends_on: [flagsmith,processor]
+    command: ["/bin/sh","-ec","python -m ops.assets && python -m ops.bootstrap"]
+  relay:
+    <<: *harness
+    volumes: [appstate:/state,assets:/assets:ro]
+    ports: ["127.0.0.1:${RELAY_PORT:-8787}:8787"]
+    depends_on: {setup: {condition: service_completed_successfully}}
+    healthcheck: {test: ["CMD","python","-c","import urllib.request;urllib.request.urlopen('http://localhost:8787/api/health')"],interval: 10s,timeout: 4s,retries: 20}
+  operator:
+    <<: *harness
+    profiles: ["tools"]
+    environment: {<<: *runtime, CONTROL_STATE: /operator,EVIDENCE_DIR: /state/evidence,RELAY_URL: http://relay:8787}
+    volumes: [appstate:/state,assets:/assets:ro,operator:/operator]
+    entrypoint: ["python","-m"]
+volumes: {platform-secrets: {}, pgdata: {}, assets: {}, appstate: {}, operator: {}}

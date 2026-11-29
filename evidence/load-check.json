@@ -1,0 +1,17 @@
+{
+  "simultaneous_requests": 16,
+  "http_counts": {
+    "200": 8,
+    "429": 8
+  },
+  "seconds": 5.2,
+  "retry_after": "1",
+  "identical_replay": true,
+  "conflicting_replay": 409,
+  "unauthenticated_history": 401,
+  "oversized": 413,
+  "enrolled": 0,
+  "served": {
+    "wsp": 8
+  }
+}
