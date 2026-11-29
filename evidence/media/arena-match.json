@@ -1,0 +1,22 @@
+{
+  "id": "9ce01e1f-63a4-41a0-9dee-74e45646da76",
+  "puzzle": "7d521fa0d36460eb",
+  "mode": "arena",
+  "winner": "hrm",
+  "boot": "85177a2c543e",
+  "ms": 3438.0,
+  "arena": [
+    {
+      "model": "hrm",
+      "model_ms": 657.0,
+      "reason": "verified",
+      "steps": null
+    },
+    {
+      "model": "wsp",
+      "model_ms": 1656.0,
+      "reason": "verified",
+      "steps": null
+    }
+  ]
+}
