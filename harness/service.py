@@ -38,14 +38,14 @@ async def deliver_outbox(app):
                                                json={"events":[json.loads(r[1]) for r in batch]})
                     response.raise_for_status()
                     ack=response.json()
-                    if ack.get("rejected") or ("accepted" in ack and ack["accepted"]!=len(batch)):
+                    if not isinstance(ack,dict) or ack.get("rejected") or ("accepted" in ack and ack["accepted"]!=len(batch)):
                         app.outbox_error="ingestion_rejected"
                         await asyncio.sleep(5)
                         continue
                     with app.ledger.db() as c:
                         c.executemany("UPDATE outbox SET sent=1 WHERE rowid=?",[(r[0],) for r in batch])
                     app.outbox_error=None
-                except httpx.HTTPError as e:
+                except (httpx.HTTPError,ValueError) as e:
                     app.outbox_error=type(e).__name__
             await asyncio.sleep(1)
 
@@ -62,6 +62,7 @@ async def lifespan(app):
     app.shadow={key:Worker(key,spec) for key,spec in app.specs.items()}
     app.jobs=set()
     app.active=set()
+    app.arena_busy=False
     app.boot=uuid.uuid4().hex[:12]
     app.outbox_error=None
     app.limit=float(os.getenv("SOLVE_DEADLINE","20"))
@@ -219,11 +220,14 @@ async def solve(request:Request,job:Job):
                             background=BackgroundTask(app.ledger.delivered,previous) if previous["status"]=="complete" else None)
     if who in app.active or len(app.active)>=int(os.getenv("MAX_INFLIGHT","8")):
         raise HTTPException(429,"Inference capacity reached",headers={"Retry-After":"1"})
+    if job.mode=="arena" and (app.arena_busy or any(worker.lock.locked() for worker in app.shadow.values())):
+        raise HTTPException(429,"Arena workers are busy",headers={"Retry-After":"1"})
     r={"id":run,"identity":who,"grid":grid,"puzzle":grid_id(grid),"size":size,"mode":job.mode,
        "phase":job.phase,"traffic":traffic,"traits":{"member":"yes","traffic":traffic,"sla_ms":sla_ms},"budget_ms":round(budget*1000),
        "status":"running","created":time.time(),"boot":app.boot,"variant":None,"assigned":None,"served":None,
        "experiment":None,"enrolled":False,"converted":False,"iterations":0,"path":[],"reason":None}
     app.active.add(who)
+    if job.mode=="arena":app.arena_busy=True
     try:
         app.ledger.begin(r,finger)
         flag_name="calibration_route" if job.phase=="aa" else "solver_route"
@@ -232,7 +236,6 @@ async def solve(request:Request,job:Job):
             if job.mode=="arena":raise HTTPException(409,reason)
             r.update(status="complete",served="rescue",reason=reason,path=optimum)
         elif job.mode=="arena":
-            if any(w.lock.locked() for w in app.shadow.values()):raise HTTPException(429,"Arena workers are busy")
             app.ledger.save(r)
             async def race(key,worker):
                 result=await worker.infer(grid,time.monotonic()+max(90,app.limit))
@@ -251,18 +254,19 @@ async def solve(request:Request,job:Job):
         r["ms"]=round((time.monotonic()-start)*1000,2)
         if await request.is_disconnected():
             r.update(converted=False,reason="client_disconnected")
-        app.ledger.save(r)
-        if job.mode=="shadow" and r["assigned"] in app.shadow:
+        app.ledger.save(r,final=True)
+        if job.mode=="shadow" and not app.arena_busy and r["assigned"] in app.shadow:
             other=next((k for k in app.shadow if k!=r["assigned"]),None)
             if other and not app.shadow[other].lock.locked():
                 task=asyncio.create_task(shadow(run,other,grid,optimum))
                 app.jobs.add(task);task.add_done_callback(app.jobs.discard)
-        return JSONResponse(r,background=BackgroundTask(app.ledger.delivered,r))
+        return JSONResponse(r)
     except HTTPException as exc:
         r.update(status="rejected",reason=exc.detail);app.ledger.save(r);raise
     except Exception:
         r.update(status="failed",reason="dispatch_error");app.ledger.save(r);raise
     finally:
+        if job.mode=="arena":app.arena_busy=False
         app.active.discard(who)
 
 

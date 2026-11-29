@@ -1,0 +1,11 @@
+/node_modules/
+/assets/
+/index.html
+/captions.vtt
+/timeline.json
+/renders/
+/.hyperframes/
+/.preview/
+
+/compositions/
+/.transcode-cache/

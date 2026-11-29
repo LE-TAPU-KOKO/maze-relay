@@ -101,8 +101,8 @@ class DurableReceipts(unittest.TestCase):
             with self.assertRaises(ValueError):ledger.begin(r,"different")
             ledger.save(r)
             self.assertEqual(ledger.events(0,"someone-else"),[])
-            ledger.delivered(r);ledger.delivered(r)
-            with ledger.db() as db:self.assertEqual(db.execute("select count(*) from outbox").fetchone()[0],1)
+            ledger.delivered(r)
+            with ledger.db() as db:self.assertEqual(db.execute("select count(*) from outbox").fetchone()[0],0)
             self.assertEqual(Ledger(path).recent("private")[0]["status"],"interrupted")
 
     def test_rescue_outbox_and_windows_loopback_normalization(self):
@@ -117,7 +117,10 @@ class DurableReceipts(unittest.TestCase):
                 self.assertEqual(settings()["url"],"http://flagsmith:8000")
             ledger=Ledger(state/"db")
             rescue={"id":"b","identity":"private","enrolled":True,"experiment":2,"status":"complete","served":"rescue","converted":False}
-            ledger.begin(rescue,"fp2");ledger.save(rescue);ledger.delivered(rescue)
+            ledger.begin(rescue,"fp2")
+            ledger.save(rescue,final=True)
+            self.assertEqual(Ledger(state/"db").recent("private"),[rescue])
+            ledger.delivered(rescue)
             with ledger.db() as db:
                 events=[row[0] for row in db.execute("SELECT event FROM outbox WHERE run='b'").fetchall()]
             self.assertEqual(events,["solver_rescue_used"])

@@ -45,20 +45,31 @@ class Ledger:
         with self.db() as c:
             return c.execute("INSERT OR IGNORE INTO trials VALUES(?,?,?)",(experiment,who,run)).rowcount == 1
 
-    def save(self,r):
-        with self.db() as c:
-            data=json.dumps(r)
-            c.execute("UPDATE runs SET receipt=? WHERE id=?",(data,r["id"]))
-            c.execute("INSERT INTO feed(run,who,payload) VALUES(?,?,?)",(r["id"],r["identity"],data))
+    def save(self, receipt, *, final=False):
+        with self.db() as connection:
+            data = json.dumps(receipt)
+            connection.execute("UPDATE runs SET receipt=? WHERE id=?", (data, receipt["id"]))
+            connection.execute("INSERT INTO feed(run,who,payload) VALUES(?,?,?)",
+                               (receipt["id"], receipt["identity"], data))
+            if final:
+                self._queue_outcomes(connection, receipt)
 
-    def delivered(self,r):
-        with self.db() as c:
-            if not r["enrolled"]: return
-            for event, fires in ((self.success_event,r["converted"]),(self.rescue_event,r["served"]=="rescue")):
-                if fires:
-                    data={"event":event,"identifier":r["identity"],"timestamp":int(time.time()*1000),
-                          "metadata":{"experiment_id":r["experiment"],"run_id":r["id"]}}
-                    c.execute("INSERT OR IGNORE INTO outbox(run,event,payload) VALUES(?,?,?)",(r["id"],event,json.dumps(data)))
+    def delivered(self, receipt):
+        # Replays also recover terminal receipts written by earlier service versions.
+        with self.db() as connection:
+            self._queue_outcomes(connection, receipt)
+
+    def _queue_outcomes(self, connection, receipt):
+        if not receipt["enrolled"] or receipt["status"] != "complete":
+            return
+        outcomes = ((self.success_event, receipt["converted"]),
+                    (self.rescue_event, receipt["served"] == "rescue"))
+        for event, observed in outcomes:
+            if observed:
+                payload = {"event": event, "identifier": receipt["identity"], "timestamp": int(time.time() * 1000),
+                           "metadata": {"experiment_id": receipt["experiment"], "run_id": receipt["id"]}}
+                connection.execute("INSERT OR IGNORE INTO outbox(run,event,payload) VALUES(?,?,?)",
+                                   (receipt["id"], event, json.dumps(payload)))
 
     def recent(self,who,limit=32):
         with self.db() as c:

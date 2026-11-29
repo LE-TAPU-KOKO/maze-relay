@@ -1,0 +1,97 @@
+[
+  [
+    "hook",
+    "A model can win the benchmark.",
+    "A model can win the benchmark."
+  ],
+  [
+    "hook",
+    "And still be the wrong answer for a live request.",
+    "And still be the wrong answer for a live request."
+  ],
+  [
+    "hook",
+    "Meet Maze Relay. A live release harness for model inference, powered by Flagsmith.",
+    "Meet Maze Relay. A live release harness for model inference, powered by Flagsmith."
+  ],
+  [
+    "run",
+    "We put a gradient-trained transformer against one whose weights were written by an agent.",
+    "We put a gradient trained transformer against one whose weights were written by an agent."
+  ],
+  [
+    "run",
+    "On a real request, Flagsmith reads the participant’s traits and resolves a model variant.",
+    "On a real request, Flagsmith reads the participant's traits and resolves a model variant."
+  ],
+  [
+    "run",
+    "The assigned response earns a conversion only if its path is valid, shortest, and on time.",
+    "The assigned response earns a conversion only if its path is valid, shortest, and on time."
+  ],
+  [
+    "arena",
+    "The arena runs both models on the same board. Those head-to-head results stay outside the experiment.",
+    "The arena runs both models on the same board. Those head to head results stay outside the experiment."
+  ],
+  [
+    "aa",
+    "First we calibrated the system. Two identical arms, two hundred mazes, every solve accounted for.",
+    "First we calibrated the system. Two identical arms, two hundred mazes, every solve accounted for."
+  ],
+  [
+    "ab",
+    "Then we sent eight hundred held-out mazes through the live inference API, with one request per simulated participant.",
+    "Then we sent eight hundred held out mazes through the live inference A P I, with one request per simulated participant."
+  ],
+  [
+    "ab",
+    "HRM verified three hundred thirty-one of four hundred six. Looped WSP verified all three hundred ninety-four assigned mazes.",
+    "H R M verified three hundred thirty one of four hundred six. Looped W S P verified all three hundred ninety four assigned mazes."
+  ],
+  [
+    "ab",
+    "The candidate needed zero rescues. Its tail latency was almost twice as high.",
+    "The candidate needed zero rescues. Its tail latency was almost twice as high."
+  ],
+  [
+    "native",
+    "Flagsmith’s own Bayesian engine reported twenty-two point seven percent relative lift. Here’s the native scorecard.",
+    "Flagsmith's own Bayesian engine reported twenty two point seven percent relative lift. Here's the native scorecard."
+  ],
+  [
+    "release",
+    "An operator approved the change through the Flagsmith CLI. The next standard request moved from HRM to Looped WSP.",
+    "An operator approved the change through the Flagsmith C L I. The next standard request moved from H R M to Looped W S P."
+  ],
+  [
+    "release",
+    "Same participant. Same maze. Same server process.",
+    "Same participant. Same maze. Same server process."
+  ],
+  [
+    "sla",
+    "Now tighten the deadline. Below fifteen hundred milliseconds, a Flagsmith segment sends that request back to HRM.",
+    "Now tighten the deadline. Below fifteen hundred milliseconds, a Flagsmith segment sends that request back to H R M."
+  ],
+  [
+    "sla",
+    "The same board. A different policy. Two real responses.",
+    "The same board. A different policy. Two real responses."
+  ],
+  [
+    "safety",
+    "If a cohort shifts, Flagsmith can contain it while healthy traffic keeps running. A global switch can stop model dispatch.",
+    "If a cohort shifts, Flagsmith can contain it while healthy traffic keeps running. A global switch can stop model dispatch."
+  ],
+  [
+    "agent",
+    "Bring your own model. Start with Docker Compose. The rollout skill reads focused CLI results and asks before changing traffic.",
+    "Bring your own model. Start with Docker Compose. The rollout skill reads focused C L I results and asks before changing traffic."
+  ],
+  [
+    "close",
+    "Maze Relay. Ship the model that earns the traffic.",
+    "Maze Relay. Ship the model that earns the traffic."
+  ]
+]

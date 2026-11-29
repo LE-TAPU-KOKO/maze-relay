@@ -4,7 +4,9 @@ Maze Relay is a self-hosted Flagsmith release harness for model inference. A par
 
 **On 800 held-out mazes, LoopedWSP solved 394 of 394 requests within 20 seconds. Sapient HRM solved 331 of 406.** The observed gain was 18.47 percentage points. The trade-off was higher p95 request latency, 1.92 seconds versus 0.99 seconds. With operator approval, Experiment 2 completed at `weight_written` (`LoopedWSP`), rolling it out to 100% of standard traffic without a server restart. Post-promotion, a Flagsmith segment override (`sla_ms < 1500`) routes strict-latency traffic back to Sapient HRM (`750 ms`, verified) while standard requests use LoopedWSP (`1.34–1.36 s`, verified). [Native results](evidence/ab-native-results.json) · [Reconciled report](evidence/ab-summary.json) · [Promotion receipt](evidence/promotion.json) · [SLA routing proof](evidence/sla-routing.json) · [Protocol](evidence/protocol.json)
 
-[Watch the narrated demo](evidence/maze-relay-demo.mp4) · [Captions](evidence/walkthrough.vtt) · [800 request receipts](evidence/ab-receipts.csv) · [Flagsmith Bayesian analysis](evidence/media/bayesian-analysis.png)
+[![Watch Maze Relay’s 1:59 launch film](evidence/launch-cover.jpg)](evidence/maze-relay-demo.mp4)
+
+[Launch film](evidence/maze-relay-demo.mp4) · [Captions](evidence/walkthrough.vtt) · [Editable film source](film/README.md) · [Native Bayesian scorecard](evidence/media/bayesian-analysis.png) · [800 request receipts](evidence/ab-receipts.csv)
 
 ![Maze Relay showing the assigned model and its shadow solving the same maze](evidence/console.png)
 
@@ -19,7 +21,7 @@ docker compose ps
 
 Open the [inference console](http://localhost:8787), select **Next maze**, choose an **Execution mode** and **Latency policy** (`Standard · 20 s` or `Strict · 1.25 s`), then click **Run maze**. The console displays the identity, traits, variant, serving model, steps and elapsed time. Select **1v1 arena** to compare the models on the same board. A fresh lab seeds two draft experiments at **0%** (restricted to `Standard experiment participants` with `sla_ms >= 1500`), a `Strict latency · under 1500 ms` segment override on `solver_route` pointing to `hrm`, and serves the baseline until an operator starts a study. The Experiments screen fills in after collection and the native report refresh.
 
-The [Flagsmith dashboard](http://localhost:8000) runs on the same machine. The setup container creates a private local operator account, both segments, keyed variations, occurrence metrics and a connected PostgreSQL warehouse. To sign into your own dashboard, retrieve your local credentials privately with `docker compose run --rm --no-deps --entrypoint cat operator /operator/login.json`. The relay container has no access to that volume. For nondefault ports, set `FLAGS_PORT` and `RELAY_PORT` before starting. To stop the stack and keep the data, run `docker compose stop`.
+The [Flagsmith dashboard](http://localhost:8000) runs on the same machine. The setup container creates a private local operator account, participant, experiment and safety segments, keyed variations, occurrence metrics and a connected PostgreSQL warehouse. To sign into your own dashboard, retrieve your local credentials privately with `docker compose run --rm --no-deps --entrypoint cat operator /operator/login.json`. The relay container has no access to that volume. For nondefault ports, set `FLAGS_PORT` and `RELAY_PORT` before starting. To stop the stack and keep the data, run `docker compose stop`.
 
 ## Reproduce a release
 
@@ -69,7 +71,7 @@ Separately from the sealed Bayesian study, a post-experiment Flagsmith segment r
 | 1,499 ms (Boundary) | `hrm` (`control`) | — | — | SDK threshold readback |
 | 1,250 ms (Strict) | `hrm` (`control`) | `hrm` | 750 ms | `verified` |
 
-This proves Flagsmith acts as a live policy router rather than a static coin flip: strict sub-1.5 s SLA traffic uses fast GPU HRM while standard traffic uses 100%-accurate LoopedWSP. [SLA probe](evidence/sla-routing.json) · [Segment override UI](evidence/media/sla-feature-dashboard.png) · [Live SLA capture](evidence/media/sla-routing.png)
+Those live requests demonstrate policy routing after promotion. In this probe, budgets below 1,500 ms selected GPU HRM and budgets at or above the boundary selected LoopedWSP. [SLA probe](evidence/sla-routing.json) · [Segment override UI](evidence/media/sla-feature-dashboard.png) · [Live SLA capture](evidence/media/sla-routing.png)
 
 ## How decisions and events work
 
@@ -79,7 +81,7 @@ This proves Flagsmith acts as a live policy router rather than a static coin fli
 | Assignment | `calibration_route` compares WSP with itself; `solver_route` compares HRM control with the keyed `weight_written` option. A request can claim one exposure per experiment and identity. Native exposure evaluation occurs at dispatch. |
 | Primary metric | An occurrence of `maze_verified_in_budget` requires the assigned model to return a valid shortest path within the original request deadline. A fallback keeps the user moving and records `solver_rescue_used`. Arena calls and shadow competitors do not emit experimental events. |
 | Safety | The global `solver_emergency_stop` takes precedence, then the `solver_safe_mode` segment override. A lookup outage routes existing signed participants to the independent solver. Oversized, malformed or unreachable inputs are rejected before exposure. Valid square grids outside 30 × 30 and weighted terrain use a verified fallback. |
-| Operator evidence | Flagsmith's built-in database warehouse and native Bayesian engine compute the scorecard. SQLite stores individual receipts, a replayable SSE cursor and a durable event outbox. A transport timeout can yield repeated event submissions; the occurrence analysis counts distinct identities. Reports compare native counts with receipts before allowing promotion. |
+| Operator evidence | Flagsmith's built-in database warehouse and native Bayesian engine compute the scorecard. SQLite commits each terminal receipt and its eligible events in one transaction and maintains a replayable SSE cursor. A transport timeout can yield repeated event submissions; the occurrence analysis counts distinct identities. Reports compare native counts with receipts before allowing promotion. |
 
 Workers receive only the question. Queue waiting counts toward the serving deadline. The independent verifier accepts any connected, unbranched shortest path. Each serving model has a persistent subprocess; arena and shadow use separate workers. Native request latency includes queueing, verification and fallback selection. A conversion is based on server completion and observable connection state. It does not measure browser acknowledgement or user satisfaction.
 
