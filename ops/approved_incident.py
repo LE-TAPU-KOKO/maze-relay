@@ -55,7 +55,9 @@ class ApprovedIncident(Workbench):
     def call(self, name, arguments):
         if name!="execute_approved" or set(arguments)!={"approval"}:
             raise ValueError("Supply only the approved digest")
-        approval = arguments["approval"]
+        return self.execute(arguments["approval"],actor="human-approved-agent")
+
+    def execute(self, approval, *, actor):
         reviewed = self.authorization["proposal"]
         if not isinstance(approval,str) or not hmac.compare_digest(self.authorization["approval"],approval):
             raise ValueError("Digest has no human authorization")
@@ -73,7 +75,7 @@ class ApprovedIncident(Workbench):
                 json.dump({"approval":approval,"attempted_at":time()},stream)
         except FileExistsError as error:
             raise ValueError("Approval already attempted. Inspect the live state.") from error
-        applied = apply(reviewed["action"],reviewed["study"],approval,actor="human-approved-agent")
+        applied = apply(reviewed["action"],reviewed["study"],approval,actor=actor)
         after = inspect(self.studies,ctl)
         for previous, observed in zip(before["studies"],after["studies"]):
             expected = reviewed["after"] if previous["study"]==reviewed["study"] else previous["quarantined"]

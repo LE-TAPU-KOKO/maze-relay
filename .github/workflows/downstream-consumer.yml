@@ -1,0 +1,52 @@
+name: Separately cloned downstream consumer
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    env:
+      COMPOSE_PROJECT_NAME: battery-native
+      FLAGS_PORT: 8920
+      RELAY_PORT: 8927
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - name: Create and clone the consumer source
+        shell: bash
+        run: |
+          set -euo pipefail
+          source_dir="$RUNNER_TEMP/battery-source"
+          checkout="$RUNNER_TEMP/battery-consumer"
+          mkdir -p "$source_dir"
+          git archive HEAD examples/downstream_consumer/adapter.py examples/downstream_consumer/tasks.json examples/downstream_consumer/package_registry.py |
+            tar --extract --strip-components=2 --directory="$source_dir"
+          git -C "$source_dir" init -q
+          git -C "$source_dir" add .
+          git -C "$source_dir" -c user.email=runner@example.invalid -c user.name=Hosted-Fixture commit -qm "Standalone inspection consumer"
+          git clone --no-local "$source_dir" "$checkout"
+          git -C "$checkout" rev-parse HEAD > "$checkout/source-commit.txt"
+          python3 "$checkout/package_registry.py"
+          echo "DOWNSTREAM_CHECKOUT=$checkout" >> "$GITHUB_ENV"
+      - name: Prove native A/A, routed challenger, and verified fallback
+        shell: bash
+        run: |
+          set -euo pipefail
+          compose() { docker compose -f docker-compose.yml -f examples/downstream_consumer/compose.yml "$@"; }
+          mkdir -p proof
+          compose up -d --build --wait --wait-timeout 480
+          compose run --rm -T operator examples.downstream_consumer.rehearse | tee proof/downstream.json
+          git -C "$DOWNSTREAM_CHECKOUT" log -1 --format='%H %s' > proof/downstream-commit.txt
+          git rev-parse HEAD > proof/relay-commit.txt
+      - name: Attach verified receipts
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        with:
+          name: battery-native-proof
+          path: proof/
+          if-no-files-found: error

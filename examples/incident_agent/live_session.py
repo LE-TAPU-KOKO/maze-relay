@@ -3,7 +3,7 @@ import argparse
 import json
 from pathlib import Path
 
-from examples.incident_agent.live_lab import TARGETS
+from examples.incident_agent.live_lab import targets
 from examples.incident_agent.run_codex import launch
 from ops.live_incident import LiveIncident
 
@@ -23,6 +23,7 @@ def main():
     parser.add_argument("--relay",default="http://127.0.0.1:8937")
     parser.add_argument("--detail",choices=("full","compact"),default="compact")
     parser.add_argument("--output",type=Path,required=True)
+    parser.add_argument("--trial")
     action = parser.add_mutually_exclusive_group()
     action.add_argument("--resume",action="store_true")
     action.add_argument("--audit",action="store_true")
@@ -34,7 +35,8 @@ def main():
     work.mkdir(parents=True,exist_ok=True)
     approval = lab/"approved.json"
     argv = ["--relay",args.relay,"--approval-file",str(approval),"--detail",args.detail]
-    for study in TARGETS:
+    studies = targets(args.trial)
+    for study in studies:
         argv.extend(["--study",study])
     skill = root/"skills"/"flagsmith-model-rollout"
     packet = None
@@ -57,7 +59,7 @@ def main():
     output = lab/leaf
     if args.audit_packet:
         def packet(installed):
-            tool = LiveIncident(TARGETS,args.relay,approval,output/"tool-trace.jsonl","compact",
+            tool = LiveIncident(studies,args.relay,approval,output/"tool-trace.jsonl","compact",
                                 skill_path=installed/"SKILL.md")
             observed = tool.call("inspect_live",{})
             return json.dumps({"installed_skill":observed["installed_skill"],

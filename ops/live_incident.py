@@ -70,14 +70,9 @@ class LiveIncident(Workbench):
 
     def call(self, name, arguments):
         if name=="execute_approved":
-            if not self.approval.is_file():
-                raise ValueError("Await the human's exact digest authorization")
-            approved = ApprovedIncident(self.approval,self.studies,self.trace)
-            snapshot = self.snapshot()
-            if (snapshot["boot"]!=approved.authorization.get("boot")
-                    or affected_cohort(snapshot)!=approved.authorization["proposal"]["study"]):
-                raise ValueError("Live telemetry no longer supports the approved scope")
-            return approved.call(name,arguments)
+            if set(arguments)!={"approval"}:
+                raise ValueError("Supply only the approved digest")
+            return self.execute(arguments["approval"],actor="human-approved-agent")
         if arguments!={}:
             raise ValueError("No arguments are required")
         ctl = Platform()
@@ -107,6 +102,16 @@ class LiveIncident(Workbench):
         self.record(name,result,telemetry_sha256=digest(fresh))
         return result
 
+    def execute(self, digest, *, actor):
+        if not self.approval.is_file():
+            raise ValueError("Await the human's exact digest authorization")
+        approved = ApprovedIncident(self.approval,self.studies,self.trace)
+        snapshot = self.snapshot()
+        if (snapshot["boot"]!=approved.authorization.get("boot")
+                or affected_cohort(snapshot)!=approved.authorization["proposal"]["study"]):
+            raise ValueError("Live telemetry no longer supports the approved scope")
+        return approved.execute(digest,actor=actor)
+
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
@@ -115,8 +120,14 @@ def main():
     parser.add_argument("--approval-file",type=Path,required=True)
     parser.add_argument("--trace",type=Path,required=True)
     parser.add_argument("--detail",choices=["full","compact"],default="compact")
+    parser.add_argument("--operator-apply",metavar="APPROVED_DIGEST",
+                        help="Apply via the operator CLI when the agent tool is unavailable")
     args = parser.parse_args()
-    run_mcp(LiveIncident(args.study,args.relay,args.approval_file,args.trace,args.detail))
+    workbench = LiveIncident(args.study,args.relay,args.approval_file,args.trace,args.detail)
+    if args.operator_apply is None:
+        run_mcp(workbench)
+    else:
+        print(json.dumps(workbench.execute(args.operator_apply,actor="human-approved-operator")))
 
 
 if __name__=="__main__":

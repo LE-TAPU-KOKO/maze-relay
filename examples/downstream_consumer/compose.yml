@@ -1,0 +1,15 @@
+x-consumer: &consumer
+  PYTHONPATH: /consumer:/app
+  EVAL_TASKS: /consumer/tasks.json
+  EVAL_MODELS: /consumer/models.json
+services:
+  setup:
+    command: ["python","-m","ops.bootstrap"]
+  relay:
+    environment:
+      <<: *consumer
+      ADAPTER_REGISTRY: /app/examples/flagged_consumer/legacy-workers.json
+    volumes: ["${DOWNSTREAM_CHECKOUT:?Set DOWNSTREAM_CHECKOUT to the cloned consumer}:/consumer:ro"]
+  operator:
+    environment: *consumer
+    volumes: ["${DOWNSTREAM_CHECKOUT:?Set DOWNSTREAM_CHECKOUT to the cloned consumer}:/consumer:ro"]
