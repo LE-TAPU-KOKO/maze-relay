@@ -40,10 +40,17 @@ class WeightWritten:
         heads = []
         qoff = voff = 0
         for dk, dv in layer["heads"]:
-            probs = self.ref.softmax(q[:, qoff:qoff+dk] @ k[:, qoff:qoff+dk].T / math.sqrt(dk))
-            rows, cols = np.nonzero(probs)
-            starts = np.r_[0, 1 + np.flatnonzero(np.diff(rows))]
-            heads.append((cols, probs[rows, cols, None], starts, slice(voff, voff + dv)))
+            head_q, head_k = q[:, qoff:qoff+dk], k[:, qoff:qoff+dk]
+            columns, weights, counts = [], [], []
+            block = n if n <= 1600 else 192
+            for start in range(0, n, block):
+                probs = self.ref.softmax(head_q[start:start+block] @ head_k.T / math.sqrt(dk))
+                rows, cols = np.nonzero(probs)
+                columns.append(cols)
+                weights.append(probs[rows, cols, None])
+                counts.append(np.bincount(rows, minlength=len(probs)))
+            starts = np.r_[0, np.cumsum(np.concatenate(counts))[:-1]]
+            heads.append((np.concatenate(columns), np.concatenate(weights), starts, slice(voff, voff + dv)))
             qoff += dk
             voff += dv
         limit = min(2*n, self.loop_limit) if self.loop_limit else 2*n

@@ -5,7 +5,7 @@ COPY requirements-linux.txt .
 RUN pip install --no-cache-dir -r requirements-linux.txt
 RUN pip install --no-cache-dir tiktoken==0.12.0
 COPY ops/install_cli.py ops/
-COPY docs/plans/reference-artifacts.lock.json docs/plans/
+COPY docs/plans/reference-artifacts.lock.json docs/plans/paper-artifacts.lock.json docs/plans/
 RUN python -m ops.install_cli
 COPY harness harness
 COPY ops ops

@@ -1,0 +1,80 @@
+{
+  "benchmarks": {
+    "reference-v1": {
+      "count": 12,
+      "pages": [
+        "reference-v1-00.json"
+      ]
+    },
+    "budget-v1": {
+      "count": 12,
+      "pages": [
+        "budget-v1-00.json"
+      ]
+    }
+  },
+  "studies": {
+    "aa": {
+      "count": 200,
+      "pages": [
+        "aa-00.json",
+        "aa-01.json",
+        "aa-02.json",
+        "aa-03.json",
+        "aa-04.json",
+        "aa-05.json",
+        "aa-06.json"
+      ]
+    },
+    "ab": {
+      "count": 800,
+      "pages": [
+        "ab-00.json",
+        "ab-01.json",
+        "ab-02.json",
+        "ab-03.json",
+        "ab-04.json",
+        "ab-05.json",
+        "ab-06.json",
+        "ab-07.json",
+        "ab-08.json",
+        "ab-09.json",
+        "ab-10.json",
+        "ab-11.json",
+        "ab-12.json",
+        "ab-13.json",
+        "ab-14.json",
+        "ab-15.json",
+        "ab-16.json",
+        "ab-17.json",
+        "ab-18.json",
+        "ab-19.json",
+        "ab-20.json",
+        "ab-21.json",
+        "ab-22.json",
+        "ab-23.json",
+        "ab-24.json"
+      ]
+    },
+    "iteration-budget": {
+      "count": 144,
+      "pages": [
+        "iteration-budget-00.json",
+        "iteration-budget-01.json",
+        "iteration-budget-02.json",
+        "iteration-budget-03.json",
+        "iteration-budget-04.json"
+      ]
+    },
+    "wall-shift": {
+      "count": 144,
+      "pages": [
+        "wall-shift-00.json",
+        "wall-shift-01.json",
+        "wall-shift-02.json",
+        "wall-shift-03.json",
+        "wall-shift-04.json"
+      ]
+    }
+  }
+}

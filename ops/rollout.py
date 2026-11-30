@@ -7,9 +7,10 @@ import time
 
 from .platform import Platform, atomic_json
 from harness.tasks import STATE
+from harness.arrival_clock import PHASE as PACED_PHASE, WINDOW_SECONDS
 from harness.studies import STUDIES, LEGACY, schedule_for, schedule_digest
 
-ACTIONS = ("start","control","promote","quarantine","release","kill","resume","rollback")
+ACTIONS = ("start","control","promote","quarantine","release","kill","resume","rollback","pause-traffic","resume-traffic")
 
 
 def digest(value):
@@ -56,6 +57,8 @@ def plan(action,phase,ctl=None):
             study=STUDIES[phase]
             proof["workload"]={"count":study.count,"seed":study.seed,"population":study.population,
                                "sha256":schedule_digest(schedule_for(phase,study.count,study.seed))}
+        if phase==PACED_PHASE:
+            proof["arrival"]={"source":"simulated","window_seconds":WINDOW_SECONDS}
     elif action in {"control","promote"}:
         if before!="running":
             raise ValueError("Experiment is not running")
@@ -93,8 +96,13 @@ def plan(action,phase,ctl=None):
         after=f"restore {control} default"
         payload={"value":control,"candidate":candidate["id"],"feature":feature}
     else:
-        flag="solver_emergency_stop" if action in {"kill","resume"} else "solver_safe_mode"
-        segment=None if flag=="solver_emergency_stop" else manifest["segments"]["shifted"]
+        if action in {"pause-traffic","resume-traffic"}:
+            if phase!=PACED_PHASE:
+                raise ValueError("Arrival controls apply to paper-traffic")
+            flag="synthetic_arrivals"
+        else:
+            flag="solver_emergency_stop" if action in {"kill","resume"} else "solver_safe_mode"
+        segment=manifest["segments"]["shifted"] if flag=="solver_safe_mode" else None
         target=[] if segment is None else ["--segment",str(segment)]
         try:
             state=ctl.cli("flag","get",flag,*target,projection="{feature,enabled,value,priority}")
@@ -103,7 +111,7 @@ def plan(action,phase,ctl=None):
             state={"enabled":False}
         before=state
         updated=None
-        after=action in {"kill","quarantine"}
+        after=action in {"kill","quarantine","resume-traffic"}
         payload={"segment":segment,"enabled":after}
         proof={}
     result={"action":action,"phase":phase,"flag":flag,"experiment":spec["id"],"project":ctl.operator["project"],

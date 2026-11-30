@@ -182,6 +182,11 @@ if __name__=="__main__":
     edition=edition_from_report(seal,args.title.strip(),report)
     editions=STATE/"evaluation"/"editions"
     editions.mkdir(exist_ok=True)
+    reports=STATE/"evaluation"/"reports"
+    reports.mkdir(exist_ok=True)
+    persisted=reports/(seal+".json")
+    if not persisted.exists():
+        atomic_json(persisted,report)
     target=editions/(seal+".json")
     if not target.exists():
         atomic_json(target,edition)

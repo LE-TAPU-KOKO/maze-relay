@@ -1,0 +1,17 @@
+{
+  "probe": "compact",
+  "type": "independent_sample",
+  "results": [
+    {
+      "verdict": "verified",
+      "runner": {
+        "n_chars": 929,
+        "n_tokens": 929,
+        "R": 1415,
+        "flops": 69126311233,
+        "backend": "numpy"
+      },
+      "ms": 63687.0
+    }
+  ]
+}

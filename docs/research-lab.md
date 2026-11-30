@@ -59,3 +59,39 @@ The reference benchmark and budget edition use the same small diagnostic fixture
 Use `python -m ops.publish` with the pinned sample assets available. The exporter validates the archived Arena's paths against the verifier, ranks only complete paired runs, requires research reports to reconcile, and emits the allowlisted `web/data/lab.json`. Publish the `web` directory and `vercel.json`. The public files exclude model weights, private identities, SDK and CLI credentials, and held-out grid contents. Vercel's function runtime and the persistent inference stack serve different workloads. [Vercel limits](https://vercel.com/docs/limits)
 
 A deploy with `npx vercel@68.0.0 deploy --prod` uses the root's `.vercelignore`. The first deployment was also isolated in a directory containing only the public assets and deployment configuration. Keep live lab access behind the signed participant gate and retain management credentials in the operator service. [Vercel CLI deployment](https://vercel.com/docs/cli/deploy)
+
+
+## Browse every recorded problem
+
+The Arena keeps the original launch-film match and opens every problem from either published paired edition. The Benchmarks problem table links directly to its Arena match, including a failed model's verdict where there is no valid path. The Experiments scorecards browse all archived scored cases with pagination. A randomized case shows its actual assignment and served path. Rescue routes are labeled.
+
+Run `python -m ops.replays` on a machine with the original receipt ledger to rebuild the allowlisted archive. It verifies paths against the independent shortest-path verifier and validates paired timings against the published report. Public case JSON omits human and synthetic identifiers. New local paired runs retain a sealed report and expose the cases to authorized participants.
+
+## Exercise the paper workload over time
+
+```sh
+docker compose run --rm operator ops.agent inspect --phase paper-traffic
+docker compose run --rm operator ops.rollout start --phase paper-traffic
+docker compose run --rm operator ops.rollout start --phase paper-traffic --approve REVIEWED_DIGEST
+docker compose run --rm operator ops.paced init
+docker compose run --rm operator ops.paced loop
+```
+
+The study registers 24 previously unused public test rows. It generates one stable synthetic identity per slot. Each slot is 900 seconds, and its due time is derived from the sealed seed. The relay checks the stable request ID, the board fingerprint and window before exposure. The SQLite queue survives a scheduler restart, and expired jobs do not migrate into another window. The dashboard's Research page distinguishes live relay reads from a time-stamped public snapshot. There are no real-user claims in the synthetic evidence.
+
+Use `ops.rollout pause-traffic --phase paper-traffic` for a reviewed pause, then review `resume-traffic` to resume. The global stop also prevents new simulator claims. If a window expires while paused, collect a new registered cohort before interpreting fixed-horizon statistics. Review the native results only when the experiment's count reconciles.
+
+## Reproduce released checkpoints
+
+```sh
+python -m ops.paper fetch
+python -m ops.paper maze-scale --count 2 --timeout 120 --output evidence/paper-maze-scale.json
+python -m ops.paper hanoi --output evidence/paper-hanoi.json
+python -m ops.paper sudoku --timeout 120 --output evidence/paper-sudoku.json
+python -m ops.paper compact --timeout 180 --output evidence/paper-compact.json
+python -m ops.research_catalog
+```
+
+The paper checks measure inference with released checkpoints and independent validators. The web claim register lists the exact local sample scope and tracks upstream-only claims separately. A timeout is a measurement against the selected runtime budget. It cannot establish that the checkpoint is incapable of solving the input. A whole-paper replication would also require unchanged benchmark fixtures, large task-specific runs, historical model-generation traces, and training resources. [LoopedWSP source](https://github.com/mbzuai-oryx/LoopedWSP) · [DeepEval evaluation design](https://deepeval.com/docs/evaluation-introduction)
+
+The [full paper replication protocol](plans/loopedwsp-replication-matrix.md) defines the remaining claim-specific workloads and acceptance checks.

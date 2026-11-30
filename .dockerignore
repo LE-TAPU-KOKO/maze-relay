@@ -8,6 +8,7 @@
 !docs/
 !docs/plans/
 !docs/plans/reference-artifacts.lock.json
+!docs/plans/paper-artifacts.lock.json
 !web/
 !web/**
 !skills/

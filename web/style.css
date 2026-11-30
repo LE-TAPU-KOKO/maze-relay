@@ -942,3 +942,18 @@ dialog::backdrop {
     scroll-behavior: auto !important;
   }
 }
+
+.case-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 12px 15px;
+}
+#archive-edition { max-width: 46%; }
+#archive-cases > div, #study-cases > div { margin-top: 10px; }
+
+.claim-register { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(330px, 100%), 1fr)); }
+.claim-register article { padding: 18px; border-right: 1px solid var(--line); border-bottom: 1px solid var(--line); display: grid; gap: 8px; align-content: start; }
+.claim-register .button { font-size: 11px; min-height: 32px; padding: 5px 8px; }

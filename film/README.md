@@ -23,3 +23,12 @@ ffmpeg -i renders/maze-relay-submission.mp4 -i captions.vtt -map 0:v -map 0:a -m
 ```
 
 Edit narration in `script.json`, choreography in `motion.js`, visual components in `assemble.py` and `motion.css`, and the bookend camera in `maze.mjs`. The optional `export_paths.py` script regenerates the redacted path indices from the original local ledger. The checked-in fixture is sufficient to render the film. Copy `captions.vtt` to `evidence/walkthrough.vtt` to update the standalone captions.
+
+
+## Research update cut
+
+`python -m film.research_cut` prepares a 36-second research cut under `.local/video/research-cut` using the real benchmark viewer and a verified replay. The route, assignment, and time come from saved evidence. The screen and narration identify the arrival as simulated. The opening addresses model release teams and the ending explains how they can protect a segment, use verified rescue and confirm recovery.
+
+To render, run the pinned HyperFrames CLI from that output directory with `check --json`, then `render -f 30 -q looks -o research-cut.mp4`. The editable composition is [research-cut.html](research-cut.html). The original submitted film remains the historical 2:38 cut.
+
+[Watch the 36-second research cut](../evidence/maze-relay-research-cut.mp4).

@@ -1,0 +1,27 @@
+{
+  "probe": "hanoi",
+  "type": "independent_sample",
+  "results": [
+    {
+      "disks": 3,
+      "moves": 7,
+      "minimal": 7,
+      "verified": true,
+      "ms": 16.0
+    },
+    {
+      "disks": 6,
+      "moves": 63,
+      "minimal": 63,
+      "verified": true,
+      "ms": 0.0
+    },
+    {
+      "disks": 8,
+      "moves": 255,
+      "minimal": 255,
+      "verified": true,
+      "ms": 47.0
+    }
+  ]
+}

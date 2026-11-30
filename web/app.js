@@ -1,4 +1,5 @@
 import { drawBoard } from './board.js';
+import { attachCaseBrowser, loadCase, drawServingCase } from './cases.js';
 
 const view = document.querySelector('#view');
 const notice = document.querySelector('#notice');
@@ -58,9 +59,9 @@ function pop(markup) {
 
 function openPage() {
   if (!state.data || location.hash === '#content') return;
-  const [hash, selection] = location.hash.slice(1).split('/');
+  const [hash, selection, casePosition] = location.hash.slice(1).split('/');
   const page = hash === 'history' ? 'monitor' : hash;
-  state.page = (['overview', 'monitor', 'arena', 'experiments', 'evaluation'].includes(page) ? page : 'overview');
+  state.page = (['overview', 'monitor', 'arena', 'experiments', 'evaluation', 'research'].includes(page) ? page : 'overview');
   if (state.page === 'experiments' && state.data.studies.some(study => study.id === selection)) state.phase = selection;
   if (state.page === 'evaluation' && state.data.editions.some(edition => edition.id === selection)) state.edition = selection;
   document.querySelectorAll('nav a').forEach(link => {
@@ -69,6 +70,17 @@ function openPage() {
   });
   if (state.page !== 'arena') halt();
   message();
+  if (state.page === 'arena' && selection && casePosition !== undefined) {
+    const hashAtLoad = location.hash;
+    halt();
+    void loadCase('benchmarks', selection, Number(casePosition)).then(record => {
+      if (record && location.hash === hashAtLoad) {
+        state.arena = record;
+        state.frame = maxFrame(record);
+        render();
+      }
+    }).catch(error => message(error.message));
+  }
   render();
 }
 
@@ -222,6 +234,10 @@ async function dispatch(values, customGrid) {
   if (state.page === 'monitor') inspectReceipt(run);
 }
 
+function archiveEdition() {
+  return state.archiveEdition ?? location.hash.split('/')[1] ?? 'reference-v1';
+}
+
 function arena() {
   const match = state.arena ?? state.data.replay;
   const roster = state.rules?.models ?? [];
@@ -231,6 +247,12 @@ function arena() {
   return title('1v1 arena', 'One puzzle. Two model runtimes. The verifier determines which paths count.',
     state.user ? `<button id="archived-match" class="button">Load recorded match</button>` : badge('Recorded model runs', 'good')) +
     `<div class="stack">
+      <section class="card"><div class="card-header"><div><h2>Recorded match library</h2><p>Every recorded problem from either paired benchmark.</p></div>
+        <select id="archive-edition" aria-label="Recorded benchmark edition">
+          ${state.data.editions.map(entry => `<option value="${entry.id}" ${entry.id === archiveEdition() ? 'selected' : ''}>${safe(entry.title)}</option>`).join('')}
+        </select></div>
+        <details id="archive-cases"><summary>Browse recorded matches</summary><div id="arena-case-browser"></div></details>
+      </section>
       ${state.live && !state.user ? '<button data-join class="button primary">Join local session to run a match</button>' : ''}
       ${state.user && state.rules?.enabled ? `<form id="match-form" class="card arena-controls">
         <label>Left model<select name="left">${options(0)}</select></label>
@@ -337,21 +359,23 @@ function experiment() {
     aa: 'Calibration used the same LoopedWSP runtime in both arms.',
     ab: 'The local rollout sent standard traffic to LoopedWSP. Strict-latency requests continued to use HRM.',
     'iteration-budget': 'The cap evaluated inference compute on the same checkpoint. Short and long generated paths were recorded separately.',
+    'paper-traffic': 'A seeded simulated participant arrives once within each real 15-minute window.',
     'wall-shift': 'Each held-out input received eight seeded wall openings before native allocation.'
   };
   const interpretation = {
     aa: 'Calibrated at control',
     ab: 'Released to standard traffic',
     'iteration-budget': 'Kept the original iteration policy',
-    'wall-shift': 'Research evidence only'
+    'wall-shift': 'Research evidence only',
+    'paper-traffic': 'Research evidence only'
   };
   return title('Experiments', 'Study outcomes come from native Flagsmith scorecards and independently reconciled request receipts.', badge('Flagsmith Bayesian engine', 'good')) +
     `<div class="experiment-layout"><div class="study-select" aria-label="Select a study">${state.data.studies.map(record =>
-      `<button data-phase="${record.id}" aria-pressed="${record.id === study.id}">${safe(record.title)}<small>${safe(record.flag)}</small><small>${record.count} identities · ${safe(record.status)}</small></button>`).join('')}</div>
+      `<button data-phase="${record.id}" aria-pressed="${record.id === study.id}">${safe(record.title)}<small>${safe(record.flag)}</small><small>${record.count} identities · ${safe(record.id === 'paper-traffic' && state.research?.arrivals?.counts?.queued ? 'Collecting' : record.status)}</small></button>`).join('')}</div>
       <div class="stack"><section class="card study-summary"><h2>${safe(study.title)}</h2>
         <p>${safe(study.hypothesis)}</p><p>${rca[study.id]}</p>
         <div class="study-side">${badge(study.status, result ? 'good' : '')}${badge(study.population)}${badge('seed ' + study.seed)}</div>
-      </section>${result ? scorecard(study, result, interpretation[study.id]) : '<p class="hint">This study has a registered horizon. The scorecard appears after measurements and Flagsmith counts reconcile.</p>'}</div>
+      </section>${study.id === 'paper-traffic' ? arrivalsPanel() : ''}${result ? scorecard(study, result, interpretation[study.id]) : '<p class="hint">This study has a registered horizon. The scorecard appears after measurements and Flagsmith counts reconcile.</p>'}</div>
     </div>`;
 }
 
@@ -377,6 +401,7 @@ function scorecard(study, result, decision) {
       <p>Schedule: ${result.schedule_reconciled ? 'reconciled' : 'pending'} · excluded identities: ${result.excluded} · split check p = ${number(result.split_check_p, 4)}.</p>
       <div class="actions"><a class="button" href="${repo}${study.id}-native-results.json">Native scorecard ↗</a>
       <a class="button" href="${repo}${study.id}-receipts.csv">Inference receipts ↗</a></div></div></details>
+    <details id="study-cases"><summary>Browse recorded serving problems</summary><div id="study-case-browser"></div></details>
   </article>`;
 }
 
@@ -403,7 +428,8 @@ function evaluation() {
         ${models.map(model => `<td>${group.verified[model]} verified<small>${group.discordant[model]} sole solves</small></td>`).join('')}
         <td>${number(group.exact_mcnemar_p, 4)}</td></tr>`).join('')}</tbody></table></div>
       <details><summary>Runtime safety probes</summary><div class="safeguards">${edition.safeguards.map(item => badge(item.case.replaceAll('_', ' '), item.pass ? 'good' : 'warn')).join('')}</div></details>
-    </article><div>${edition.source ? `<a class="button" href="${repo}${safe(edition.source)}">Download benchmark evidence ↗</a>` : ''}</div></div>`;
+    </article><section class="card"><div class="card-header"><div><h2>Problem-by-problem results</h2><p>Open an exact input and inspect both model outputs.</p></div></div>
+      <div id="edition-case-browser"></div></section><div>${edition.source ? `<a class="button" href="${repo}${safe(edition.source)}">Download benchmark evidence ↗</a>` : ''}</div></div>`;
 }
 
 function activateMonitor() {
@@ -451,6 +477,16 @@ function activateMonitor() {
 }
 
 function activateArena() {
+  const archive = $('#archive-cases');
+  function showArchive() {
+    if (archive.open) attachArchive($('#arena-case-browser'), 'benchmarks', archiveEdition());
+  }
+  archive.ontoggle = showArchive;
+  $('#archive-edition').onchange = event => {
+    state.archiveEdition = event.target.value;
+    if (archive.open) showArchive();
+    else archive.open = true;
+  };
   const match = state.arena ?? state.data.replay;
   drawArena();
   $('#play').disabled = maxFrame(match) === 0;
@@ -489,9 +525,73 @@ function activateArena() {
   };
 }
 
+function arrivalsPanel() {
+  const traffic = state.research?.arrivals;
+  if (!traffic) return '<section class="card card-pad" data-traffic><p>Loading traffic receipt…</p></section>';
+  const received = traffic.counts.accepted ?? 0;
+  const queued = traffic.counts.queued ?? 0;
+  const when = value => value ? safe(new Date(value * 1000).toLocaleString()) : '—';
+  return `<section class="card" data-traffic><div class="card-header"><div><h2>Simulated arrivals</h2>
+  <p>One benchmark input per real 15-minute window, with a seeded arrival offset.</p></div>${badge(traffic.live ? 'Live relay' : 'Recorded snapshot')}</div>
+  <div class="metrics-line"><div><b>${received}</b><span>Scored arrivals</span></div><div><b>${queued}</b><span>Queued windows</span></div>
+  <div><b>${(traffic.counts.missed ?? 0) + (traffic.counts.unscored ?? 0) + (traffic.counts.rejected ?? 0)}</b><span>Missed or unscored</span></div></div>
+  <dl class="rule-list"><div><dt>Snapshot</dt><dd>${when(traffic.snapshot_at)}</dd></div>${traffic.live ? `<div><dt>Next scheduled arrival</dt><dd>${when(traffic.next_at)}</dd></div>` : ''}</dl>
+  ${traffic.recent.length ? `<div class="scroll"><table><thead><tr><th>Window</th><th>Arrival</th><th>Assignment</th><th>Outcome</th></tr></thead><tbody>
+    ${traffic.recent.map(row => `<tr><td>${row.position + 1}</td><td>${when(row.arrived_at)}</td><td>${name(row.assigned)}</td><td>${human(row.reason ?? row.state)} · ${ms(row.ms)}</td></tr>`).join('')}
+    </tbody></table></div>` : ''}</section>`;
+}
+
+function research() {
+  if (!state.research) return title('Research', 'Trace the measured evidence back to the paper.') + '<p class="loading">Loading research claims…</p>';
+  const observations = entry => entry.observations.length ? `<p>${entry.observations.map(row =>
+    row.size ? `<button class="table-button" data-paper-board="${safe(row.puzzle)}">${row.size} × ${row.size} · ${human(row.verdict)}</button>` : row.disks
+      ? `${row.disks} disks · ${row.moves} moves · ${row.verified ? 'verified' : 'failed'}`
+      : human(row.verdict)).join(' · ')}</p>` : '';
+  return title('Research', 'Trace each paper claim to a native rollout, a paired benchmark, an independent sample, or the original source.',
+    '<a class="button" href="https://mbzuai-oryx.github.io/LoopedWSP/">Read the paper ↗</a>') +
+    `<div class="stack">${arrivalsPanel()}<section class="card"><div class="card-header"><h2>Claim and evidence register</h2></div>
+    <div class="claim-register">${state.research.claims.map(entry => `<article>
+      <div>${badge(entry.label,entry.evidence.length ? 'good' : '')}</div><h3>${safe(entry.title)}</h3><p>${safe(entry.claim)}</p>
+      <p>${safe(entry.scope)}</p>${observations(entry)}<div class="actions">${entry.evidence.map(file =>
+        `<a class="button" href="${repo}${safe(file)}">${safe(file.replace('.json',''))} ↗</a>`).join('')}</div></article>`).join('')}
+    </div></section></div>`;
+}
+
+let researchLoad;
+async function refreshResearch() {
+  if (!researchLoad) {
+    researchLoad = api('/data/research.json').then(report => { state.research = report; return report; });
+    researchLoad.then(() => {
+      if (state.page === 'research' || state.phase === 'paper-traffic') render();
+    }).catch(error => message(error.message));
+  }
+  if (state.live) {
+    try {
+      await researchLoad;
+      const live = await api('/api/research/arrivals');
+      if (Object.keys(live.counts).length && state.research.arrivals?.snapshot_at !== live.snapshot_at) {
+        state.research.arrivals = { ...live, live: true };
+        const panel = $('[data-traffic]');
+        if (panel) panel.outerHTML = arrivalsPanel();
+      }
+    } catch { /* Keep the archived receipt during a relay outage. */ }
+  }
+}
+
+async function openPaperBoard(puzzle) {
+  try {
+    const boards = await api('/data/paper-boards.json');
+    const record = boards.find(board => board.puzzle === puzzle);
+    if (!record) return;
+    pop(`<h2>Recorded paper probe</h2><div class="dialog-stack"><p>${record.size} × ${record.size} · ${human(record.verdict)} · ${ms(record.ms)}</p>
+      <canvas id="paper-board" width="700" height="700" aria-label="Maze and recorded verified path"></canvas></div>`);
+    drawBoard($('#paper-board'),record.grid,record.path);
+  } catch (error) { message(error.message); }
+}
+
 function render() {
   if (!state.data) return;
-  view.innerHTML = { overview, monitor, arena, experiments: experiment, evaluation }[state.page]();
+  view.innerHTML = { overview, monitor, arena, experiments: experiment, evaluation, research }[state.page]();
   view.setAttribute('aria-busy', 'false');
   for (const button of view.querySelectorAll('[data-join]')) button.onclick = join;
   for (const button of view.querySelectorAll('[data-phase]')) button.onclick = () => { location.hash = 'experiments/' + button.dataset.phase; };
@@ -502,6 +602,29 @@ function render() {
   }
   if (state.page === 'arena') activateArena();
   if (state.page === 'monitor') activateMonitor();
+  if (state.page === 'research' || (state.page === 'experiments' && state.phase === 'paper-traffic')) void refreshResearch();
+  for (const button of view.querySelectorAll('[data-paper-board]')) button.onclick = () => void openPaperBoard(button.dataset.paperBoard);
+  if (state.page === 'evaluation') attachArchive($('#edition-case-browser'), 'benchmarks', state.edition);
+  if (state.page === 'experiments' && $('#study-cases')) {
+    $('#study-cases').ontoggle = () => {
+      if ($('#study-cases').open) attachArchive($('#study-case-browser'), 'studies', state.phase);
+    };
+  }
+}
+
+function attachArchive(host, section, edition) {
+  void attachCaseBrowser(host, {section, edition, name, safe, onOpen(record, position) {
+    if (section === 'benchmarks') {
+      state.archiveEdition = edition;
+      location.hash = `arena/${edition}/${position}`;
+      return;
+    }
+    pop(`<h2>Recorded serving problem</h2><div class="dialog-stack">
+      <p>Dataset row ${record.row} · ${safe(record.puzzle)} · one assigned model per exposure</p>
+      <p>${name(record.assigned)} → ${name(record.served)} · ${human(record.reason)} · ${ms(record.ms)}</p>
+      <canvas id="archived-serving-maze" width="600" height="600" aria-label="Recorded served path"></canvas></div>`);
+    drawServingCase($('#archived-serving-maze'), record);
+  }}).catch(error => { if (host?.isConnected) host.textContent = error.message; });
 }
 
 async function updateEditions() {
@@ -528,7 +651,7 @@ async function sync() {
     if (hasSession) state.user = await api('/api/session');
     if (state.user) await Promise.all([listen(), updateRules(), updateEditions()]);
   } catch { /* The session join control handles access. */ }
-  for (const study of state.data.studies.filter(item => ['iteration-budget', 'wall-shift'].includes(item.id))) {
+  for (const study of state.data.studies.filter(item => ['iteration-budget', 'wall-shift', 'paper-traffic'].includes(item.id))) {
     try {
       const report = await api('/api/research/' + study.id);
       if (report.counts_reconciled && (!study.result || report.as_of > study.result.as_of)) {
@@ -558,5 +681,8 @@ async function boot() {
 }
 
 window.addEventListener('hashchange', openPage);
+setInterval(() => {
+  if (state.live && (state.page === 'research' || (state.page === 'experiments' && state.phase === 'paper-traffic'))) void refreshResearch();
+}, 10000);
 window.addEventListener('pagehide', () => feed?.close());
 void boot();

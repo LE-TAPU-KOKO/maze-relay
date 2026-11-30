@@ -1,0 +1,10 @@
+{
+  "probe": "sudoku",
+  "type": "independent_sample",
+  "results": [
+    {
+      "verdict": "budget_exhausted",
+      "ms": 95016.0
+    }
+  ]
+}

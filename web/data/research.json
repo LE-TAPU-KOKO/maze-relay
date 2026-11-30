@@ -1,0 +1,306 @@
+{
+  "paper": "https://mbzuai-oryx.github.io/LoopedWSP/",
+  "claims": [
+    {
+      "title": "Maze-Hard exact solving",
+      "claim": "The 19,936-weight checkpoint solves every reported Maze-Hard test maze.",
+      "scope": "The native A/B compares deployed stacks on 800 total units. The offline probe independently verifies optimal paths on a subset.",
+      "label": "archived deployment + offline sample",
+      "evidence": [
+        "ab-summary.json",
+        "paper-maze-scale.json"
+      ],
+      "observations": [
+        {
+          "size": 30,
+          "fixture": 531,
+          "puzzle": "ebf03f0a9c7b16b8",
+          "ms": 1312.0,
+          "iterations": 222,
+          "verified_moves": 110,
+          "verdict": "verified"
+        },
+        {
+          "size": 30,
+          "fixture": 198,
+          "puzzle": "8d0d92a7c34a4b9d",
+          "ms": 1125.0,
+          "iterations": 224,
+          "verified_moves": 111,
+          "verdict": "verified"
+        },
+        {
+          "size": 60,
+          "fixture": 1,
+          "puzzle": "b22b800b17db81a7",
+          "ms": 14578.0,
+          "iterations": 637,
+          "verified_moves": 228,
+          "verdict": "verified"
+        },
+        {
+          "size": 60,
+          "fixture": 2,
+          "puzzle": "c0b99260a84bcb0a",
+          "ms": 15282.0,
+          "iterations": 613,
+          "verified_moves": 201,
+          "verdict": "verified"
+        },
+        {
+          "size": 100,
+          "fixture": 1,
+          "puzzle": "04e76b244ac2fcd0",
+          "ms": 96953.0,
+          "iterations": 1195,
+          "verified_moves": 232,
+          "verdict": "verified"
+        },
+        {
+          "size": 100,
+          "fixture": 2,
+          "puzzle": "f289bf0bdc0ccd7a",
+          "ms": 120032.0,
+          "iterations": null,
+          "verified_moves": null,
+          "verdict": "budget_exhausted"
+        }
+      ]
+    },
+    {
+      "title": "Size generalization",
+      "claim": "The same maze network handles 60\u00d760 and 100\u00d7100 generated mazes.",
+      "scope": "These are seeded spanning-tree mazes. The production input firewall uses its own supported grid contract.",
+      "label": "offline sample",
+      "evidence": [
+        "paper-maze-scale.json"
+      ],
+      "observations": [
+        {
+          "size": 30,
+          "fixture": 531,
+          "puzzle": "ebf03f0a9c7b16b8",
+          "ms": 1312.0,
+          "iterations": 222,
+          "verified_moves": 110,
+          "verdict": "verified"
+        },
+        {
+          "size": 30,
+          "fixture": 198,
+          "puzzle": "8d0d92a7c34a4b9d",
+          "ms": 1125.0,
+          "iterations": 224,
+          "verified_moves": 111,
+          "verdict": "verified"
+        },
+        {
+          "size": 60,
+          "fixture": 1,
+          "puzzle": "b22b800b17db81a7",
+          "ms": 14578.0,
+          "iterations": 637,
+          "verified_moves": 228,
+          "verdict": "verified"
+        },
+        {
+          "size": 60,
+          "fixture": 2,
+          "puzzle": "c0b99260a84bcb0a",
+          "ms": 15282.0,
+          "iterations": 613,
+          "verified_moves": 201,
+          "verdict": "verified"
+        },
+        {
+          "size": 100,
+          "fixture": 1,
+          "puzzle": "04e76b244ac2fcd0",
+          "ms": 96953.0,
+          "iterations": 1195,
+          "verified_moves": 232,
+          "verdict": "verified"
+        },
+        {
+          "size": 100,
+          "fixture": 2,
+          "puzzle": "f289bf0bdc0ccd7a",
+          "ms": 120032.0,
+          "iterations": null,
+          "verified_moves": null,
+          "verdict": "budget_exhausted"
+        }
+      ]
+    },
+    {
+      "title": "Weight efficiency",
+      "claim": "A separately authored maze checkpoint with 928 weights solves the benchmark.",
+      "scope": "The original network with a loop cap is a compute ablation. The 928-weight artifact is a separate network.",
+      "label": "official example",
+      "evidence": [
+        "paper-compact.json"
+      ],
+      "observations": [
+        {
+          "verdict": "verified",
+          "ms": 63687.0
+        }
+      ]
+    },
+    {
+      "title": "Loop budget",
+      "claim": "Long reasoning becomes possible by repeating one block.",
+      "scope": "Both arms share the original checkpoint. The 128-loop cap underperformed on longer paths.",
+      "label": "native A/B + paired benchmark",
+      "evidence": [
+        "iteration-budget-summary.json",
+        "paired-iteration.json"
+      ],
+      "observations": []
+    },
+    {
+      "title": "Sudoku-Extreme",
+      "claim": "The task-specific checkpoint solves the paper's 141,040-puzzle workload.",
+      "scope": "One official example checks provided clues plus every row, column and box.",
+      "label": "official example",
+      "evidence": [
+        "paper-sudoku.json"
+      ],
+      "observations": [
+        {
+          "verdict": "budget_exhausted",
+          "ms": 95016.0
+        }
+      ]
+    },
+    {
+      "title": "Tower of Hanoi",
+      "claim": "The task-specific transformer completes the 20-disk puzzle with optimal legal moves.",
+      "scope": "The current probe simulates each move for 3, 6 and 8 disks. It records exact legality and minimality.",
+      "label": "offline sample",
+      "evidence": [
+        "paper-hanoi.json"
+      ],
+      "observations": [
+        {
+          "disks": 3,
+          "moves": 7,
+          "minimal": 7,
+          "verified": true,
+          "ms": 16.0
+        },
+        {
+          "disks": 6,
+          "moves": 63,
+          "minimal": 63,
+          "verified": true,
+          "ms": 0.0
+        },
+        {
+          "disks": 8,
+          "moves": 255,
+          "minimal": 255,
+          "verified": true,
+          "ms": 47.0
+        }
+      ]
+    },
+    {
+      "title": "Other reasoning tasks",
+      "claim": "Separate authored networks cover checker jumping, parity, chains, and language reasoning tasks.",
+      "scope": "Bring the official task-specific checkpoints, prompts and deterministic judges into a separate edition.",
+      "label": "upstream only",
+      "evidence": [],
+      "observations": []
+    },
+    {
+      "title": "GraphWalks",
+      "claim": "The paper reports perfect set-level F1 on long prompts up to 1 million tokens.",
+      "scope": "Requires pinned GraphWalks cases, graph traversal ground truth and enough memory for the long-context runner.",
+      "label": "upstream only",
+      "evidence": [],
+      "observations": []
+    },
+    {
+      "title": "CLRS-Text",
+      "claim": "The paper reports graph components, spanning trees and subsequence results.",
+      "scope": "Check component equivalence, minimum spanning-tree cost and exact subsequence length separately.",
+      "label": "upstream only",
+      "evidence": [],
+      "observations": []
+    },
+    {
+      "title": "SATLIB",
+      "claim": "The paper reports perfect results across three random 3-SAT sets.",
+      "scope": "A satisfiable answer needs a checked assignment. An unsatisfiable answer needs a trusted checker or proof.",
+      "label": "upstream only",
+      "evidence": [],
+      "observations": []
+    },
+    {
+      "title": "PlanBench",
+      "claim": "Three task-specific checkpoints produced valid plans on the reported examples.",
+      "scope": "Pin each domain and run an independent action simulator and goal checker.",
+      "label": "upstream only",
+      "evidence": [],
+      "observations": []
+    },
+    {
+      "title": "Writing cost and training",
+      "claim": "The paper compares the cost of authoring and gradient training, and reports unsuccessful random-init training.",
+      "scope": "Requires the historical generation traces, model availability and matching gradient-training runs.",
+      "label": "upstream only",
+      "evidence": [],
+      "observations": []
+    },
+    {
+      "title": "Direct frontier-model comparison",
+      "claim": "The paper compares direct language-model maze answers with the authored transformer.",
+      "scope": "Requires the same checkpoint, prompts, provider access and token budget. Current A/B uses trained HRM.",
+      "label": "upstream only",
+      "evidence": [],
+      "observations": []
+    }
+  ],
+  "arrivals": {
+    "phase": "paper-traffic",
+    "source": "simulated",
+    "window_seconds": 900,
+    "snapshot_at": 1796011273.8743157,
+    "counts": {
+      "accepted": 2,
+      "queued": 22
+    },
+    "recent": [
+      {
+        "position": 1,
+        "due": 1796011238.0,
+        "closes": 1796011791.0,
+        "state": "accepted",
+        "puzzle": "a0815178d1aa0c54",
+        "assigned": "wsp",
+        "served": "wsp",
+        "variant": "weight_written",
+        "reason": "verified",
+        "ms": 1390.0,
+        "arrived_at": 1796011238.9112275,
+        "dataset_row": 179
+      },
+      {
+        "position": 0,
+        "due": 1796010707.0,
+        "closes": 1796010891.0,
+        "state": "accepted",
+        "puzzle": "95974031af2bc507",
+        "assigned": "wsp",
+        "served": "wsp",
+        "variant": "weight_written",
+        "reason": "verified",
+        "ms": 1437.0,
+        "arrived_at": 1796010709.8849285,
+        "dataset_row": 697
+      }
+    ],
+    "next_at": 1796012158.0
+  }
+}

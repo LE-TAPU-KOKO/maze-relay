@@ -120,6 +120,10 @@ Separately from the sealed Bayesian study, a post-experiment Flagsmith segment r
 
 Those live requests demonstrate policy routing after promotion. In this probe, budgets below 1,500 ms selected GPU HRM and budgets at or above the boundary selected LoopedWSP. [SLA probe](evidence/sla-routing.json) · [Segment override UI](evidence/media/sla-feature-dashboard.png) · [Live SLA capture](evidence/media/sla-routing.png)
 
+## Research reproducibility
+
+Browse **24** head-to-head replays and **1,288** recorded serving inputs, with observed verdicts, timing, and independently verified paths. The public Research view links source claims to the evidence actually collected. Local native experiment 5 registers a separate 24-request cohort, with one explicitly simulated request per seeded 15-minute window. See the [research lab guide](docs/research-lab.md) for workloads, pinned artifacts, and the complete Flagsmith operator workflow.
+
 ## New experiments after submission
 
 | Native study | Control | Candidate | What the result changes |

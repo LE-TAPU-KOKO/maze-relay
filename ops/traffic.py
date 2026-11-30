@@ -14,6 +14,8 @@ from .platform import atomic_json
 
 
 def simulate(phase,count,seed,base):
+    if phase=="paper-traffic":
+        raise ValueError("Use ops.paced for real 15-minute arrival windows")
     study=STUDIES[phase]
     if phase not in LEGACY and (count!=study.count or seed!=study.seed):
         raise ValueError("The registered research horizon and seed are fixed")

@@ -1,0 +1,41 @@
+{
+  "phase": "paper-traffic",
+  "source": "simulated",
+  "window_seconds": 900,
+  "snapshot_at": 1796011273.8743157,
+  "counts": {
+    "accepted": 2,
+    "queued": 22
+  },
+  "recent": [
+    {
+      "position": 1,
+      "due": 1796011238.0,
+      "closes": 1796011791.0,
+      "state": "accepted",
+      "puzzle": "a0815178d1aa0c54",
+      "assigned": "wsp",
+      "served": "wsp",
+      "variant": "weight_written",
+      "reason": "verified",
+      "ms": 1390.0,
+      "arrived_at": 1796011238.9112275,
+      "dataset_row": 179
+    },
+    {
+      "position": 0,
+      "due": 1796010707.0,
+      "closes": 1796010891.0,
+      "state": "accepted",
+      "puzzle": "95974031af2bc507",
+      "assigned": "wsp",
+      "served": "wsp",
+      "variant": "weight_written",
+      "reason": "verified",
+      "ms": 1437.0,
+      "arrived_at": 1796010709.8849285,
+      "dataset_row": 697
+    }
+  ],
+  "next_at": 1796012158.0
+}

@@ -207,6 +207,20 @@
       "status": "Completed"
     },
     {
+      "id": "paper-traffic",
+      "title": "A/B \u00b7 Paper holdout traffic",
+      "flag": "paper_holdout_route",
+      "seed": 2601132,
+      "count": 24,
+      "population": "fresh-holdout-v1",
+      "control": "hrm",
+      "candidate": "wsp",
+      "hypothesis": "On unseen Maze-Hard rows, measure verified completion, fallbacks and latency under paced simulated arrivals.",
+      "result": null,
+      "decision": null,
+      "status": "Registered"
+    },
+    {
       "id": "wall-shift",
       "title": "A/B \u00b7 Wall shift",
       "flag": "maze_wall_shift_route",

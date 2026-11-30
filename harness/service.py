@@ -4,6 +4,7 @@ import hmac
 import json
 import math
 import os
+import re
 import secrets
 import time
 import uuid
@@ -26,6 +27,7 @@ from .release import Task, serve
 from .evaluation import pick_winner
 from .policy import guard_reason
 from .studies import STUDIES, LEGACY, generated_maze, enrolled_cases
+from .arrival_clock import PHASE as PACED_PHASE, status as arrival_summary, path as arrival_path, connection as arrival_db
 from .arena import arena_policy, DEFAULT_MODELS
 
 MAZE=Task(verify=verify,fallback=lambda grid, optimum: optimum)
@@ -200,6 +202,48 @@ def operator_telemetry(request:Request):
             **app.ledger.telemetry(app.boot)}
 
 
+@app.get("/api/operator/arrival-status")
+async def arrival_status(request:Request):
+    if not is_operator(request):
+        raise HTTPException(403,"Operator authentication required")
+    try:
+        flags=await asyncio.to_thread(app.sdk.get_environment_flags)
+        enabled=(flags.is_feature_enabled("synthetic_arrivals")
+                 and not flags.is_feature_enabled("solver_emergency_stop"))
+    except Exception:
+        enabled=False
+    return {"enabled":enabled,"source":"simulated","boot":app.boot}
+
+
+@app.get("/api/research/arrivals")
+def arrivals():
+    return arrival_summary()
+
+
+@app.get("/api/operator/arrival-receipt/{run_id}")
+def arrival_receipt(request:Request,run_id:uuid.UUID):
+    if not is_operator(request):
+        raise HTTPException(403,"Operator authentication required")
+    with app.ledger.db() as db:
+        row=db.execute("SELECT receipt FROM runs WHERE id=? AND json_extract(receipt,'$.phase')=?",
+                       (str(run_id),PACED_PHASE)).fetchone()
+    if not row:
+        raise HTTPException(404,"Arrival receipt not found")
+    record=json.loads(row[0])
+    return JSONResponse(record,status_code=202 if record["status"]=="running" else 200)
+
+
+def check_arrival(job):
+    expected=uuid.uuid5(uuid.NAMESPACE_URL,"maze-release/"+job.simulated_user)
+    if job.request_id!=expected or not arrival_path().exists():
+        raise HTTPException(422,"A scheduled arrival must use its stable request ID")
+    position=int(job.simulated_user.rsplit("-",1)[1])
+    with arrival_db(read_only=True) as db:
+        row=db.execute("SELECT due,closes,state FROM windows WHERE position=?", (position,)).fetchone()
+    if not row or row["state"]!="sending" or not row["due"]<=time.time()<row["closes"]:
+        raise HTTPException(422,"The simulated arrival window is closed")
+
+
 @app.get("/api/operator/routing")
 async def explain_routing(request:Request,traffic:Literal["clean","shifted"]="clean",sla_ms:int=20000,phase:Literal[tuple(STUDIES)]="ab"):
     if not is_operator(request):
@@ -236,6 +280,24 @@ async def benchmark_editions(request:Request):
     directory=STATE/"evaluation"/"editions"
     paths=sorted(directory.glob("*.json"),key=lambda path:path.stat().st_mtime,reverse=True)[:16]
     return [json.loads(path.read_text(encoding="utf-8")) for path in paths]
+
+
+@app.get("/api/benchmarks/{seal}/cases")
+async def benchmark_cases(request:Request,seal:str,page:int=0):
+    who=identity(request)
+    await access(who)
+    if not re.fullmatch(r"[0-9a-f]{64}",seal) or page<0:
+        raise HTTPException(404,"Benchmark edition not found")
+    path=STATE/"evaluation"/"reports"/(seal+".json")
+    if not path.exists():
+        raise HTTPException(404,"Benchmark receipts are unavailable")
+    from ops.replays import paired_receipts
+    report=json.loads(path.read_text(encoding="utf-8"))
+    count=len(report["receipts"])
+    page_report={**report,"receipts":report["receipts"][page*32:(page+1)*32]}
+    with app.ledger.db() as db:
+        records=list(paired_receipts(db,page_report))
+    return {"count":count,"records":records}
 
 
 @app.get("/api/arena/rules")
@@ -317,6 +379,8 @@ async def solve(request:Request,job:Job):
         expected_traffic="shifted" if research=="wall-shift" else "clean"
         if enrolled_input!=grid_id(grid) or job.traffic!=expected_traffic or job.sla_ms is not None:
             raise HTTPException(422,"Request does not match the sealed research workload")
+    if research==PACED_PHASE:
+        check_arrival(job)
     optimum=shortest(grid)
     if not optimum: raise HTTPException(422,"Goal is unreachable")
     size=math.isqrt(len(grid))
@@ -364,6 +428,7 @@ async def solve(request:Request,job:Job):
        "experiment":None,"enrolled":False,"converted":False,"iterations":0,"path":[],"reason":None}
     if research:
         r["traits"]["study"]=research
+        r["source"]="simulated"
     app.active.add(who)
     if job.mode=="arena":app.arena_busy=True
     try:

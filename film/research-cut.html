@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Maze Relay · Release under load</title>
+<style>
+@font-face{font-family:Barlow;src:url('assets/barlow.ttf')}@font-face{font-family:Inter;src:url('assets/inter.ttf')}@font-face{font-family:Mono;src:url('assets/mono.ttf')}
+*{box-sizing:border-box}html,body{margin:0;background:#111316;color:#f0f2e9}body{font-family:Inter,sans-serif}
+#root{width:1920px;height:1080px;overflow:hidden;position:relative;background:radial-gradient(ellipse at 73% 52%,#293325,#16191b 43%,#101315 86%)}
+#root::before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(0deg,transparent 0 79px,#44473a33 79px 80px),repeating-linear-gradient(90deg,transparent 0 79px,#44473a33 79px 80px);opacity:.32}
+.brand{position:absolute;left:130px;top:96px;z-index:8;display:flex;gap:18px;align-items:center;font:40px Barlow,sans-serif}.brand img{width:40px;height:40px}
+.scene{position:absolute;inset:0}.copy{position:absolute;left:130px;top:273px;width:700px;z-index:4}
+.kicker,.tag{font:25px Mono,monospace;color:#c7e995;letter-spacing:.07em}h1,h2{font-family:Barlow,sans-serif;letter-spacing:-.028em;line-height:.95;margin:18px 0 27px}h1{font-size:134px}h2{font-size:102px}p{font-size:33px;line-height:1.4;color:#c6cebd;margin:0}.green{color:#d5fa6d}.caption{position:absolute;bottom:118px;left:192px;right:192px;text-align:center;color:#f0f2e9;font-size:30px;text-shadow:0 2px 8px #000;z-index:7}.bay{position:absolute;left:915px;top:243px;width:770px;padding:35px;background:#171d1be8;border:1px solid #516047;border-radius:24px}
+#maze{display:block;width:470px;height:470px;margin:auto;border:1px solid #34433c;border-radius:10px}.badge{display:inline-flex;gap:13px;align-items:center;color:#d5fa6d;font:23px Mono,monospace;padding:12px 17px;background:#2a3722;border:1px solid #536d41;border-radius:40px}.badge::before{content:"";width:9px;height:9px;background:#d5fa6d;border-radius:50%}
+.stack{display:grid;gap:15px}.row{display:grid;grid-template-columns:235px 1fr;gap:19px;padding:21px;border:1px solid #444f43;border-radius:10px;background:#1b2320;font-size:26px}.row span:first-child{font:21px Mono,monospace;color:#a6b5a5;align-self:center}.row span:last-child{justify-self:end}.bar{height:12px;background:#394034;overflow:hidden;border-radius:8px;margin:8px 0 13px}.bar span{display:block;background:#d5fa6d;height:100%;transform-origin:left}.compact{font-size:29px}.small{font-size:25px}.clock{font:68px Barlow,sans-serif;color:#d5fa6d;margin:16px 0 4px}.demo{padding:17px 0}.full{left:130px;top:221px;width:710px}.screen{left:860px;top:247px;width:913px;box-shadow:0 40px 160px #070909;padding:15px}.screen img{display:block;width:100%;border-radius:11px}.end{top:276px;width:750px}.remark{font-size:31px;margin-top:30px;color:#d5fa6d}.fit{font-size:90px}
+</style><script src="assets/gsap.js"></script></head>
+<body><main id="root" data-composition-id="research-proof" data-start="0" data-duration="36" data-width="1920" data-height="1080">
+<div class="brand"><img src="assets/mark.svg" alt="">Maze Relay</div>
+<section id="hero" class="clip scene" data-start="0" data-duration="8.5" data-track-index="1">
+ <div class="copy"><span class="kicker">FOR ML PLATFORM TEAMS</span><h1>Your next model<br>is going <span class="green">live.</span></h1><p>Can it handle the requests that come next?</p></div>
+ <div class="bay stack"><span class="badge">Recorded verified output</span><canvas id="maze" width="600" height="600"></canvas></div>
+ <p class="caption">Benchmarks tell your release team what might work. Live evidence tells them who to protect.</p>
+</section>
+<section id="arrival" class="clip scene" data-start="8.5" data-duration="9.5" data-track-index="1">
+ <div class="copy"><span class="kicker">PACED SERVING STUDY</span><h2>One input.<br>One real decision.</h2><p>One benchmark problem arrives at a seeded time within each real 15-minute window.</p></div>
+ <div class="bay stack"><span class="badge">Simulated arrival · recorded receipt</span>
+ <div class="clock">Window 01</div><div class="row"><span>INPUT FIREWALL</span><span>Size · shape · capacity</span></div>
+ <div class="row"><span>FLAGSMITH SDK</span><span>__VARIANT__</span></div><div class="row"><span>INDEPENDENT VERIFIER</span><span>__RESULT__</span></div>
+ <div class="row"><span>NATIVE METRIC</span><span>Verified within budget</span></div></div>
+ <p class="caption">The simulator supplies the traffic. Flagsmith assigns the real request, and a verifier scores its output.</p>
+</section>
+<section id="bench" class="clip scene" data-start="18" data-duration="9" data-track-index="1">
+ <div class="copy full"><span class="kicker">SAME INPUT · TWO RUNTIMES</span><h2 class="fit">Find the failure<br>before rollout.</h2>
+ <p>Open 24 head-to-head receipts. Review 1,288 scored serving problems. Each shows what actually happened.</p></div>
+ <div class="bay screen"><img src="assets/bench.png" alt="Actual Maze Relay benchmark problem browser"></div>
+ <p class="caption">The Arena compares both runtimes. Each randomized serving request measures only its assigned model.</p>
+</section>
+<section id="close" class="clip scene" data-start="27" data-duration="9" data-track-index="1">
+ <div class="copy end"><span class="kicker">RELEASE CONTROL</span><h2>Keep the<br>escape route.</h2><p>Contain affected traffic, preserve the strict-SLA lane, and verify the next request.</p><div class="remark">maze-relay.vercel.app ↗</div></div>
+ <div class="bay stack"><span class="badge">Flagsmith · verified workflow</span>
+ <div class="row"><span>STRICT SLA</span><span>HRM segment override</span></div>
+ <div class="row"><span>MODEL FAILS</span><span>Verified fallback</span></div>
+ <div class="row"><span>CONTAINMENT</span><span>Scoped or global stop</span></div>
+ <div class="row"><span>AGENT EVIDENCE</span><span>431 → 144 tokens</span></div></div>
+ <p class="caption">Release teams get a tested control plane for model inference, with an agent workflow to operate it.</p>
+</section>
+__AUDIO__
+<script>
+const receipt=__REPLAY__;
+const canvas=document.querySelector('#maze'), ctx=canvas.getContext('2d'), progress={step:0};
+function maze(){
+ const side=Math.sqrt(receipt.grid.length), step=600/side;
+ const coords=i=>[(i%side+.5)*step,(Math.floor(i/side)+.5)*step];
+ ctx.fillStyle='#12181a';ctx.fillRect(0,0,600,600);
+ for(let i=0;i<receipt.grid.length;i++){
+  ctx.fillStyle=receipt.grid[i]==='#'?'#303938':'#1e2727';
+  ctx.fillRect(i%side*step+.5,Math.floor(i/side)*step+.5,step-1,step-1);
+ }
+ const path=receipt.path.slice(0,Math.ceil(progress.step));
+ ctx.beginPath();ctx.strokeStyle='#d5fa6d';ctx.lineWidth=4;ctx.lineCap='round';ctx.lineJoin='round';
+ path.forEach((i,j)=>j?ctx.lineTo(...coords(i)):ctx.moveTo(...coords(i)));ctx.stroke();
+ for(const [token,color] of [['S','#8ed4e8'],['G','#ffc787']]){
+  ctx.beginPath();ctx.fillStyle=color;ctx.arc(...coords(receipt.grid.indexOf(token)),6,0,Math.PI*2);ctx.fill();
+ }
+}
+maze();
+const tl=gsap.timeline({paused:true});
+for(const [id,start] of [['hero',0],['arrival',8.5],['bench',18],['close',27]]){
+ tl.fromTo('#'+id+' .copy',{y:35,opacity:.06},{y:0,opacity:1,duration:.72,ease:'power3.out'},start);
+ tl.fromTo('#'+id+' .bay',{x:70,opacity:.05},{x:0,opacity:1,duration:.82,ease:'power3.out'},start+.12);
+}
+tl.to(progress,{step:receipt.path.length,duration:5.25,onUpdate:maze,ease:'power1.inOut'},1);
+tl.fromTo('#arrival .row',{x:46,opacity:.12},{x:0,opacity:1,stagger:.57,duration:.42,ease:'power2.out'},9.8);
+tl.to('#arrival .row',{borderColor:'#8ab157',stagger:{each:.56,yoyo:true,repeat:1},duration:.7},13);
+tl.fromTo('#bench .screen img',{scale:.98},{scale:1.018,duration:7.6,ease:'power1.out'},18.6);
+tl.fromTo('#close .row',{opacity:.15,x:35},{opacity:1,x:0,stagger:.48,duration:.4,ease:'power2.out'},27.65);
+tl.fromTo('#close .remark',{opacity:0,y:17},{opacity:1,y:0,duration:1.1,ease:'power2.out'},32.35);
+window.__timelines={'research-proof':tl};
+</script></main></body></html>

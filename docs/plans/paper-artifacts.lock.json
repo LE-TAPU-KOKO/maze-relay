@@ -1,0 +1,74 @@
+[
+  {
+    "path": "LoopedWSP/weights/networks/hanoi.json",
+    "source": "https://raw.githubusercontent.com/mbzuai-oryx/LoopedWSP/2752cd9f2d2e1e3e30e6686b3dbc23d8bcab875c/weights/networks/hanoi.json",
+    "bytes": 3439,
+    "sha256": "75dac27d6f20001bf38924c1d0ede7b36f603f2c7857a5859691a0a2f467e0ee"
+  },
+  {
+    "path": "LoopedWSP/weights/networks/hanoi.npz",
+    "source": "https://raw.githubusercontent.com/mbzuai-oryx/LoopedWSP/2752cd9f2d2e1e3e30e6686b3dbc23d8bcab875c/weights/networks/hanoi.npz",
+    "bytes": 14246,
+    "sha256": "ad50bed09f7c77d596bf5660087b6bde888fdb85bbc53e36b6b9c87bf7d0af0c"
+  },
+  {
+    "path": "LoopedWSP/weights/more_networks/runner/looped.py",
+    "source": "https://raw.githubusercontent.com/mbzuai-oryx/LoopedWSP/2752cd9f2d2e1e3e30e6686b3dbc23d8bcab875c/weights/more_networks/runner/looped.py",
+    "bytes": 10527,
+    "sha256": "129b3da156b778760d35b8ca935819795d65d115a7e66d2685d863ff6ef017da"
+  },
+  {
+    "path": "LoopedWSP/weights/more_networks/sudoku_extreme/network.json",
+    "source": "https://raw.githubusercontent.com/mbzuai-oryx/LoopedWSP/2752cd9f2d2e1e3e30e6686b3dbc23d8bcab875c/weights/more_networks/sudoku_extreme/network.json",
+    "bytes": 744,
+    "sha256": "1484fe3df9abc5ca704b515f836bcd6d5fa4ea46c72817e484325dd58c15c32e"
+  },
+  {
+    "path": "LoopedWSP/weights/more_networks/sudoku_extreme/weights.npz",
+    "source": "https://raw.githubusercontent.com/mbzuai-oryx/LoopedWSP/2752cd9f2d2e1e3e30e6686b3dbc23d8bcab875c/weights/more_networks/sudoku_extreme/weights.npz",
+    "bytes": 47729,
+    "sha256": "ba777a30dfcea1c561300307abe3f9d3e488c5402e65a5973dcceec12fc25f7c"
+  },
+  {
+    "path": "LoopedWSP/weights/more_networks/sudoku_extreme/tokenizer.py",
+    "source": "https://raw.githubusercontent.com/mbzuai-oryx/LoopedWSP/2752cd9f2d2e1e3e30e6686b3dbc23d8bcab875c/weights/more_networks/sudoku_extreme/tokenizer.py",
+    "bytes": 310,
+    "sha256": "5f72a8f66fd441a18d115182cc9a825e1b307024bf28128fd665981aa055c4b3"
+  },
+  {
+    "path": "LoopedWSP/weights/more_networks/sudoku_extreme/example_input.txt",
+    "source": "https://raw.githubusercontent.com/mbzuai-oryx/LoopedWSP/2752cd9f2d2e1e3e30e6686b3dbc23d8bcab875c/weights/more_networks/sudoku_extreme/example_input.txt",
+    "bytes": 108,
+    "sha256": "cd8c3e400cd47d527c058af9ffc21f5172caff5701d253256acdaf3c374c3187"
+  },
+  {
+    "path": "LoopedWSP/weights/more_networks/maze_size_1k/network.json",
+    "source": "https://raw.githubusercontent.com/mbzuai-oryx/LoopedWSP/2752cd9f2d2e1e3e30e6686b3dbc23d8bcab875c/weights/more_networks/maze_size_1k/network.json",
+    "bytes": 449,
+    "sha256": "8ee379008233f581360d944707b46f97079b309913f147c2ee07e6ee868f4253"
+  },
+  {
+    "path": "LoopedWSP/weights/more_networks/maze_size_1k/weights.npz",
+    "source": "https://raw.githubusercontent.com/mbzuai-oryx/LoopedWSP/2752cd9f2d2e1e3e30e6686b3dbc23d8bcab875c/weights/more_networks/maze_size_1k/weights.npz",
+    "bytes": 10350,
+    "sha256": "48e808d9871edfbdd981f96da58fc75ab547f0da5931d5bc5f00a52275485554"
+  },
+  {
+    "path": "LoopedWSP/weights/more_networks/maze_size_1k/tokenizer.py",
+    "source": "https://raw.githubusercontent.com/mbzuai-oryx/LoopedWSP/2752cd9f2d2e1e3e30e6686b3dbc23d8bcab875c/weights/more_networks/maze_size_1k/tokenizer.py",
+    "bytes": 443,
+    "sha256": "8b4f438a27e73d6bcbf4421a7f962e98732dd0cbffda51c82dc10cc89933405d"
+  },
+  {
+    "path": "LoopedWSP/weights/more_networks/maze_size_1k/example_input.txt",
+    "source": "https://raw.githubusercontent.com/mbzuai-oryx/LoopedWSP/2752cd9f2d2e1e3e30e6686b3dbc23d8bcab875c/weights/more_networks/maze_size_1k/example_input.txt",
+    "bytes": 929,
+    "sha256": "7b2ede1555775781c9779a89bff812378360ebf668835bcdaa48f36e75933f71"
+  },
+  {
+    "path": "LoopedWSP/weights/more_networks/runner/flops.py",
+    "source": "https://raw.githubusercontent.com/mbzuai-oryx/LoopedWSP/2752cd9f2d2e1e3e30e6686b3dbc23d8bcab875c/weights/more_networks/runner/flops.py",
+    "bytes": 1309,
+    "sha256": "c6d89abce4b5217e11d253ea88f8b5b3fae768e1dd22b0bbef5d2f0384d4aabc"
+  }
+]

@@ -11,11 +11,11 @@ from harness.arena import DEFAULT_RULE
 from harness.studies import STUDIES, LEGACY
 
 
-def atomic_json(path, value):
+def atomic_json(path, value, *, indent=2):
     import tempfile
     path.parent.mkdir(parents=True, exist_ok=True)
     with tempfile.NamedTemporaryFile(mode="w", dir=path.parent, delete=False, encoding="utf-8") as tmp:
-        json.dump(value, tmp, indent=2)
+        json.dump(value, tmp, indent=indent)
     os.replace(tmp.name, path)
 
 
@@ -136,6 +136,7 @@ def seed():
                                                               "definition":{"version":1,"event":event}})
         metric_ids[event] = metric["id"]
     phases = {}
+    feature(ctl,"synthetic_arrivals","enabled",True)
     feature(ctl,"arena_rules",json.dumps(DEFAULT_RULE,separators=(",",":")),True)
     for phase, spec in STUDIES.items():
         name,flag,base_model = spec.title,spec.flag,spec.control
