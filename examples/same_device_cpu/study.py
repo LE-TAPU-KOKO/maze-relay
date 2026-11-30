@@ -5,6 +5,7 @@ from hashlib import sha256
 import json
 from pathlib import Path
 import random
+import re
 import sqlite3
 from math import ceil
 from time import monotonic, sleep
@@ -123,14 +124,27 @@ def prepare(directory, *, retained=False, floor=False):
 
 def wait_report(study, ctl):
     native=registered()[study]["native_id"]
-    deadline=monotonic()+60
+    deadline=monotonic()+660
+    next_refresh={"results":0,"exposures":0}
     while monotonic()<deadline:
-        for kind in ("results","exposures"):
-            ctl.api(f"experiments/{native}/{kind}/refresh/","POST")
-        sleep(2)
         report=summarize(study,ctl)
         if report["counts_reconciled"]:
             return report
+        if report["pending_events"]==0:
+            for kind,due in next_refresh.items():
+                now=monotonic()
+                if now<due:
+                    continue
+                try:
+                    ctl.api(f"experiments/{native}/{kind}/refresh/","POST")
+                except RuntimeError as error:
+                    cooldown=re.search(r"Expected available in (\d+) seconds",str(error))
+                    if "429 Too Many Requests" not in str(error) or not cooldown:
+                        raise
+                    next_refresh[kind]=now+int(cooldown[1])+1
+                else:
+                    next_refresh[kind]=now+301
+        sleep(3)
     raise RuntimeError("Native warehouse did not reconcile before the evidence timeout")
 
 

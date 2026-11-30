@@ -1,0 +1,100 @@
+{
+  "format": 3,
+  "device": "CPU",
+  "load": "serial, one submitted request per sealed input",
+  "budget_ms": 45000,
+  "scope": "Release-excluded train rows for A/A and release-excluded test rows for A/B, each with two-opening shifts",
+  "target_gain_pp": 5,
+  "decision": "Always close at control in this isolated diagnostic.",
+  "policy": "Report verified-in-budget and rescue counts independently. Require reconciled A/A before starting A/B.",
+  "studies": {
+    "cpu-floor-aa": {
+      "seal": "430958d006acc8bd61667a3edaaddd0edf78fea40f26f01625bcd576f3a4f7ac",
+      "count": 144,
+      "seed": 452947,
+      "groups": {
+        "clean-long": 36,
+        "clean-short": 36,
+        "shifted-long": 36,
+        "shifted-short": 36
+      },
+      "fixture_digest": "d7480f5759987316bf28d79875eb05a86534faa8da1bde76fd10f7e0ba1e0d0e",
+      "roster": {
+        "hrm": {
+          "id": "hrm",
+          "label": "Sapient HRM",
+          "task": "maze",
+          "revision": "sapient-16-steps",
+          "digest": "6a9d5e9e7112ef6e164611dfc9c6a7825a968d766d0a0a8c4b3645f6c0507abe",
+          "source": "https://huggingface.co/sapientinc/HRM-checkpoint-maze-30x30-hard",
+          "device": "cpu",
+          "ready": true,
+          "release_eligible": true
+        },
+        "wsp": {
+          "id": "wsp",
+          "label": "LoopedWSP",
+          "task": "maze",
+          "revision": "full-recurrence-v1",
+          "digest": "0655b9a5209c52ade6b287ce3051fa0e8de076741c5f4e7cfdd53961319c77ae",
+          "source": "https://github.com/mbzuai-oryx/LoopedWSP",
+          "device": "cpu",
+          "ready": true,
+          "release_eligible": true
+        }
+      }
+    },
+    "cpu-floor-ab": {
+      "seal": "17632277d4f837341c9bb45a2d6cb4b8f8f65ef66d5039ecf9e6548dc7fc8332",
+      "count": 144,
+      "seed": 641099,
+      "groups": {
+        "clean-long": 36,
+        "clean-short": 36,
+        "shifted-long": 36,
+        "shifted-short": 36
+      },
+      "fixture_digest": "afbc8b58be053eb6b3e5db0775125822be6ffcf9fe26ce957fdd22adc66e94e7",
+      "roster": {
+        "hrm": {
+          "id": "hrm",
+          "label": "Sapient HRM",
+          "task": "maze",
+          "revision": "sapient-16-steps",
+          "digest": "6a9d5e9e7112ef6e164611dfc9c6a7825a968d766d0a0a8c4b3645f6c0507abe",
+          "source": "https://huggingface.co/sapientinc/HRM-checkpoint-maze-30x30-hard",
+          "device": "cpu",
+          "ready": true,
+          "release_eligible": true
+        },
+        "wsp": {
+          "id": "wsp",
+          "label": "LoopedWSP",
+          "task": "maze",
+          "revision": "full-recurrence-v1",
+          "digest": "0655b9a5209c52ade6b287ce3051fa0e8de076741c5f4e7cfdd53961319c77ae",
+          "source": "https://github.com/mbzuai-oryx/LoopedWSP",
+          "device": "cpu",
+          "ready": true,
+          "release_eligible": true
+        }
+      }
+    }
+  },
+  "cohort_seed": 984524,
+  "pilot_rows": [
+    171,
+    176,
+    204,
+    288,
+    533,
+    705
+  ],
+  "hrm_cpu_threads": 4,
+  "wsp_blas_threads": 1,
+  "inference_floor": {
+    "per_arm_exposures": 50,
+    "per_arm_primary_conversions": 5
+  },
+  "relationship_to_previous_study": "The prior 80-case study is preserved. Some test inputs can recur across independent studies. No prior outcomes selected cases."
+}

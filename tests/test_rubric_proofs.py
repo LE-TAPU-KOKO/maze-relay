@@ -4,9 +4,9 @@ import json
 from pathlib import Path
 from tempfile import TemporaryDirectory
 import unittest
-from unittest.mock import patch
+from unittest.mock import Mock, call, patch
 
-from examples.same_device_cpu.study import COUNT, edition_for, run_phase
+from examples.same_device_cpu.study import COUNT, edition_for, run_phase, wait_report
 from harness.eval.contracts import fingerprint
 from harness.tasks import grid_id, shortest
 from ops.skill_review import DEFAULT, project
@@ -40,6 +40,27 @@ class RubricProofs(unittest.TestCase):
             with self.assertRaisesRegex(ValueError,"verified A/A"):
                 run_phase("cpu-proof-ab",Path(directory),protocol,None,"http://relay:8787")
         draft.assert_not_called()
+
+    @patch("examples.same_device_cpu.study.sleep")
+    @patch("examples.same_device_cpu.study.summarize")
+    @patch("examples.same_device_cpu.study.registered")
+    def test_native_refresh_waits_for_delivery_then_polls_during_cooldown(self, registered, summarize, sleep):
+        registered.return_value={"cpu-floor-aa":{"native_id":6}}
+        summary={"counts_reconciled":True,"pending_events":0}
+        summarize.side_effect=[
+            {"counts_reconciled":False,"pending_events":1},
+            {"counts_reconciled":False,"pending_events":0},
+            {"counts_reconciled":False,"pending_events":0},
+            summary,
+        ]
+        ctl=Mock()
+        ctl.api.side_effect=[RuntimeError("429 Too Many Requests. Expected available in 298 seconds."),None]
+        self.assertIs(wait_report("cpu-floor-aa",ctl),summary)
+        self.assertEqual(ctl.api.call_args_list,[
+            call("experiments/6/results/refresh/","POST"),
+            call("experiments/6/exposures/refresh/","POST"),
+        ])
+        self.assertEqual(sleep.call_count,3)
 
     def test_portable_projection_requires_exact_source_and_outcome(self):
         evidence=json.loads(DEFAULT.read_text(encoding="utf-8"))

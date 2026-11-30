@@ -27,6 +27,7 @@ jobs:
           compose up -d --build --wait --wait-timeout 600
           compose run --rm -T operator examples.same_device_cpu.study prepare-floor --output /state/cpu-proof --isolated-cpu-lab
           compose cp relay:/state/cpu-proof/protocol.json proof/protocol.json
+          cmp proof/protocol.json evidence/same-device-cpu-floor-protocol.json
           sha256sum proof/protocol.json
           printf '%s\n' "$GITHUB_SHA" > proof/commit.txt
           lscpu > proof/cpu.txt
