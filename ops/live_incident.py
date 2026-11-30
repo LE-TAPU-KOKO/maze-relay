@@ -47,11 +47,12 @@ def native_parity(ctl, ids):
 class LiveIncident(Workbench):
     tools = [*READ_TOOLS,*APPROVAL_TOOLS]
 
-    def __init__(self, studies, relay, approval, trace, detail):
+    def __init__(self, studies, relay, approval, trace, detail, *, skill_path=None):
         super().__init__(studies,trace)
         self.approval = approval
         self.relay = relay
         self.detail = detail
+        self.skill_path = skill_path
         if urlparse(relay).hostname not in {"127.0.0.1","localhost","relay"}:
             raise ValueError("Use the disposable local relay")
 
@@ -81,7 +82,7 @@ class LiveIncident(Workbench):
             raise ValueError("No arguments are required")
         ctl = Platform()
         if name=="inspect_live":
-            skill = installed_rollout_skill()
+            skill = installed_rollout_skill(self.skill_path)
             registry = registered()
             snapshot = self.snapshot()
             live = inspect(self.studies,ctl,registry)

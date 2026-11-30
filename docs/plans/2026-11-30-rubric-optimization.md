@@ -98,3 +98,14 @@ The independent reviewer applied the same non-demo criteria at `a220730` and `9a
 - **Track 2.** The exact proposal still needs human approval and observed native and SDK readback (0.60). A completed dashboard timing comparison (0.85), fresh live cohort canaries (0.50), and a proposal driven by verifier telemetry (0.25) remain open. The local WSL service was unreachable during the closeout.
 - **Track 1.** Native result and exposure snapshots were read before final recomputation (0.15). The completed same-CPU experiment measures serial load (0.30).
 - **Track 3.** The existing external-consumer rehearsal runs both revisions in the evaluator. Live candidate assignment (0.10), a separately cloned downstream integration (0.35), and independently composed downstream policies (0.15) remain open.
+
+### Live incident follow-up
+
+The local installed-skill turn read live verifier and native Flagsmith state, attributed six failures to one cohort and kept the healthy control out of the proposal. Fresh pre-change requests on the same relay passed for both cohorts. The independent Linux run reproduced the proposal and refused execution without a human grant. The CLI projection preserved the four native decision fields while reducing both native payloads from 1,429 to 87 bytes apiece. [Local receipt](../../evidence/live-telemetry-incident.json) · [Hosted artifact](https://github.com/LE-TAPU-KOKO/maze-relay/actions/runs/46467812853/artifacts/15402500919)
+
+| Track | Before /30 | Cold regrade /30 | Change |
+|---|---:|---:|---:|
+| 2 · AI Agents and Feature Flags | 27.80 | 28.30 | +0.50 |
+| 4 · Flagsmith Agent Skills | 28.85 | 29.00 | +0.15 |
+
+Track 2 gained credit for the telemetry-driven proposal and pre-change canaries. Human authorization, the write with native and SDK readback, post-change canaries, and a matched human dashboard trial remain pending. Track 4 gained credit for live CLI projection parity. The audit packet reduced whole-turn input on a read-only live audit, and the compact tool response used more provider input than the full tool response. Whole-workflow token savings still require equivalent, human-approved mutation runs.

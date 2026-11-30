@@ -260,7 +260,7 @@ In a local Python 3.12 environment with the harness dependencies installed, run 
 
 `ops.rollout rollback` restores the reviewed control value and clears the candidate weight after approval. The isolated rehearsal refused a stale digest, restored standard traffic to HRM on the same boot, and preserved the completed experiment record. [Diagnosis](evidence/operator-diagnosis.json) · [Rollback rehearsal](evidence/rollback-rehearsal.json)
 
-For verifier-driven incidents, the operator endpoint aggregates recent terminal outcomes from the current relay boot. The installed-skill session checks native CLI output against its compact projection, proposes a scope from the measured cohort outcomes, and pauses for a human-reviewed digest. The same session can resume the one-use change and verify native and SDK state. [Local live-drill instructions](examples/incident_agent/README.md)
+For verifier-driven incidents, the operator endpoint aggregates recent terminal outcomes from the current relay boot. The installed-skill session observed 1/7 verified requests in the affected cohort and 7/7 in the control. It prepared a zero-write quarantine proposal and paused for the exact human-reviewed digest. The live CLI projection preserved decision fields while reducing each native response from 1,429 to 87 bytes. [Live proposal and token receipts](evidence/live-telemetry-incident.json) · [Reproduce the drill](examples/incident_agent/README.md)
 
 ### Replay the Track 04 measurement
 

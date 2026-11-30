@@ -18,8 +18,8 @@ from .rollout import digest
 ACTIONS = ("quarantine", "restore", "hold")
 
 
-def installed_rollout_skill():
-    installed = Path(os.environ["RELAY_INSTALLED_SKILL"])
+def installed_rollout_skill(installed=None):
+    installed = installed or Path(os.environ["RELAY_INSTALLED_SKILL"])
     text = installed.read_text(encoding="utf-8")
     source = ROOT/"skills"/"flagsmith-model-rollout"/"SKILL.md"
     if text!=source.read_text(encoding="utf-8"):
