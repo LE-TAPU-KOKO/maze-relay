@@ -3,8 +3,12 @@ x-dispatch: &dispatch
   EVAL_TASKS: /consumer/tasks.json
   EVAL_MODELS: /consumer/models.json
 services:
+  setup:
+    command: ["python","-m","ops.bootstrap"]
   relay:
-    environment: *dispatch
+    environment:
+      <<: *dispatch
+      ADAPTER_REGISTRY: /consumer/legacy-workers.json
     volumes: ["./examples/flagged_consumer:/consumer:ro"]
   evaluator:
     environment: *dispatch

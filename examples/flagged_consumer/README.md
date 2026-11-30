@@ -1,6 +1,6 @@
 # Bring a Flagsmith-routed consumer
 
-This starter mounts a parcel-dispatch verifier and two model revisions into the existing relay. Its registry files and code live in this directory. The native CLI creates a disposable cohort and flag, then changes the evaluated quarantine policy while the worker stays online.
+This starter mounts a parcel-dispatch verifier and two model revisions into the existing relay. Its registry files and code live in this directory. The overlay starts the generic relay without downloading the Maze weights. The native CLI creates a disposable cohort and flag, then changes the evaluated quarantine policy while the dispatch worker stays online.
 
 Run on a fresh Compose project.
 
