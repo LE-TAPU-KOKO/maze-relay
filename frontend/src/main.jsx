@@ -111,6 +111,12 @@ function Workspace({kind,edition,id,editions,pageOffset,live}) {
     {kind==="arena" && live}
     {!data && !error && <p role="status">Loading sealed edition…</p>}
     {data && <LayoutGroup>
+      {data.source?.provenance === "notebook-reported-adapters-and-timings" && <section className="card research-feature">
+        <div className="section-head"><div><h2>Verified notebook receipts</h2>
+          <p>Maze Relay checked predictions against the sealed task. Adapter identity and timing come from the notebook. This run generated zero native exposures.</p>
+          {data.source.mode==="head-to-head" && <p>Both verified on {data.source.duels["both-verified"] ?? 0} cases · Neither verified on {data.source.duels["neither-verified"] ?? 0} cases</p>}
+        </div><a href="https://github.com/LE-TAPU-KOKO/maze-relay/tree/main/integrations/kaggle">Set up a notebook ↗</a></div>
+      </section>}
       {kind==="benchmark" && <section className="card leaderboard">
         <div className="section-head"><div><h2>{selected.name}</h2><p>{data.total} shared inputs · {data.counts.complete ?? 0} completed model runs</p></div>
           <a href={reportPath}>Evidence JSON ↗</a></div>
@@ -148,7 +154,7 @@ function Workspace({kind,edition,id,editions,pageOffset,live}) {
               <article className="lane" key={row.model}>
                 <div className="section-head"><b>{data.models[row.model].label}</b><span className={row.result.verified ? "green" : "amber"}>{describe(row.result.reason)}</span></div>
                 <Output kind={selected.kind} input={active.input} value={row.result.output} progress={progress} accent={i%2 ? "#b9adff" : "#d3fa85"}/>
-                <footer>{millis(row.result.duration_ms)} · {row.result.iterations ?? "—"} iterations</footer>
+                <footer>{millis(row.result.duration_ms)}{selected.timing==="Notebook p95" ? " · Notebook timing" : ` · ${row.result.iterations ?? "—"} iterations`}</footer>
               </article>)}</Playback>}</motion.div>
           </AnimatePresence>
         </section>

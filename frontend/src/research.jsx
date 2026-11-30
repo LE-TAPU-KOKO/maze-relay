@@ -33,6 +33,7 @@ export function Research() {
         <a href="#view=benchmark&edition=maze-ebr-breadth">EBR restart selection ↗</a>
         <a href="#view=benchmark&edition=reference-v1">Robustness comparison ↗</a>
         <a href="#view=benchmark&edition=budget-v1">Iteration budget ↗</a>
+        <a href="#view=benchmark&edition=kaggle-maze-baselines">Kaggle Notebook faceoff ↗</a>
       </div>
     </section>
     {status && <p className="notice" role="status">{status}</p>}

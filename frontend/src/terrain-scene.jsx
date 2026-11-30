@@ -48,6 +48,7 @@ function Terrain({grid,path,branch,progress,tilt,requestFrame,onReady,onLost}) {
   const spare=useMemo(()=>new Object3D(),[]);
   const traces=useMemo(()=>({pass:tube(path,.081,.16), fail:tube(branch,.047,.151)}),[path,branch]);
   const lens=useRef({x:0,y:0});
+  const firstFrame=useRef(null);
   const tip=useMemo(()=>new Vector3(),[]);
 
   useLayoutEffect(()=>{
@@ -63,13 +64,18 @@ function Terrain({grid,path,branch,progress,tilt,requestFrame,onReady,onLost}) {
     const canvas=gl.domElement;
     canvas.addEventListener("webglcontextlost",onLost);
     requestFrame.current=invalidate;
-    onReady();
-    return ()=>{requestFrame.current=null;canvas.removeEventListener("webglcontextlost",onLost);};
-  },[gl,invalidate,onLost,onReady,requestFrame]);
+    return ()=>{
+      cancelAnimationFrame(firstFrame.current);
+      firstFrame.current=null;
+      requestFrame.current=null;
+      canvas.removeEventListener("webglcontextlost",onLost);
+    };
+  },[gl,invalidate,onLost,requestFrame]);
   useEffect(()=>()=>geometry.dispose(),[geometry]);
   useEffect(()=>()=>{traces.pass?.geometry.dispose();traces.fail?.geometry.dispose();},[traces]);
 
   useFrame((_,delta)=>{
+    if(firstFrame.current===null) firstFrame.current=requestAnimationFrame(onReady);
     const amount=progress.current;
     const failureTime=smooth(amount/.30);
     const verifiedTime=smooth((amount-.30)/.50);

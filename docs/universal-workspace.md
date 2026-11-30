@@ -6,13 +6,14 @@ Model release teams need to find the candidate's exact failure cases and decide 
 
 | View | What you can inspect |
 | --- | --- |
-| Explore | Scroll a transparent React Three Fiber reconstruction of the recorded LoopedWSP run on `maze-553`. The lime route links to its receipt. The coral branch illustrates a real dead end in the same board. Reduced motion or unavailable WebGL keeps the verified 2D replay. |
+| Explore | Scroll a transparent React Three Fiber reconstruction of the recorded LoopedWSP run on `maze-553`. The lime route links to its receipt. The coral branch illustrates a real dead end in the same board. Reduced motion or unavailable WebGL displays a transparent render from the same camera. |
 | Task Studio | Edit a manifest and export it to the CLI for authoritative validation and sealing. |
 | Benchmarks | Browse case receipts and compare revisions on shared inputs. |
 | Arena | Replay two recorded outputs on the same timeline or run a live match with the current Flagsmith roster and time budget. |
 | Run Monitor | Submit a fixture or custom board on the relay and inspect the assigned model, actual serving result, and shadow. Follow receipts and simulated arrival windows. |
 | Flagsmith Control | Compare live cohort routing, browse native scorecards and study receipts, and replay the segment containment drill. |
 | Research | Search recorded paper claims and open the actual scale probes, full holdout and compute comparisons. |
+| Kaggle Notebook bridge | Package a public sealed edition as a notebook benchmark or head-to-head. Independently verify its returned predictions while the Flagsmith gate admits that packet. See the [bridge guide](../integrations/kaggle/README.md). |
 
 ## Start the self-hosted stack
 

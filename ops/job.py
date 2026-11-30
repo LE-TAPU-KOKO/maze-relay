@@ -5,6 +5,7 @@ import json
 import sys
 from pathlib import Path
 
+from harness.eval.external import KAGGLE_FLAG
 from harness.studies import STUDIES
 from harness.tasks import STATE
 from .agent import diagnose, inspect
@@ -18,6 +19,7 @@ ROUTES = {
     "inspect": ("ops.agent inspect", "commands.md"),
     "start": ("ops.rollout start", "lifecycle.md"),
     "research": ("ops.paced status", "research.md"),
+    "notebook": ("ops.kaggle_bridge prepare", "kaggle.md"),
     "incident": ("ops.agent diagnose", "safety.md"),
     "decision": ("ops.agent inspect", "measurement.md"),
     "cleanup": ("ops.job verify", "lifecycle.md"),
@@ -35,7 +37,8 @@ EXTENSIONS = {
 def route(intent, phase):
     tool, reference = ROUTES[intent]
     study = STUDIES[phase]
-    return {"stage": intent, "phase": phase, "flag": study.flag, "tool": tool,
+    return {"stage": intent, "phase": None if intent == "notebook" else phase,
+            "flag": KAGGLE_FLAG if intent == "notebook" else study.flag, "tool": tool,
             "reference": f"references/{reference}", "mode": "cli_first", "extensions": [],
             "next": "Read the chosen reference, then collect the smallest adequate evidence."}
 

@@ -25,4 +25,5 @@ COPY evidence/safety-drill.json evidence/safety-drill.json
 COPY --from=ui /src/web/workspace web/workspace
 COPY skills skills
 COPY examples examples
+COPY integrations integrations
 CMD ["python","-m","uvicorn","harness.service:app","--host","0.0.0.0","--port","8787","--no-access-log"]

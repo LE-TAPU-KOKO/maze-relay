@@ -14,6 +14,7 @@ export const datasets = [
   { id: "banking-intent", name: "Banking77", detail: "Can a model route a customer request to the right queue?", tag: "INTENT CLASSIFICATION", kind: "intent" },
   { id: "hanoi-legal", name: "Tower of Hanoi", detail: "Can a model finish with a legal minimal sequence?", tag: "PLANNING", kind: "hanoi" },
   { id: "sudoku-extreme", name: "Sudoku-Extreme", detail: "Replay exact solutions from LoopedWSP and EBR on two held-out boards.", tag: "CONSTRAINT SOLVING", kind: "sudoku" },
+  { id: "kaggle-maze-baselines", name: "Kaggle Notebook faceoff", detail: "Replay independently verified predictions from two portable notebook baselines.", tag: "NOTEBOOK INTEGRATION", kind: "maze", timing: "Notebook p95" },
 ];
 
 export async function read(path) {

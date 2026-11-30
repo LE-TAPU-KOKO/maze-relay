@@ -13,6 +13,18 @@ Use native CLI v2 for routine inspection, experiment state, and scoped writes. T
 
 Run `ops.job extensions CAPABILITY` to return a single descriptor. This command never installs a skill or starts an MCP server. Use `npx skills find <capability>` to discover candidates, review their source, pin the revision, then install to a project scope only if the environment needs it. Add MCP or connector credentials through their native host setup. Avoid adding duplicate surfaces just because a tool is available.
 
+The [capability index](../../../configs/agent-capabilities.json) pins optional upstream skills to exact files and commits. The same search includes local hooks and integrations. Query only the stage and keywords you need.
+
+```sh
+python -m ops.capabilities check
+python -m ops.capabilities find kaggle --stage evaluate --limit 4
+python -m ops.capabilities show agent-design/grill-me
+python -m ops.capabilities show ponytail/ponytail
+python -m ops.capabilities show skills-cli/find-skills
+```
+
+Use `python -m ops.capabilities guard-output --bytes 4096 < projected-evidence.json` before feeding saved tool output to model context. A failed gate tells the agent to make a narrower request. It emits a bounded decision without reading the complete file into memory. This byte gate complements the separate measured token proof.
+
 The before-write hook accepts an operation, phase and compact JSON on standard input. Pass a human-approved plan's exact digest and environment fingerprint, never the entire plan. The same plan is recalculated when the write executes. This is a CLI hook contract suitable for an agent host adapter.
 
 ```sh

@@ -20,6 +20,7 @@ Use the CLI for management and the server SDK for runtime decisions. Work in the
 | Inspect or resolve a CLI command | [Command contract](references/commands.md) |
 | Compare evidence and decide | [Measurement](references/measurement.md) |
 | Run paired, research or paced evaluation | [Research workflow](references/research.md) |
+| Verify an external Kaggle Notebook | [Kaggle workflow](references/kaggle.md) |
 | Run a native study on another task | [Task-generic native study](references/universal.md) |
 | Contain an active issue | [Containment](references/safety.md) |
 | Add a needed plugin, skill or hook | [Extensions and hook contract](references/extensions.md) |

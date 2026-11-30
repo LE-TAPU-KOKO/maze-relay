@@ -18,6 +18,9 @@
 !skills/**
 !examples/
 !examples/**
+!integrations/
+!integrations/kaggle/
+!integrations/kaggle/*.py
 
 !harness/eval/
 !harness/eval/*.py

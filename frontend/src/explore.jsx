@@ -1,6 +1,5 @@
 import React, { Component, lazy, Suspense, useCallback, useEffect, useRef, useState } from "react";
 import { useReducedMotion } from "motion/react";
-import { Maze } from "./visuals.jsx";
 import "lenis/dist/lenis.css";
 import "./explore.css";
 
@@ -32,7 +31,8 @@ export function Explore({ editions, replay, navigate, children }) {
     let disposed=false;
     let stop;
     Promise.all([import("gsap"),import("gsap/ScrollTrigger"),import("lenis")]).then(([{gsap},{ScrollTrigger},{default:Lenis}])=>{
-      if(disposed) return;
+      const section=track.current, hero=sticky.current;
+      if(disposed || !section || !hero) return;
       gsap.registerPlugin(ScrollTrigger);
       const lenis=new Lenis({autoRaf:false,smoothWheel:true,syncTouch:false,stopInertiaOnNavigate:true});
       const update=()=>ScrollTrigger.update();
@@ -43,14 +43,15 @@ export function Explore({ editions, replay, navigate, children }) {
       const state={value:0};
       const animation=gsap.to(state,{
         value:1,ease:"none",
-        scrollTrigger:{trigger:track.current,start:()=>"top "+getComputedStyle(sticky.current).top,
-          end:()=>"+="+Math.max(1,track.current.offsetHeight-sticky.current.offsetHeight),scrub:.25},
+        scrollTrigger:{trigger:section,start:()=>"top "+getComputedStyle(hero).top,
+          end:()=>"+="+Math.max(1,section.offsetHeight-hero.offsetHeight),scrub:.25},
         onUpdate:()=>{
+          if(disposed || !hero.isConnected) return;
           progress.current=state.value;
           requestFrame.current?.();
           setStage(state.value<.30 ? 0 : state.value<.80 ? 1 : 2);
           const exit=Math.max(0,(state.value-.8)/.2);
-          sticky.current.style.setProperty("--hero-exit",String(exit));
+          hero.style.setProperty("--hero-exit",String(exit));
         }
       });
       stop=()=>{
@@ -93,9 +94,9 @@ export function Explore({ editions, replay, navigate, children }) {
         </div>
         <figure className="launch-figure" aria-label="Maze-Hard with a recorded verified route and an illustrative dead end">
           <div className="launch-terrain" onPointerMove={pointAt} onPointerLeave={()=>{tilt.current={x:0,y:0};requestFrame.current?.();}}>
-            {replay && <div className={ready && canRender ? "terrain-fallback is-hidden" : "terrain-fallback"}>
-              <Maze grid={replay.grid} output={replay.verified}/>
-            </div>}
+            <div className={ready && canRender ? "terrain-fallback is-hidden" : "terrain-fallback"} aria-hidden="true">
+              <img src="/scene/maze-553-poster.webp" alt="" width="1201" height="1014" fetchPriority="high" decoding="async"/>
+            </div>
             {canRender && <div className="terrain-renderer" aria-hidden="true">
               <RenderFallback onError={onLost}><Suspense fallback={null}>
                 <MazeScene grid={replay.grid} path={replay.verified} branch={replay.illustrative} progress={progress} tilt={tilt} requestFrame={requestFrame} onReady={onReady} onLost={onLost}/>
@@ -108,10 +109,10 @@ export function Explore({ editions, replay, navigate, children }) {
           </figcaption>
         </figure>
         <div className="launch-scroll">
-          <span>{!canRender ? "Recorded case" : ["Scroll to trace · 01","Verified route · 02","Benchmark catalog · 03"][stage]}</span>
+          <span>{!canRender ? "Recorded verified route" : ["Scroll to trace · 01","Verified route · 02","Benchmark catalog · 03"][stage]}</span>
           {canRender && <span aria-hidden="true">↓</span>}
         </div>
-        {canRender && <div className="launch-legend"><i/>Illustrative dead end</div>}
+        <div className="launch-legend"><i/>Illustrative dead end</div>
       </div>
     </section>
     <section className="launch-catalog" ref={catalog} tabIndex={-1} aria-labelledby="launch-catalog">

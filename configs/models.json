@@ -152,5 +152,27 @@
     "source": "https://github.com/wwillchen/ebr",
     "release_eligible": false,
     "device": "cpu"
+  },
+  {
+    "id": "kaggle-bfs",
+    "label": "Breadth-first search",
+    "task": "maze",
+    "revision": "kaggle-portable-v1",
+    "entry": "integrations.kaggle.adapters:BreadthFirst",
+    "digest": "5992259c53fbd8cc4a1db579474bd2bd1f2ba7e81df2c9fcf10c37c05ed7942b",
+    "source": "integrations/kaggle/runner.py",
+    "release_eligible": false,
+    "device": "cpu"
+  },
+  {
+    "id": "kaggle-astar",
+    "label": "A* (Manhattan)",
+    "task": "maze",
+    "revision": "kaggle-portable-v1",
+    "entry": "integrations.kaggle.adapters:AStar",
+    "digest": "5992259c53fbd8cc4a1db579474bd2bd1f2ba7e81df2c9fcf10c37c05ed7942b",
+    "source": "integrations/kaggle/runner.py",
+    "release_eligible": false,
+    "device": "cpu"
   }
 ]

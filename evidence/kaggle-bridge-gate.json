@@ -1,0 +1,32 @@
+{
+  "source": "Isolated self-hosted Flagsmith SDK and locally executed notebook cells",
+  "flag": "kaggle_eval_rules",
+  "initial": "closed",
+  "before_export": "native-sdk-read",
+  "runs": {
+    "head-to-head": {
+      "cases": 24,
+      "receipts": 48,
+      "verified": {
+        "kaggle-bfs": 24,
+        "kaggle-astar": 24
+      },
+      "duels": {
+        "both-verified": 24
+      },
+      "native_exposures": 0
+    },
+    "benchmark": {
+      "cases": 24,
+      "receipts": 48,
+      "verified": {
+        "kaggle-bfs": 24,
+        "kaggle-astar": 24
+      },
+      "duels": {},
+      "native_exposures": 0
+    }
+  },
+  "verification_while_disabled": "denied",
+  "final": "closed"
+}

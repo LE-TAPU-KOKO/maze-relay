@@ -1,12 +1,14 @@
 # Maze Relay
 
-Maze Relay is a model faceoff and release lab built on Flagsmith. Compare two deployed runtimes on the same input, rank complete benchmark editions, then run a randomized rollout with verified outcomes and per-segment safety policies. The independent verifier checks the returned path against an optimal solution.
+Maze Relay is a model evaluation and release lab built on Flagsmith. ML engineers can compare revisions on the same cases, inspect individual failures, and release a better model to the cohorts it can serve safely. Task verifiers check model outputs against the edition's contract. Flagsmith selects the serving revision, sets eligibility and fallback policies, and computes the native experiment scorecard.
 
-[Open the evaluation workspace](https://maze-relay.vercel.app/) · [Workspace guide](docs/universal-workspace.md) · [Operator runbook](docs/operations.md) · [Agent Skill](skills/flagsmith-model-rollout/SKILL.md)
+[Open the public Vercel workspace](https://maze-relay.vercel.app/workspace/) · [Self-hosting guide](docs/universal-workspace.md) · [Operator runbook](docs/operations.md) · [Kaggle Notebook bridge](integrations/kaggle/README.md) · [Agent Skill](skills/flagsmith-model-rollout/SKILL.md)
+
+[![Explore showing the tilted 3D Maze-Hard board, lime verified route, and coral dead end](docs/media/explore-3d.webp)](https://maze-relay.vercel.app/workspace/)
 
 The workspace evaluates multiple tasks with one sealed case and model contract. Compare Maze-Hard checkpoints, replay Banking77 intent predictions, or inspect legal Hanoi moves. The Flagsmith Control Room connects each native experiment to the warehouse, its Bayesian scorecard, and its safety evidence. The original Maze release includes an interactive archive of all 800 recorded inputs, paths, and outcomes.
 
-On **Explore**, scroll the transparent Three.js terrain to trace a dead end and reveal the recorded LoopedWSP route. The verified route links to its exact benchmark case. Open the [FPRM compute comparison](https://maze-relay.vercel.app/workspace/#view=benchmark&edition=maze-fixed-compute) to compare the 64- and 256-iteration caps on the same 50 held-out mazes. Both verified 45 and matched 44 canonical answers. The longer cap increased median iterations from 64 to 114 in that sample. The [workspace guide](docs/universal-workspace.md) covers the sealed research protocol and optional reviewer/operator browser console.
+On **Explore**, scroll the transparent Three.js terrain to trace a dead end and reveal the recorded LoopedWSP route. The lime route links to the exact benchmark case. Reduced motion and browsers without WebGL display a transparent render of the same tilted board. In the [FPRM compute comparison](https://maze-relay.vercel.app/workspace/#view=benchmark&edition=maze-fixed-compute), the 64- and 256-iteration caps both verified 45 and matched 44 canonical answers on the same 50 held-out mazes. The longer cap increased median iterations from 64 to 114 in that sample.
 
 The [complete Maze-Hard edition](https://maze-relay.vercel.app/workspace/#view=benchmark&edition=maze-full-holdout) contains **2,000 case receipts**. On the 1,000-case split, LoopedWSP verified and matched the canonical answer on all 1,000 mazes. HRM returned 815 verified shortest paths, including 743 canonical matches. Both models used a 30-second per-request budget.
 
@@ -22,7 +24,26 @@ In the [isolated Arena drill](web/data/eval/arena-hot-swap.json), disabling the 
 
 The film reconstructs the request paths, Bayesian scorecard and routing changes from the original evidence. [Launch film](evidence/maze-relay-demo.mp4) · [Captions](evidence/walkthrough.vtt) · [Editable film source](film/README.md) · [Native Bayesian scorecard](evidence/media/bayesian-analysis.png) · [800 request receipts](evidence/ab-receipts.csv)
 
+## Open the evidence
+
+| Evidence | What was measured |
+|---|---|
+| [Native Maze release](https://maze-relay.vercel.app/workspace/#view=control) | 800 eligible requests, +18.47 percentage points verified within budget. The native Bayesian estimate was 22.66% relative lift with a 95% interval of 16.97–28.34%. [Native scorecard screenshot](evidence/media/bayesian-analysis.png) |
+| [Runtime flags and fallback](web/data/eval/arena-hot-swap.json) | Closing and reopening Arena in self-hosted Flagsmith changed runtime admission on the same boot. The weighted request used verified fallback. [Live readback screenshot](docs/media/runtime-policy-closed.webp) |
+| [Full Maze-Hard benchmarks](https://maze-relay.vercel.app/workspace/#view=benchmark&edition=maze-full-holdout) | 2,000 paired receipts. LoopedWSP 1,000/1,000 and HRM 815/1,000 independently verified. [Benchmark screenshot](docs/media/benchmarks-full-holdout.webp) |
+| [Kaggle Notebook Arena](https://maze-relay.vercel.app/workspace/#view=arena&edition=kaggle-maze-baselines) | 24 shared cases and 48 receipts per mode with two matching baseline scores. The notebook ran locally and the evaluator read a real Flagsmith gate. [Arena screenshot](docs/media/kaggle-faceoff.webp) · [Gate proof](evidence/kaggle-bridge-gate.json) |
+| [Agent evidence budget](skills/flagsmith-model-rollout/SKILL.md) | 431 raw response tokens reduced to 144 projected tokens while preserving the same decision facts. [Reproduction](skills/flagsmith-model-rollout/scripts/check_demo.py) |
+
+<details>
+<summary>More workspace screenshots</summary>
+
+![Flagsmith Control Room showing recorded routing probes and the same-process Arena drill](docs/media/flagsmith-control.webp)
+
 ![Maze Relay showing the assigned model and its shadow solving the same maze](evidence/console.png)
+
+![The tilted maze and verified path rendered in reduced-motion mode](docs/media/explore-reduced-motion.webp)
+
+</details>
 
 ## Choose your workflow
 
@@ -33,11 +54,32 @@ The film reconstructs the request paths, Bayesian scorecard and routing changes 
 | Run new inference | Follow **Start the lab**. Join the participant segment, then dispatch a serving request or start an Arena match. |
 | Reproduce a model comparison | Use **Reproduce a release** for native A/A and A/B. |
 | Evaluate two models on the same inputs | Run the paired suite and open **Benchmarks** to inspect the sealed edition. |
+| Run my own models in a Kaggle Notebook | Use the **Kaggle Notebook bridge** to export a sealed packet, run your adapters, and verify the complete result matrix. |
 | Operate and contain an incident | Use the read-only diagnosis and the approval-bound controls in the operator runbook. |
 | Add an adapter, task or CI check | Start with the adapter contract and the CI template. |
 | Give a coding agent the workflow | Install the packaged skill and run its reproducible context check. |
 
 [Operator runbook](docs/operations.md) · [Paired evaluation](docs/evaluation.md) · [Adapter contract](examples/custom-adapter/README.md) · [CI starter](examples/ci/checks.yml) · [Agent Skill](skills/flagsmith-model-rollout/SKILL.md)
+
+## Kaggle Notebook integration
+
+Choose head-to-head for two revisions or benchmark for a wider roster. The evaluator reads `kaggle_eval_rules` from Flagsmith before issuing or accepting a packet. The flag controls the modes and case and model limits, starts disabled, and can be changed without rebuilding the notebook. The notebook runs with input-only data and reports predictions. Maze Relay rebuilds the sealed packet, checks that every case and model has one result, and scores those predictions locally. The portable report can be opened in Arena and Benchmarks. Notebook timings and adapter identity are reported by the notebook. The bridge produces zero serving exposures.
+
+[Setup, sample notebook and Kaggle CLI commands](integrations/kaggle/README.md) · [Kaggle evaluation skill](skills/maze-relay-kaggle/SKILL.md)
+
+## On-demand agent harness
+
+The catalog exposes **120 capabilities**. It ships 11 local skills, integrations and hooks alongside 109 optional upstream skills pinned to exact source commits. Each lookup returns at most ten capability IDs. Opening a descriptor is a read-only action. The harness activates zero external skills or plugins by default.
+
+```sh
+python -m ops.capabilities check
+python -m ops.capabilities find kaggle --stage evaluate --limit 4
+python -m ops.capabilities show agent-design/grill-me
+python -m ops.job route notebook
+python -m ops.capabilities guard-output --bytes 4096 < projected-evidence.json
+```
+
+The rollout skill covers design, staging, native A/A, A/B, reconciliation, containment, promotion and cleanup. Its hooks verify review freshness before a CLI write, read back status after a change, and save a bounded handoff. The evidence budget hook rejects oversized tool outputs before an agent loads them. [Workflow and hook contract](skills/flagsmith-model-rollout/references/extensions.md)
 
 ## What the system does
 
@@ -56,6 +98,9 @@ flowchart LR
   Ledger --> FS
   FS --> Warehouse[PostgreSQL experimentation warehouse]
   Agent[Operator CLI v2 and Agent Skill] --> FS
+  FS --> Bridge[Kaggle admission policy]
+  Bridge --> Notebook[Kaggle Notebook on sealed public inputs]
+  Notebook --> Check
   Agent --> API
   Ledger --> Monitor[Run Monitor SSE]
   SDK --> Arena[Allowed Arena roster and match budget]
