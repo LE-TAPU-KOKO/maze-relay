@@ -1,0 +1,8 @@
+services:
+  setup:
+    command: ["/bin/sh", "-ec", "python -m ops.assets && python -m ops.bootstrap"]
+  relay:
+    environment:
+      HRM_DEVICE: cpu
+      HRM_THREADS: '4'
+      ADAPTER_REGISTRY: /app/examples/flagged_consumer/legacy-workers.json

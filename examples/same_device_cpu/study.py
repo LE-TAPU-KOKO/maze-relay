@@ -4,6 +4,7 @@ from collections import Counter
 from hashlib import sha256
 import json
 from pathlib import Path
+import random
 import sqlite3
 from math import ceil
 from time import monotonic, sleep
@@ -13,16 +14,46 @@ from harness.eval.native import registered
 from harness.eval.registry import Registry
 from harness.eval.storage import Ledger
 from harness.evaluation import perturb
-from harness.studies import generated_maze
-from harness.tasks import STATE, grid_id
+from harness.studies import STUDIES, generated_maze, schedule_for
+from harness.tasks import STATE, grid_id, puzzles, shortest
 from ops.native_eval import apply, draft, plan, summarize, traffic
 from ops.platform import Platform, atomic_json
 
 SEEDS = {"cpu-proof-aa": 80570, "cpu-proof-ab": 711823}
+RETAINED = {"cpu-retained-aa":284103, "cpu-retained-ab":592231}
+PILOT_ROWS = frozenset({176,533,288,171,204,705})
 COUNT = 80
+RETAINED_BUDGET_MS = 45000
+
+
+def retained_cases(study):
+    release = STUDIES["ab"]
+    reserved = {case["row"] for case in schedule_for("ab",release.count,release.seed)} | PILOT_ROWS
+    heldout = sorted((len(shortest(row["question"])), index, row["question"])
+                     for index,row in enumerate(puzzles("test")) if index not in reserved)
+    middle = len(heldout)//2
+    start = 0 if study.endswith("-aa") else COUNT//2
+    bands = [heldout[:middle], heldout[middle:]]
+    cells = []
+    for band,rows in zip(("short","long"),bands):
+        random.Random(884530 + len(band)).shuffle(rows)
+        selected = rows[start:start+COUNT//2]
+        if len(selected)!=COUNT//2:
+            raise ValueError("Insufficient release-excluded holdout cases")
+        for offset,(_,index,original) in enumerate(selected):
+            shifted = offset%2==1
+            board = perturb(original,RETAINED[study]+index,count=2) if shifted else original
+            cells.append((offset,band,{"id":f"test-{index:04}","input":board,
+                                      "group":("shifted" if shifted else "clean")+"-"+band}))
+    return [case for _,_,case in sorted(cells)]
 
 
 def edition_for(study):
+    if study in RETAINED:
+        return Edition(id=study,title="Same-device CPU held-out Maze · "+study[-2:].upper(),
+                       task="maze",verifier="maze-any-shortest-v1",budget_ms=RETAINED_BUDGET_MS,
+                       visibility="private",source="Unused Maze-Hard test rows and two-opening wall shifts",
+                       cases=retained_cases(study),models=["hrm","wsp"])
     seed = SEEDS[study]
     cases = []
     for offset in range(COUNT):
@@ -38,10 +69,11 @@ def edition_for(study):
                    cases=cases,models=["hrm","wsp"])
 
 
-def prepare(directory):
+def prepare(directory, *, retained=False):
     registry, ledger = Registry(), Ledger()
+    seeds = RETAINED if retained else SEEDS
     entries, seen = {}, set()
-    for study in SEEDS:
+    for study in seeds:
         edition = edition_for(study)
         boards = {grid_id(case.input) for case in edition.cases}
         if len(boards)!=COUNT or seen & boards:
@@ -51,7 +83,7 @@ def prepare(directory):
         if any(model.device!="cpu" for model in models):
             raise ValueError("The preregistered roster requires CPU adapters")
         seal = ledger.seal(edition,models)
-        entries[study] = {"seal":seal,"count":COUNT,"seed":SEEDS[study],
+        entries[study] = {"seal":seal,"count":COUNT,"seed":seeds[study],
                           "groups":dict(Counter(case.group for case in edition.cases)),
                           "fixture_digest":fingerprint(edition.model_dump(mode="json")),
                           "roster":{model.id:model.public() for model in models}}
@@ -60,7 +92,14 @@ def prepare(directory):
             "target_gain_pp":5,"decision":"Always close at control in this isolated diagnostic.",
             "policy":"Report verified-in-budget and rescue counts independently. Require reconciled A/A before starting A/B.",
             "studies":entries}
-    atomic_json(directory/"protocol.json",body)
+    if retained:
+        body.update(format=2,budget_ms=RETAINED_BUDGET_MS,
+                    scope="Unused Maze-Hard test rows and two-opening shifts, balanced by original path-length band",
+                    cohort_seed=884530,pilot_rows=sorted(PILOT_ROWS),hrm_cpu_threads=4,wsp_blas_threads=1)
+    path = directory/"protocol.json"
+    if path.exists() and json.loads(path.read_text(encoding="utf-8"))!=body:
+        raise ValueError("Use a new output directory for a different preregistration")
+    atomic_json(path,body)
     return body
 
 
@@ -105,7 +144,7 @@ def run_phase(study, directory, protocol, ctl, base):
     local = Ledger().get(sealed["seal"])
     if local is None or fingerprint(local["edition"])!=sealed["fixture_digest"]:
         raise ValueError("The sealed fixture manifest differs from the preregistration")
-    calibration = "cpu-proof-aa" if study.endswith("-ab") else None
+    calibration = study[:-2]+"aa" if study.endswith("-ab") else None
     if calibration:
         aa = json.loads((directory/(calibration+".json")).read_text(encoding="utf-8"))
         if not aa["native"]["calibrated"] or aa["decision"]!={"status":"completed","decision":"control"}:
@@ -117,11 +156,11 @@ def run_phase(study, directory, protocol, ctl, base):
         apply("start",study,preview["approval"],actor="disposable-cpu-study-fixture")
     if current["status"]!="completed":
         # Transport also covers assignment, worker initialization and receipt persistence.
-        traffic(study,base,timeout=45)
+        traffic(study,base,timeout=max(45,local["edition"]["budget_ms"]/1000+20))
     report = wait_report(study,ctl)
     rows = read_rows(study,spec["native_id"])
     expected = {case["id"]:case["group"] for case in local["edition"]["cases"]}
-    if len(rows)!=COUNT or {row["case"]:row["group"] for row in rows}!=expected:
+    if len(rows)!=sealed.get("count",COUNT) or {row["case"]:row["group"] for row in rows}!=expected:
         raise ValueError("Every sealed case must have one scoped terminal receipt")
     decision=None
     if current["status"]=="completed":
@@ -137,7 +176,7 @@ def run_phase(study, directory, protocol, ctl, base):
 
 def main():
     parser=argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("stage",choices=["prepare",*SEEDS])
+    parser.add_argument("stage",choices=["prepare","prepare-retained",*SEEDS,*RETAINED])
     parser.add_argument("--output",type=Path,required=True)
     parser.add_argument("--base",default="http://relay:8787",choices=["http://relay:8787"])
     parser.add_argument("--isolated-cpu-lab",action="store_true")
@@ -147,8 +186,8 @@ def main():
     ctl=Platform()
     if ctl.operator["url"]!="http://flagsmith:8000":
         parser.error("The fixture intentionally targets the isolated Compose hostname only")
-    if args.stage=="prepare":
-        data=prepare(args.output)
+    if args.stage in {"prepare","prepare-retained"}:
+        data=prepare(args.output,retained=args.stage=="prepare-retained")
     else:
         protocol=json.loads((args.output/"protocol.json").read_text(encoding="utf-8"))
         data=run_phase(args.stage,args.output,protocol,ctl,args.base)

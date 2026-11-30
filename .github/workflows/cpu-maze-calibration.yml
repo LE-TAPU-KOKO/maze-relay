@@ -1,0 +1,57 @@
+name: Held-out CPU Maze calibration
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  native-study:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 65
+    env:
+      COMPOSE_PROJECT_NAME: cpu-maze-heldout
+      FLAGS_PORT: 8940
+      RELAY_PORT: 8947
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - name: Boot and preregister before serving
+        shell: bash
+        run: |
+          set -euo pipefail
+          compose() { docker compose -f docker-compose.yml -f examples/same_device_cpu/retained.compose.yml "$@"; }
+          mkdir -p proof
+          compose up -d --build --wait --wait-timeout 600
+          compose run --rm -T operator examples.same_device_cpu.study prepare-retained --output /state/cpu-proof --isolated-cpu-lab
+          compose cp relay:/state/cpu-proof/protocol.json proof/protocol.json
+          sha256sum proof/protocol.json
+          printf '%s\n' "$GITHUB_SHA" > proof/commit.txt
+          lscpu > proof/cpu.txt
+      - name: Run A/A, verify its gate, and then run A/B
+        shell: bash
+        run: |
+          set -euo pipefail
+          compose() { docker compose -f docker-compose.yml -f examples/same_device_cpu/retained.compose.yml "$@"; }
+          stage() { compose run --rm -T operator examples.same_device_cpu.study "$1" --output /state/cpu-proof --isolated-cpu-lab; }
+          stage cpu-retained-aa
+          compose cp relay:/state/cpu-proof/cpu-retained-aa.json proof/cpu-retained-aa.json
+          if jq -e '.native.calibrated and .decision.status == "completed"' proof/cpu-retained-aa.json; then
+            stage cpu-retained-ab
+            compose cp relay:/state/cpu-proof/cpu-retained-ab.json proof/cpu-retained-ab.json
+          else
+            if stage cpu-retained-ab; then
+              echo "Expected uncalibrated A/A to refuse A/B." >&2
+              exit 1
+            fi
+            echo "Calibration failed. A/B was refused." | tee proof/ab-gate.txt
+          fi
+      - name: Attach native evidence
+        if: always()
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        with:
+          name: held-out-cpu-maze-native-study
+          path: proof/
+          if-no-files-found: warn
