@@ -6,7 +6,7 @@ Model release teams need to find the candidate's exact failure cases and decide 
 
 | View | What you can inspect |
 | --- | --- |
-| Explore | Scroll a Three.js reconstruction of a recorded LoopedWSP run, then open a task or edition. Reduced motion and unavailable WebGL keep the verified 2D replay. |
+| Explore | Scroll a transparent React Three Fiber reconstruction of the recorded LoopedWSP run on `maze-553`. The lime route links to its receipt. The coral branch illustrates a real dead end in the same board. Reduced motion or unavailable WebGL keeps the verified 2D replay. |
 | Task Studio | Edit a manifest and export it to the CLI for authoritative validation and sealing. |
 | Benchmarks | Browse case receipts and compare revisions on shared inputs. |
 | Arena | Replay two recorded outputs on the same timeline. The local live Arena is in the original lab. |
@@ -69,6 +69,8 @@ The FPRM edition uses the [official source](https://github.com/nilskiKonjIzDunav
 The [task-generic operator workflow](../skills/flagsmith-model-rollout/references/universal.md) covers calibration, evidence reconciliation and cohort containment. Banking77 native A/A and A/B are separate 0% drafts. The archived Maze release contains the completed native calibration and A/B, with verified occurrences, Bayesian inference, promotion and a strict-latency override. The paced Maze study uses seeded slots with one dispatch per 15-minute window and preserves expired slots.
 
 The public Vercel workspace serves a read-only release and benchmark archive. A self-hosted relay provides live projections, model inference, enrollment, and operator controls.
+
+Explore loads its Three.js scene on demand. Lenis and GSAP share one scroll timeline and the canvas renders on scroll or pointer input. The self-hosted studio environment uses Greg Zaal’s [Studio Small 03 HDRI, CC0](https://polyhaven.com/a/studio_small_03). The 1K asset matches the pinned [Drei studio preset](https://github.com/pmndrs/drei-assets/tree/456060a26bbeb8fdf79326f224b6d99b8bcce736/hdri).
 
 ### Browser operator console
 

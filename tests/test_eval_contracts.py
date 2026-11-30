@@ -1,4 +1,5 @@
 import asyncio
+import json
 from pathlib import Path
 import tempfile
 import time
@@ -9,6 +10,7 @@ from harness.eval.registry import Registry
 from harness.eval.runner import evaluate
 from harness.eval.storage import Ledger
 from harness.eval.tasks import maze_input, maze_score
+from harness.tasks import neighbours
 from ops.suite import project
 
 
@@ -75,3 +77,19 @@ class GenericEvaluation(unittest.TestCase):
         self.assertEqual(self.ledger.claim(seal,60,"word-nb")[1],"word-nb")
         self.assertIsNone(self.ledger.claim(seal,60,"word-nb"))
         self.assertEqual(self.ledger.claim(seal,60)[1],"character-centroid")
+
+    def test_hero_uses_an_archived_verified_path_and_a_real_dead_end(self):
+        web = Path(__file__).resolve().parents[1]/"web"
+        hero = json.loads((web/"scene/maze-553.json").read_text())
+        edition = json.loads((web/"data/eval/maze-full-holdout.json").read_text())
+        case = next(row for row in edition["cases"] if row["id"]==hero["case"])
+        receipt = next(row["result"] for row in edition["receipts"] if row["model"]=="wsp" and row["result"]["case"]==hero["case"])
+        self.assertTrue(receipt["verified"])
+        self.assertEqual(hero["grid"],case["input"])
+        self.assertEqual(hero["verified"],receipt["output"])
+        branch = hero["illustrative"]
+        self.assertEqual(set(branch)&set(hero["verified"]),{branch[0]})
+        for first,second in zip(branch,branch[1:]):
+            self.assertIn(second,neighbours(first,30))
+            self.assertNotEqual(hero["grid"][second],"#")
+        self.assertEqual([cell for cell in neighbours(branch[-1],30) if hero["grid"][cell]!="#"],[branch[-2]])

@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useLayoutEffect, useState } from "react";
 import { createRoot } from "react-dom/client";
 import { AnimatePresence, LayoutGroup, MotionConfig, motion } from "motion/react";
 import { datasets, describe, millis, percent, read, scoreRows } from "./data.js";
@@ -100,8 +100,8 @@ function Workspace({kind,edition,id,editions,pageOffset}) {
       {kind==="benchmark" && <section className="card leaderboard">
         <div className="section-head"><div><h2>{selected.name}</h2><p>{data.total} shared inputs · {data.counts.complete ?? 0} completed model runs</p></div>
           <a href={reportPath}>Evidence JSON ↗</a></div>
-        <div className="scroll"><table><thead><tr><th>Model revision</th><th>Verified</th>{canonical && <th>Canonical exact</th>}
-          {measuresIterations && <th>Median iterations</th>}<th>Request p95</th><th>Source</th></tr></thead>
+        <div className="scroll"><table aria-label="Benchmark model scores"><thead><tr><th scope="col">Model revision</th><th scope="col">Verified</th>{canonical && <th scope="col">Canonical exact</th>}
+          {measuresIterations && <th scope="col">Median iterations</th>}<th scope="col">Request p95</th><th scope="col">Source</th></tr></thead>
         <tbody>{scores.map(row=><motion.tr layout key={row.id}><td><b>{row.label}</b><small>{row.revision}</small></td>
           <td><div className="score"><b>{row.verified} / {row.total}</b><Tube percentage={row.total ? row.verified/row.total : 0}/></div></td>
           {canonical && <td>{row.canonical_exact===undefined ? "—" : row.canonical_exact+" / "+row.total}</td>}
@@ -284,12 +284,15 @@ function App() {
   useEffect(()=>{const change=()=>set(params());window.addEventListener("hashchange",change);return()=>window.removeEventListener("hashchange",change)},[]);
   const desired=route.get("view");
   const page=NAV.some(([key])=>key===desired)?desired:"explore";
-  const replay=useReport(page==="explore" ? "/data/lab.json" : null).data?.replay;
-  return <MotionConfig reducedMotion="user"><a className="skip" href="#main">Skip to content</a>
-    <header className="topline"><a className="brand" href="#view=explore"><img src="/mark.svg" width="28" height="28" alt=""/> Maze Relay</a>
+  const replay=useReport(page==="explore" ? "/scene/maze-553.json" : null).data;
+  useLayoutEffect(()=>{window.scrollTo(0,0);},[page]);
+  return <MotionConfig reducedMotion="user"><a className="skip" href="#main" onClick={event=>{
+    event.preventDefault();document.getElementById("main").focus();
+  }}>Skip to content</a>
+    <header className={page==="explore" ? "topline explore-nav" : "topline"}><a className="brand" href="#view=explore"><img src="/mark.svg" width="28" height="28" alt=""/> Maze Relay</a>
       <nav aria-label="Workspace">{NAV.map(([key,label])=><a key={key} href={`#view=${key}`} aria-current={page===key?"page":undefined}>
         {label}{page===key && <motion.span className="navmark" layoutId="navmark"/>}</a>)}</nav><a href="/#overview" className="archive">Archive ↗</a>
-    </header><main id="main"><AnimatePresence mode="wait" initial={false}>
+    </header><main id="main" tabIndex={-1}><AnimatePresence mode="wait" initial={false}>
       <motion.div key={page} className="route" initial={{opacity:0,y:11}} animate={{opacity:1,y:0}} exit={{opacity:0,y:-5}} transition={{duration:.22}}>
       {page==="explore" && <Explore editions={editions} replay={replay} navigate={go}>
         {runtime?.execution==="relay" && !participant && <JoinRelay onJoin={()=>setJoined(true)}/>}

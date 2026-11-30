@@ -1,112 +1,137 @@
-import React, { useEffect, useRef, useState } from "react";
+import React, { Component, lazy, Suspense, useCallback, useEffect, useRef, useState } from "react";
 import { useReducedMotion } from "motion/react";
 import { Maze } from "./visuals.jsx";
+import "lenis/dist/lenis.css";
 import "./explore.css";
 
+const MazeScene = lazy(()=>import("./terrain-scene.jsx"));
 const WORKFLOW = [
-  { title:"Seal the comparison", copy:"Give each revision the same inputs and a fixed deadline. The task verifier keeps the answer and records which outputs actually passed.", view:"studio", action:"Open Task Studio" },
-  { title:"Replay the failure", copy:"Inspect the exact request and compare both outputs at the same replay position. Browse Maze-Hard, intent routing, Sudoku, or Hanoi.", view:"arena", action:"Open Arena" },
-  { title:"Release by cohort", copy:"Flagsmith decides who enters an experiment, assigns the model, and applies cohort overrides. Check the independent receipt next to the native Bayesian scorecard.", view:"control", action:"Open Control Room" }
+  { title:"Seal the comparison", copy:"Give each revision the same inputs and a fixed deadline. The task verifier records which outputs passed.", view:"studio", action:"Open Task Studio" },
+  { title:"Replay the failure", copy:"Inspect the exact case and compare model outputs at the same replay position.", view:"arena", action:"Open Arena" },
+  { title:"Release by cohort", copy:"Flagsmith controls eligibility, assignment, and safety overrides. Compare the independent receipt with the native Bayesian scorecard.", view:"control", action:"Open Control Room" }
 ];
 
-export function Explore({ editions, replay, navigate, children }) {
-  const page = useRef(null);
-  const mast = useRef(null);
-  const canvas = useRef(null);
-  const scrub = useRef(null);
-  const catalog = useRef(null);
-  const reduced = useReducedMotion();
-  const [ready,setReady] = useState(false);
-  const modelTrace = replay?.arena?.find(item=>item.model==="wsp") ?? replay?.arena?.[0];
+class RenderFallback extends Component {
+  state = {failed:false};
+  static getDerivedStateFromError() {return {failed:true};}
+  componentDidCatch() {this.props.onError();}
+  render() {return this.state.failed ? null : this.props.children;}
+}
 
-  useEffect(() => {
-    if (reduced === true) return;
-    let disposed = false;
-    let media;
-    Promise.all([import("gsap"),import("gsap/ScrollTrigger")]).then(([{gsap},{ScrollTrigger}])=>{
-      if (disposed) return;
-      gsap.registerPlugin(ScrollTrigger);
-      media = gsap.matchMedia();
-      media.add("(prefers-reduced-motion: no-preference)", () => {
-        gsap.from(page.current.querySelectorAll("[data-intro]"), {
-          opacity:0,y:18,duration:.7,stagger:.095,ease:"power3.out",clearProps:"transform,opacity"
-        });
-        page.current.querySelectorAll("[data-reveal]").forEach(element=>{
-          gsap.from(element,{opacity:.15,y:23,duration:.58,ease:"power2.out",clearProps:"transform,opacity",
-            scrollTrigger:{trigger:element,start:"top 93%",once:true}});
-        });
-        ScrollTrigger.create({trigger:mast.current,start:"top top",end:"bottom top",scrub:true,
-          onUpdate:self=>scrub.current?.(self.progress)});
-      });
-    }).catch(()=>{});
-    return ()=>{disposed=true;media?.revert();};
-  },[reduced]);
+export function Explore({ editions, replay, navigate, children }) {
+  const track=useRef(null), sticky=useRef(null), catalog=useRef(null);
+  const scroll=useRef(null), progress=useRef(0), tilt=useRef({x:0,y:0}), requestFrame=useRef(null);
+  const reduced=useReducedMotion();
+  const [ready,setReady]=useState(false), [failed,setFailed]=useState(false), [stage,setStage]=useState(0);
+  const canRender=!!replay?.verified && reduced!==true && !failed;
+  const onReady=useCallback(()=>setReady(true),[]);
+  const onLost=useCallback(()=>{setReady(false);setFailed(true);},[]);
 
   useEffect(()=>{
-    if (!modelTrace?.path || reduced === true) return;
-    let disposed = false;
-    let terrain;
-    const host=canvas.current;
-    import("./terrain-scene.js").then(({makeTerrain})=>{
-      if (disposed || !host) return;
-      terrain = makeTerrain(host,replay.grid,modelTrace.path,()=>{
-        scrub.current=null;
-        setReady(false);
+    if (reduced===true || failed) return;
+    let disposed=false;
+    let stop;
+    Promise.all([import("gsap"),import("gsap/ScrollTrigger"),import("lenis")]).then(([{gsap},{ScrollTrigger},{default:Lenis}])=>{
+      if(disposed) return;
+      gsap.registerPlugin(ScrollTrigger);
+      const lenis=new Lenis({autoRaf:false,smoothWheel:true,syncTouch:false,stopInertiaOnNavigate:true});
+      const update=()=>ScrollTrigger.update();
+      const tick=time=>lenis.raf(time*1000);
+      lenis.on("scroll",update);
+      gsap.ticker.add(tick);
+      scroll.current=lenis;
+      const state={value:0};
+      const animation=gsap.to(state,{
+        value:1,ease:"none",
+        scrollTrigger:{trigger:track.current,start:()=>"top "+getComputedStyle(sticky.current).top,
+          end:()=>"+="+Math.max(1,track.current.offsetHeight-sticky.current.offsetHeight),scrub:.25},
+        onUpdate:()=>{
+          progress.current=state.value;
+          requestFrame.current?.();
+          setStage(state.value<.30 ? 0 : state.value<.80 ? 1 : 2);
+          const exit=Math.max(0,(state.value-.8)/.2);
+          sticky.current.style.setProperty("--hero-exit",String(exit));
+        }
       });
-      if (!terrain) return;
-      scrub.current = terrain.paint;
-      terrain.paint(Math.max(0,Math.min(1,-mast.current.getBoundingClientRect().top/mast.current.offsetHeight)));
-      setReady(true);
-    }).catch(()=>{});
-    return ()=>{disposed=true;scrub.current=null;terrain?.dispose();};
-  },[replay,modelTrace,reduced]);
+      stop=()=>{
+        animation.scrollTrigger?.kill();
+        animation.kill();
+        lenis.off("scroll",update);
+        lenis.destroy();
+        gsap.ticker.remove(tick);
+        scroll.current=null;
+      };
+    }).catch(()=>setFailed(true));
+    return ()=>{disposed=true;stop?.();};
+  },[reduced,failed]);
 
   function showCatalog() {
-    catalog.current.scrollIntoView({behavior:reduced ? "auto" : "smooth", block:"start"});
     catalog.current.focus({preventScroll:true});
+    if(scroll.current) scroll.current.scrollTo(catalog.current,{offset:-70});
+    else catalog.current.scrollIntoView({behavior:"auto",block:"start"});
   }
 
-  return <div className="explore" ref={page}>
-    <section className="launch-hero hero" ref={mast} aria-labelledby="launch-head">
-      <div className="launch-copy">
-        <p className="launch-kicker" data-intro>Model evaluation and rollout</p>
-        <h1 id="launch-head"><span data-intro>Know what</span><span data-intro>ships.</span></h1>
-        <p className="launch-summary" data-intro>Find where a model fails, replay the evidence, and use Flagsmith to decide where it can serve.</p>
-        <div className="launch-actions" data-intro>
-          <button className="launch-primary" onClick={showCatalog}>Explore benchmarks <span aria-hidden="true">↓</span></button>
-          <button onClick={()=>navigate("control")}>Open Control Room <span aria-hidden="true">↗</span></button>
+  function pointAt(event) {
+    if(event.pointerType!=="mouse") return;
+    const box=event.currentTarget.getBoundingClientRect();
+    tilt.current.x=Math.max(-1,Math.min(1,2*(event.clientX-box.left)/box.width-1));
+    tilt.current.y=Math.max(-1,Math.min(1,2*(event.clientY-box.top)/box.height-1));
+    requestFrame.current?.();
+  }
+
+  return <div className="explore">
+    <section className={"launch-track"+(failed ? " launch-track-static" : "")} ref={track} aria-labelledby="launch-head">
+      <div className="launch-hero hero" ref={sticky}>
+        <div className="launch-copy">
+          <p className="launch-kicker"><i/>Model evaluation &amp; rollout</p>
+          <h1 id="launch-head"><span>Know</span>{" "}<span>what</span>{" "}<span>ships.</span></h1>
+          <p className="launch-summary">Compare model checkpoints on shared benchmarks, trace failures in 3D, and promote winners safely with Flagsmith.</p>
+          <div className="launch-actions">
+            <button className="launch-primary" onClick={showCatalog}>Explore benchmarks <span aria-hidden="true">↓</span></button>
+            <button onClick={()=>navigate("control")}>Open Control Room <span aria-hidden="true">↗</span></button>
+          </div>
         </div>
+        <figure className="launch-figure" aria-label="Maze-Hard with a recorded verified route and an illustrative dead end">
+          <div className="launch-terrain" onPointerMove={pointAt} onPointerLeave={()=>{tilt.current={x:0,y:0};requestFrame.current?.();}}>
+            {replay && <div className={ready && canRender ? "terrain-fallback is-hidden" : "terrain-fallback"}>
+              <Maze grid={replay.grid} output={replay.verified}/>
+            </div>}
+            {canRender && <div className="terrain-renderer" aria-hidden="true">
+              <RenderFallback onError={onLost}><Suspense fallback={null}>
+                <MazeScene grid={replay.grid} path={replay.verified} branch={replay.illustrative} progress={progress} tilt={tilt} requestFrame={requestFrame} onReady={onReady} onLost={onLost}/>
+              </Suspense></RenderFallback>
+            </div>}
+          </div>
+          <figcaption>
+            <span className="terrain-chip terrain-dataset">Maze-Hard · 30×30</span>
+            <a className="terrain-chip terrain-verified" href="#view=benchmark&edition=maze-full-holdout&case=maze-553"><i/>Verified · LoopedWSP</a>
+          </figcaption>
+        </figure>
+        <div className="launch-scroll">
+          <span>{!canRender ? "Recorded case" : ["Scroll to trace · 01","Verified route · 02","Benchmark catalog · 03"][stage]}</span>
+          {canRender && <span aria-hidden="true">↓</span>}
+        </div>
+        {canRender && <div className="launch-legend"><i/>Illustrative dead end</div>}
       </div>
-      <figure className="launch-figure" aria-label="Recorded LoopedWSP path on Maze-Hard">
-        <div className="launch-instrument"><span>Maze-Hard / Recorded input</span><span>30 × 30</span></div>
-        <div className="launch-terrain">
-          {replay && <div className={ready && reduced !== true ? "terrain-fallback is-hidden" : "terrain-fallback"}>
-            <Maze grid={replay.grid} output={modelTrace?.path}/>
-          </div>}
-          <div className="terrain-renderer" ref={canvas}/>
-        </div>
-        <figcaption><i/>Verified LoopedWSP output <span>{ready && reduced !== true ? "Scroll to trace" : "Case replay"}</span></figcaption>
-      </figure>
-    </section>
-    <div className="launch-proof" aria-label="Evidence from the original release">
-      <div data-reveal><strong>800</strong><span>reconciled release requests</span></div>
-      <div data-reveal><strong>+18.47<span> pp</span></strong><span>verified within budget</span></div>
-      <div data-reveal><strong>431 <small>→</small> 144</strong><span>CLI evidence tokens</span></div>
-    </div>
-    <section className="launch-workflow" aria-labelledby="launch-workflow">
-      <header data-reveal><p className="launch-kicker">Release workflow</p>
-        <h2 id="launch-workflow">Start with a case.<br/>End with a decision.</h2></header>
-      <div className="launch-steps">{WORKFLOW.map(step=><article key={step.view} data-reveal>
-        <h3>{step.title}</h3><p>{step.copy}</p>
-        <button onClick={()=>navigate(step.view)}>{step.action} <span aria-hidden="true">↗</span></button>
-      </article>)}</div>
     </section>
     <section className="launch-catalog" ref={catalog} tabIndex={-1} aria-labelledby="launch-catalog">
-      <div className="launch-catalog-title" data-reveal><h2 id="launch-catalog">Benchmark catalog</h2><p>Versioned inputs and model revisions</p></div>
+      <div className="launch-catalog-title"><h2 id="launch-catalog">Benchmark catalog</h2><p>Versioned inputs and model revisions</p></div>
       {children}
-      <div className="launch-editions">{editions.map(entry=><article key={entry.id} data-reveal>
+      <div className="launch-editions">{editions.map(entry=><article key={entry.id}>
         <p className="launch-kicker">{entry.tag}</p><h3>{entry.name}</h3><p>{entry.detail}</p>
         <button onClick={()=>navigate("benchmark",entry.id)} aria-label={"Open " + entry.name}>Open edition <span aria-hidden="true">↗</span></button>
+      </article>)}</div>
+    </section>
+    <div className="launch-proof" aria-label="Evidence from the original release">
+      <div><strong>800</strong><span>reconciled release requests</span></div>
+      <div><strong>+18.47<span> pp</span></strong><span>verified within budget</span></div>
+      <div><strong>431 <small>→</small> 144</strong><span>CLI evidence tokens</span></div>
+    </div>
+    <section className="launch-workflow" aria-labelledby="launch-workflow">
+      <header><p className="launch-kicker">Release workflow</p><h2 id="launch-workflow">Start with a case.<br/>End with a decision.</h2></header>
+      <div className="launch-steps">{WORKFLOW.map(step=><article key={step.view}>
+        <h3>{step.title}</h3><p>{step.copy}</p>
+        <button onClick={()=>navigate(step.view)}>{step.action} <span aria-hidden="true">↗</span></button>
       </article>)}</div>
     </section>
   </div>;
