@@ -13,6 +13,10 @@ from harness.tasks import STATE
 from .contracts import canonical, fingerprint
 
 
+class StudioCapacityError(ValueError):
+    """A private Studio admission quota would be exceeded."""
+
+
 class Ledger:
     def __init__(self, path=None, dsn=None):
         self.path = path or STATE / "evaluation.sqlite3"
@@ -33,6 +37,12 @@ class Ledger:
                 PRIMARY KEY(seal, ordinal, model), FOREIGN KEY(seal) REFERENCES editions(seal)
             )""")
             self.execute(db, "CREATE INDEX IF NOT EXISTS eval_claim ON jobs(seal,state,ordinal)")
+            self.execute(db, """CREATE TABLE IF NOT EXISTS studio_editions (
+                seal TEXT PRIMARY KEY, owner TEXT NOT NULL, FOREIGN KEY(seal) REFERENCES editions(seal)
+            )""")
+            self.execute(db, "CREATE INDEX IF NOT EXISTS studio_owner ON studio_editions(owner)")
+            self.execute(db, "CREATE TABLE IF NOT EXISTS studio_admission (id INTEGER PRIMARY KEY)")
+            self.execute(db, "INSERT INTO studio_admission VALUES(1) ON CONFLICT(id) DO NOTHING")
 
     @contextmanager
     def db(self, *, write=False):
@@ -55,19 +65,41 @@ class Ledger:
     def execute(self, db, query, args=()):
         return db.execute(query.replace("?", "%s") if self.dsn else query, args)
 
-    def seal(self, edition, models):
+    def seal(self, edition, models, *, owner=None, limits=None):
         record = {"edition": edition.model_dump(mode="json"),
                   "models": {model.id: model.public() for model in models}}
-        seal = fingerprint(record)
+        seal = fingerprint({"owner": owner, "record": record}) if owner else fingerprint(record)
         with self.db(write=True) as db:
+            if owner:
+                if edition.visibility != "private" or limits is None:
+                    raise ValueError("Studio ownership requires a private edition and quotas")
+                self.studio_capacity(db, owner, seal, len(edition.cases) * len(models), limits)
             inserted = self.execute(db, """INSERT INTO editions(seal,record,created) VALUES(?,?,?)
                 ON CONFLICT(seal) DO NOTHING""", (seal, canonical(record), time.time()))
             if inserted.rowcount:
+                if owner:
+                    self.execute(db, "INSERT INTO studio_editions(seal,owner) VALUES(?,?)", (seal, owner))
                 for ordinal in range(len(edition.cases)):
                     for key in edition.models:
                         self.execute(db, "INSERT INTO jobs(seal,ordinal,model,state) VALUES(?,?,?,'queued')",
                                      (seal, ordinal, key))
         return seal
+
+    def studio_capacity(self, db, owner, seal, submitted, limits):
+        lock = " FOR UPDATE" if self.dsn else ""
+        self.execute(db, "SELECT id FROM studio_admission WHERE id=1" + lock).fetchone()
+        if self.execute(db, "SELECT 1 FROM studio_editions WHERE seal=? AND owner=?", (seal, owner)).fetchone():
+            return
+        rows = self.execute(db, """SELECT owner,count(*) AS count FROM jobs JOIN studio_editions
+            USING(seal) WHERE state IN ('queued','running') GROUP BY owner""").fetchall()
+        counts = {row["owner"]:row["count"] for row in rows}
+        if counts.get(owner, 0) + submitted > limits.owner_jobs or sum(counts.values()) + submitted > limits.total_jobs:
+            raise StudioCapacityError("Studio queue capacity reached. Retry when earlier jobs finish.")
+
+    def owned(self, seal, owner):
+        with self.db() as db:
+            return bool(self.execute(db, "SELECT 1 FROM studio_editions WHERE seal=? AND owner=?",
+                                     (seal, owner)).fetchone())
 
     def pending(self):
         with self.db() as db:
@@ -81,9 +113,15 @@ class Ledger:
             row = self.execute(db, "SELECT record FROM editions WHERE seal=?", (seal,)).fetchone()
         return json.loads(row["record"]) if row else None
 
-    def list(self):
+    def list(self, *, participant=None):
         with self.db() as db:
-            rows = self.execute(db, "SELECT seal,record FROM editions ORDER BY created DESC LIMIT 50").fetchall()
+            sql = "SELECT editions.seal, record FROM editions"
+            args = ()
+            if participant is not None:
+                visibility = "record::jsonb#>>'{edition,visibility}'" if self.dsn else "json_extract(record,'$.edition.visibility')"
+                sql += f" LEFT JOIN studio_editions USING(seal) WHERE owner=? OR {visibility}='public'"
+                args = (participant,)
+            rows = self.execute(db, sql + " ORDER BY created DESC LIMIT 50", args).fetchall()
         return [{"seal": row["seal"], **self.summary(json.loads(row["record"]))} for row in rows]
 
     def scores(self, seal):

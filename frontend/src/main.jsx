@@ -113,6 +113,7 @@ function Workspace({kind,edition,id,editions,pageOffset,live}) {
     {data && <LayoutGroup>
       {data.source?.provenance === "notebook-reported-adapters-and-timings" && <section className="card research-feature">
         <div className="section-head"><div><h2>Verified notebook receipts</h2>
+          {data.source.execution==="kaggle-private-notebook" && <p>Executed in a private Kaggle Notebook and verified after download.</p>}
           <p>Maze Relay checked predictions against the sealed task. Adapter identity and timing come from the notebook. This run generated zero native exposures.</p>
           {data.source.mode==="head-to-head" && <p>Both verified on {data.source.duels["both-verified"] ?? 0} cases · Neither verified on {data.source.duels["neither-verified"] ?? 0} cases</p>}
         </div><a href="https://github.com/LE-TAPU-KOKO/maze-relay/tree/main/integrations/kaggle">Set up a notebook ↗</a></div>
@@ -120,6 +121,10 @@ function Workspace({kind,edition,id,editions,pageOffset,live}) {
       {kind==="benchmark" && <section className="card leaderboard">
         <div className="section-head"><div><h2>{selected.name}</h2><p>{data.total} shared inputs · {data.counts.complete ?? 0} completed model runs</p></div>
           <a href={reportPath}>Evidence JSON ↗</a></div>
+        {selected.seal && <div className="control-status" aria-label="Worker queue">
+          {[["Queued","queued"],["Running","running"],["Completed","complete"]].map(([label,key])=>
+            <div key={key}><small>{label}</small><b>{data.counts[key] ?? 0}</b></div>)}
+        </div>}
         <div className="scroll"><table aria-label="Benchmark model scores"><thead><tr><th scope="col">Model revision</th><th scope="col">Verified</th>{canonical && <th scope="col">Canonical exact</th>}
           {measuresIterations && <th scope="col">Median iterations</th>}<th scope="col">{selected.timing ?? "Request p95"}</th><th scope="col">Source</th></tr></thead>
         <tbody>{scores.map(row=><motion.tr layout key={row.id}><td><b>{row.label}</b><small>{row.revision}</small></td>
@@ -163,10 +168,17 @@ function Workspace({kind,edition,id,editions,pageOffset,live}) {
   </>;
 }
 
-function Studio() {
-  const examples = useReport("/data/eval/banking-intent.json").data;
+const studioExample = {
+  id:"studio-maze",title:"Private routing benchmark",task:"maze",verifier:"maze-any-shortest-v1",
+  budget_ms:1200,visibility:"private",source:"Maze Relay Studio starter",
+  models:["kaggle-bfs","kaggle-astar"],cases:[{id:"starter-board",input:"S  ##   G",group:"starter"}]
+};
+
+function Studio({isRelay,participant,join,onSeal}) {
   const [raw,setRaw]=useState("");
   const [status,setStatus]=useState("");
+  const [busy,setBusy]=useState(false);
+  const {data:gate,error}=useReport(isRelay && participant ? "/api/eval/studio" : null,6000);
   function validate(download=false) {
     try {
       const draft=JSON.parse(raw);
@@ -179,15 +191,34 @@ function Studio() {
         const link=document.createElement("a");link.href=url;link.download="edition.json";link.click();
         setTimeout(()=>URL.revokeObjectURL(url),1000);
       }
-    } catch(error) {setStatus(error.message);}
+      return draft;
+    } catch(error) {setStatus(error.message);return null;}
   }
-  return <><PageHead kicker="AUTHOR AN EDITION" title="Task Studio" copy="Draft a benchmark contract and check its shape before sealing it in the local relay."/>
+  async function submit() {
+    const draft=validate();
+    if(!draft) return;
+    setBusy(true);
+    try {
+      const response=await fetch("/api/eval/studio",{method:"POST",headers:{"Content-Type":"application/json"},
+        body:JSON.stringify(draft),signal:AbortSignal.timeout(12000)});
+      const result=await response.json();
+      if(!response.ok) throw Error(typeof result.detail==="string" ? result.detail : "Check the manifest fields and task contract.");
+      onSeal(result.seal,draft);
+    } catch(failure) {setStatus(failure.message);}
+    finally {setBusy(false);}
+  }
+  return <><PageHead kicker="AUTHOR AN EDITION" title="Task Studio" copy="Build a benchmark manifest and send a private, sealed edition to the worker queue."/>
+    {isRelay && !participant && join}
     <div className="comparison studio"><section className="card"><div className="section-head"><h2>Edition manifest</h2>
-      <button disabled={!examples} onClick={() => setRaw(JSON.stringify({...examples.edition,visibility:"private",cases:examples.cases.slice(0,1).map(item=>({...item,expected:0}))},null,2))}>Load example template</button></div>
+      <button onClick={() => setRaw(JSON.stringify(studioExample,null,2))}>Load example template</button></div>
       <label><span>Manifest JSON</span><textarea value={raw} onChange={event=>setRaw(event.target.value)} spellCheck="false" rows="18"/></label>
-      <div className="actions"><button className="primary" onClick={()=>validate()}>Check shape</button><button onClick={()=>validate(true)}>Export draft</button></div><p role="status">{status}</p>
-    </section><aside className="card"><h2>Seal on your relay</h2><p>Replace the template’s reference label and keep holdout cases private. Run the sealed manifest using the registered verifier.</p><pre>python -m ops.suite run edition.json</pre>
-      <p>Browser checks cover the manifest shape. The evaluator enforces task schemas, model compatibility and valid expected outputs before sealing.</p></aside></div></>;
+      <div className="actions">{isRelay && <button className="primary" disabled={!gate?.enabled || busy} onClick={submit}>{busy ? "Queueing…" : "Seal and queue"}</button>}
+        <button onClick={()=>validate()}>Check shape</button><button onClick={()=>validate(true)}>Export draft</button></div><p role="status">{status}</p>
+    </section><aside className="card"><h2>{isRelay ? "Submission policy" : "Run on your relay"}</h2>
+      {isRelay && <p role="status">{error ?? (gate ? gate.enabled ? "Flagsmith admission is open." : "Flagsmith admission is closed." : participant ? "Checking Flagsmith admission…" : "Join the relay to view your policy.")}</p>}
+      {gate?.limits && <p>Up to {gate.limits.max_cases} cases, {gate.limits.max_models} CPU models, and {gate.limits.max_budget_ms} ms per prediction.</p>}
+      <p>Studio editions belong to your session. The evaluator checks compatible model revisions and verifies reference outputs before sealing.</p>
+      <pre>python -m ops.suite run edition.json</pre></aside></div></>;
 }
 
 function useControl() {
@@ -289,7 +320,7 @@ function Monitor({liveRequests}) {
       {arrivals && <div className="control-status"><div><small>Accepted</small><b>{arrivals.counts?.accepted ?? 0}</b></div>
       <div><small>Queued</small><b>{arrivals.counts?.queued ?? 0}</b></div><div><small>Next scheduled</small><b>{clock(arrivals.next_at)}</b></div></div>}
       <div className="scroll"><table><thead><tr><th>Window</th><th>Scheduled</th><th>Observed</th><th>Case</th><th>Assigned</th><th>Verdict</th><th>Latency</th></tr></thead>
-      <tbody>{arrivals?.recent?.map(row=><motion.tr layout key={row.position}><td>{row.position+1}</td><td>{clock(row.due)}</td><td>{clock(row.arrived_at)}</td><td>{row.puzzle ?? "—"}</td><td>{row.assigned ?? "—"}</td>
+      <tbody>{(arrivals?.windows ?? arrivals?.recent)?.map(row=><motion.tr layout key={row.position}><td>{row.position+1}</td><td>{clock(row.due)}</td><td>{clock(row.arrived_at)}</td><td>{row.puzzle ?? "—"}</td><td>{row.assigned ?? "—"}</td>
         <td>{describe(row.reason ?? row.state)}</td><td>{millis(row.ms)}</td></motion.tr>)}</tbody></table></div>
     </section></>;
 }
@@ -297,13 +328,20 @@ function Monitor({liveRequests}) {
 function App() {
   const [route,set]=useState(params);
   const [joined,setJoined]=useState(false);
+  const [recentEdition,setRecentEdition]=useState(null);
   const runtime=useReport("/runtime.json").data;
   const participant=joined || runtime?.session_present;
   const isRelay=runtime?.execution==="relay";
   const join=<JoinRelay onJoin={()=>setJoined(true)}/>;
   const local=useReport(runtime?.execution==="relay" && participant ? "/api/eval/editions" : null, 15000).data;
-  const editions=[...datasets,...(local ?? []).map(item=>({id:`local-${item.seal}`,seal:item.seal,name:item.title,kind:item.task,
-    detail:`Local ledger · ${item.verifier}`,tag:"SELF-HOSTED EDITION"}))];
+  const known=(local ?? []).map(item=>({id:`local-${item.seal}`,seal:item.seal,name:item.title,kind:item.task,
+    detail:`Local ledger · ${item.verifier}`,tag:item.visibility==="private" ? "PRIVATE EDITION" : "SELF-HOSTED EDITION"}));
+  const editions=[...datasets,...known,...(recentEdition && !known.some(item=>item.seal===recentEdition.seal) ? [recentEdition] : [])];
+  function openSealed(seal,draft) {
+    const id=`local-${seal}`;
+    setRecentEdition({id,seal,name:draft.title,kind:draft.task,detail:`Local ledger · ${draft.verifier}`,tag:"PRIVATE EDITION"});
+    go("benchmark",id);
+  }
   useEffect(()=>{const change=()=>set(params());window.addEventListener("hashchange",change);return()=>window.removeEventListener("hashchange",change)},[]);
   const desired=route.get("view");
   const page=NAV.some(([key])=>key===desired)?desired:"explore";
@@ -320,7 +358,8 @@ function App() {
       {page==="explore" && <Explore editions={editions} replay={replay} navigate={go}>
         {isRelay && !participant && join}
       </Explore>}
-      {page==="studio" && <Studio/>}{page==="research" && <Research/>}
+      {page==="studio" && <Studio isRelay={isRelay} participant={participant} join={join} onSeal={openSealed}/>}
+      {page==="research" && <Research/>}
       {page==="control" && <Control key={route.get("study")} consoleUrl={runtime?.control_console} initialStudy={route.get("study")}
         routing={<RoutingLab available={isRelay} participant={participant} consoleUrl={runtime?.control_console} dashboardUrl={runtime?.flagsmith_dashboard} join={join}/>}/>}
       {page==="monitor" && <Monitor liveRequests={isRelay && <LiveRequests participant={participant} join={join}/>}/>}

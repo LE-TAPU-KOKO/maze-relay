@@ -1,0 +1,46 @@
+{
+  "source": "Codex CLI 0.151.0 read-only release judgment with supplied skill text",
+  "model": "gpt-5.6-sol",
+  "repetitions_per_condition": 1,
+  "shared_answer": {
+    "aa_calibrated": true,
+    "ab_reconciled": true,
+    "control_verified": 77,
+    "control_exposed": 95,
+    "candidate_verified": 82,
+    "candidate_exposed": 105,
+    "absolute_gain_pp": -2.96,
+    "interval_crosses_zero": true,
+    "recommend": "hold",
+    "pending_events": 0
+  },
+  "token_scope": "terminal turn.completed counters include shared system/tool overhead; no tool usage or writes",
+  "prompt_variation": "full published release evidence versus projection of the same decision fields",
+  "same_cached_input": true,
+  "runs": {
+    "native": {
+      "usage": {
+        "input_tokens": 22307,
+        "cached_input_tokens": 10880,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 108,
+        "reasoning_output_tokens": 40
+      },
+      "exact_decision_facts": true,
+      "tool_calls": 0
+    },
+    "projected": {
+      "usage": {
+        "input_tokens": 21518,
+        "cached_input_tokens": 10880,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 112,
+        "reasoning_output_tokens": 44
+      },
+      "exact_decision_facts": true,
+      "tool_calls": 0
+    }
+  },
+  "input_tokens_saved": 789,
+  "input_reduction_percent": 3.54
+}

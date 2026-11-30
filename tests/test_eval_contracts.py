@@ -6,6 +6,7 @@ import time
 import unittest
 
 from harness.eval.contracts import Edition
+from harness.eval.clrs import prepare as prepare_lcs, score as score_lcs
 from harness.eval.registry import Registry
 from harness.eval.runner import evaluate
 from harness.eval.storage import Ledger
@@ -22,6 +23,16 @@ def intent(visibility="private"):
 
 
 class GenericEvaluation(unittest.TestCase):
+    def test_clrs_verifies_only_the_final_exact_matrix(self):
+        prompt = "lcs_length:\nstring: [0 1], key: [0 0], initial_trace: [[1 1], [-1 -1]]\ntrace | b:"
+        answer = "[[1 1], [0 2]]"
+        value, reference = prepare_lcs(prompt, answer)
+        self.assertTrue(score_lcs(value, answer, reference).verified)
+        self.assertFalse(score_lcs(value, "[[1 1], [0 0]]", reference).verified)
+        self.assertFalse(score_lcs(value, "[[1 1], [0 2]] | [[1 1], [0 2]]", reference).verified)
+        with self.assertRaises(ValueError):
+            prepare_lcs(prompt, "[[1 1], [0]]")
+
     def setUp(self):
         temp=tempfile.TemporaryDirectory()
         self.addCleanup(temp.cleanup)

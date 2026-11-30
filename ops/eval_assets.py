@@ -31,7 +31,7 @@ def unpack_source(name, prefix, directory="universal"):
 
 def prepare(profile):
     records=json.loads((ROOT/"configs/eval-artifacts.json").read_text())
-    selected=[entry for entry in records if profile=="research" or entry["path"].endswith(".parquet")]
+    selected=[entry for entry in records if profile=="research" or entry["path"].startswith("universal/bank-")]
     with concurrent.futures.ThreadPoolExecutor(max_workers=4) as pool:
         list(pool.map(fetch,selected))
     if profile=="research":

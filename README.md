@@ -4,6 +4,8 @@ Maze Relay is a model evaluation and release lab built on Flagsmith. ML engineer
 
 [Open the public Vercel workspace](https://maze-relay.vercel.app/workspace/) · [Self-hosting guide](docs/universal-workspace.md) · [Operator runbook](docs/operations.md) · [Kaggle Notebook bridge](integrations/kaggle/README.md) · [Agent Skill](skills/flagsmith-model-rollout/SKILL.md)
 
+[Supplemental release evidence and independent rubric review](docs/plans/2026-11-30-release-proof.md)
+
 [![Explore showing the tilted 3D Maze-Hard board, lime verified route, and coral dead end](docs/media/explore-3d.webp)](https://maze-relay.vercel.app/workspace/)
 
 The workspace evaluates multiple tasks with one sealed case and model contract. Compare Maze-Hard checkpoints, replay Banking77 intent predictions, or inspect legal Hanoi moves. The Flagsmith Control Room connects each native experiment to the warehouse, its Bayesian scorecard, and its safety evidence. The original Maze release includes an interactive archive of all 800 recorded inputs, paths, and outcomes.
@@ -31,8 +33,13 @@ The film reconstructs the request paths, Bayesian scorecard and routing changes 
 | [Native Maze release](https://maze-relay.vercel.app/workspace/#view=control) | 800 eligible requests, +18.47 percentage points verified within budget. The native Bayesian estimate was 22.66% relative lift with a 95% interval of 16.97–28.34%. [Native scorecard screenshot](evidence/media/bayesian-analysis.png) |
 | [Runtime flags and fallback](web/data/eval/arena-hot-swap.json) | Closing and reopening Arena in self-hosted Flagsmith changed runtime admission on the same boot. The weighted request used verified fallback. [Live readback screenshot](docs/media/runtime-policy-closed.webp) |
 | [Full Maze-Hard benchmarks](https://maze-relay.vercel.app/workspace/#view=benchmark&edition=maze-full-holdout) | 2,000 paired receipts. LoopedWSP 1,000/1,000 and HRM 815/1,000 independently verified. [Benchmark screenshot](docs/media/benchmarks-full-holdout.webp) |
-| [Kaggle Notebook Arena](https://maze-relay.vercel.app/workspace/#view=arena&edition=kaggle-maze-baselines) | 24 shared cases and 48 receipts per mode with two matching baseline scores. The notebook ran locally and the evaluator read a real Flagsmith gate. [Arena screenshot](docs/media/kaggle-faceoff.webp) · [Gate proof](evidence/kaggle-bridge-gate.json) |
+| [Kaggle Notebook Arena](https://maze-relay.vercel.app/workspace/#view=arena&edition=kaggle-maze-baselines) | Both private Kaggle Notebook runs returned 48 predictions across 24 shared cases. The local evaluator verified every result with the real Flagsmith gate. [Arena screenshot](docs/media/kaggle-faceoff.webp) · [Cloud run receipt](evidence/kaggle-cloud-verification.json) |
 | [Agent evidence budget](skills/flagsmith-model-rollout/SKILL.md) | 431 raw response tokens reduced to 144 projected tokens while preserving the same decision facts. [Reproduction](skills/flagsmith-model-rollout/scripts/check_demo.py) |
+| [Banking77 native A/B](https://maze-relay.vercel.app/workspace/#view=control&study=intent-ab) | 200 A/A and 200 A/B requests reconciled with the native warehouse. The team kept word Naive Bayes because the challenger showed −2.96 percentage points and its relative lift interval crossed zero. [Protocol and decision](evidence/banking77-native-release.json) |
+| [Private Task Studio](docs/universal-workspace.md#queue-a-private-edition-in-task-studio) | A fresh Compose relay accepted a browser submission, completed two PostgreSQL-backed jobs, and denied a second participant access to the edition. [Proof](evidence/studio-self-hosted-proof.json) · [Screenshot](docs/media/studio-verified.webp) |
+| [Written weight efficiency](https://maze-relay.vercel.app/workspace/#view=benchmark&edition=maze-weight-efficiency) | All five compact LoopedWSP revisions and the original checkpoint verified all six pilot boards. [Measured CPU results](evidence/maze-weight-efficiency.json) |
+| [CLRS-Text LCS recurrence](https://maze-relay.vercel.app/workspace/#view=arena&edition=clrs-text-lcs) | The 12-loop checkpoint matched 12/12 final matrices. A three-loop cap on the same artifact matched 2/12. [Case receipts](web/data/eval/clrs-text-lcs.json) |
+| [15-minute traffic study](https://maze-relay.vercel.app/workspace/#view=control&study=paper-traffic) | All 24 scheduled simulated arrivals reconciled. LoopedWSP verified 13/13 and HRM 9/11. Flagsmith returned no posterior for this sample and the trial closed at control. [Schedule](evidence/paced-traffic-snapshot.json) · [Native report](evidence/paper-traffic-summary.json) |
 
 <details>
 <summary>More workspace screenshots</summary>
@@ -80,6 +87,10 @@ python -m ops.capabilities guard-output --bytes 4096 < projected-evidence.json
 ```
 
 The rollout skill covers design, staging, native A/A, A/B, reconciliation, containment, promotion and cleanup. Its hooks verify review freshness before a CLI write, read back status after a change, and save a bounded handoff. The evidence budget hook rejects oversized tool outputs before an agent loads them. [Workflow and hook contract](skills/flagsmith-model-rollout/references/extensions.md)
+
+The portable skill runner completed draft, activation, rollback, and archive in a fresh Flagsmith project using a separate consumer repository. It blocked stale review digests and refused archive while the consumer code still referenced the flag. [Portable guide](skills/flagsmith-model-rollout/references/portable.md) · [Measured lifecycle](evidence/portable-lifecycle-proof.json)
+
+A two-condition Codex CLI check gave the same agent the skill text and either the full published Banking77 evidence or a compact projection. Both returned the same ten decision facts and held the baseline. The compact turn used **21,518 input tokens versus 22,307** in this single matched pair. This count includes the shared host context. [Agent receipt](evidence/agent-release-review.json) · [Prompt generator](skills/flagsmith-model-rollout/scripts/review_packet.py)
 
 ## What the system does
 

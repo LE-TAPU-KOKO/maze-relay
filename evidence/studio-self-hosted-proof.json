@@ -1,0 +1,13 @@
+{
+  "source": "Fresh Docker Compose Flagsmith and PostgreSQL evaluation worker",
+  "studio_flag": "evaluation_studio",
+  "initial": "closed",
+  "opened_with_flagsmith": true,
+  "browser_queued_jobs": 2,
+  "worker_completed_jobs": 2,
+  "verified_predictions": 2,
+  "other_participant_readback": 404,
+  "closed_after_demo": true,
+  "owner_readable_after_close": true,
+  "native_exposures": 0
+}

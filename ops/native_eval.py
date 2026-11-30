@@ -196,7 +196,7 @@ def apply(action,key,approval,*,actor="cli"):
     elif action=="close":
         ctl.api(endpoint+"complete/","POST",payload)
         expected={"status":"completed","decision":"control"}
-        result=ctl.api(endpoint,projection="{status,decision:rollout_decision}")
+        result=ctl.api(endpoint,projection="{status,decision:.rollout_decision}")
     else:
         target=["--segment",str(payload["segment"])]
         ctl.cli("flag","update","eval_safe_route",*target,"--enable" if payload["enabled"] else "--disable")

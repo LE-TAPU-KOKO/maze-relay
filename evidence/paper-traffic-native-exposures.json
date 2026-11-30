@@ -1,0 +1,60 @@
+{
+  "as_of": "2026-11-30T09:56:15.888108Z",
+  "last_error_at": null,
+  "refresh_requested_at": "2026-11-30T09:56:15.378850Z",
+  "payload": {
+    "timeseries": {
+      "points": [
+        {
+          "bucket": "2026-11-30T03:00:00+00:00",
+          "new_identities": {
+            "weight_written": 1
+          }
+        },
+        {
+          "bucket": "2026-11-30T04:00:00+00:00",
+          "new_identities": {
+            "weight_written": 4
+          }
+        },
+        {
+          "bucket": "2026-11-30T05:00:00+00:00",
+          "new_identities": {
+            "control": 2,
+            "weight_written": 3
+          }
+        },
+        {
+          "bucket": "2026-11-30T06:00:00+00:00",
+          "new_identities": {
+            "control": 2,
+            "weight_written": 1
+          }
+        },
+        {
+          "bucket": "2026-11-30T07:00:00+00:00",
+          "new_identities": {
+            "control": 3,
+            "weight_written": 1
+          }
+        },
+        {
+          "bucket": "2026-11-30T08:00:00+00:00",
+          "new_identities": {
+            "control": 2,
+            "weight_written": 3
+          }
+        },
+        {
+          "bucket": "2026-11-30T09:00:00+00:00",
+          "new_identities": {
+            "control": 2
+          }
+        }
+      ],
+      "granularity": "hour"
+    },
+    "excluded_identities": 0
+  },
+  "is_final": false
+}

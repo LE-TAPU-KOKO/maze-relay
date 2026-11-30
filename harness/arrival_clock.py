@@ -10,6 +10,7 @@ from .tasks import STATE
 
 PHASE = "paper-traffic"
 WINDOW_SECONDS = 900
+PUBLIC_OUTCOME = ("puzzle", "assigned", "served", "variant", "reason", "ms", "arrived_at", "dataset_row", "status")
 
 
 def offset_for(seed, position, seconds=WINDOW_SECONDS):
@@ -69,7 +70,13 @@ def claim(db, now):
     return window
 
 
-def status(file=None):
+def public_window(row):
+    outcome = json.loads(row["result"]) if row["result"] else {}
+    return {key:row[key] for key in ("position","due","closes","state")} | {
+        key:outcome[key] for key in PUBLIC_OUTCOME if key in outcome}
+
+
+def status(file=None, *, include_windows=False):
     file = file or path()
     summary = {"phase": PHASE, "source": "simulated", "window_seconds": WINDOW_SECONDS,
                "snapshot_at": time(), "counts": {}, "recent": [], "next_at": None}
@@ -78,9 +85,8 @@ def status(file=None):
     with connection(file, read_only=True) as db:
         summary["counts"] = dict(db.execute("SELECT state, count(*) FROM windows GROUP BY state").fetchall())
         summary["next_at"] = db.execute("SELECT min(due) FROM windows WHERE state='queued'").fetchone()[0]
-        summary["recent"] = [
-            {"position": row["position"], "due": row["due"], "closes": row["closes"],
-             "state": row["state"], **(json.loads(row["result"]) if row["result"] else {})}
-            for row in db.execute("SELECT * FROM windows WHERE state!='queued' ORDER BY position DESC LIMIT 8")
-        ]
+        summary["recent"] = [public_window(row) for row in db.execute(
+            "SELECT * FROM windows WHERE state!='queued' ORDER BY position DESC LIMIT 8")]
+        if include_windows and not any(summary["counts"].get(state) for state in ("queued","sending")):
+            summary["windows"] = [public_window(row) for row in db.execute("SELECT * FROM windows ORDER BY position")]
     return summary

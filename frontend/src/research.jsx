@@ -31,6 +31,8 @@ export function Research() {
         <a href="#view=benchmark&edition=maze-full-holdout">Full 1,000-case holdout ↗</a>
         <a href="#view=benchmark&edition=maze-fixed-compute">FPRM iteration caps ↗</a>
         <a href="#view=benchmark&edition=maze-ebr-breadth">EBR restart selection ↗</a>
+        <a href="#view=benchmark&edition=maze-weight-efficiency">Five compact checkpoints ↗</a>
+        <a href="#view=benchmark&edition=clrs-text-lcs">CLRS-Text recurrence ↗</a>
         <a href="#view=benchmark&edition=reference-v1">Robustness comparison ↗</a>
         <a href="#view=benchmark&edition=budget-v1">Iteration budget ↗</a>
         <a href="#view=benchmark&edition=kaggle-maze-baselines">Kaggle Notebook faceoff ↗</a>

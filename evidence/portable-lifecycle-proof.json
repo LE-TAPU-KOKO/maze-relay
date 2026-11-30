@@ -1,0 +1,55 @@
+{
+  "source": "Fresh Docker Flagsmith project and detached consumer Git repository",
+  "timeline": [
+    {
+      "action": "draft",
+      "observed": {
+        "enabled": false,
+        "value": "baseline"
+      },
+      "cli_calls": 3,
+      "output_bytes": 80,
+      "cli_elapsed_ms": 643,
+      "stale_blocked": true
+    },
+    {
+      "action": "activate",
+      "observed": {
+        "enabled": true,
+        "value": "candidate"
+      },
+      "cli_calls": 5,
+      "output_bytes": 126,
+      "cli_elapsed_ms": 1363,
+      "stale_blocked": true
+    },
+    {
+      "action": "rollback",
+      "observed": {
+        "enabled": false,
+        "value": "baseline"
+      },
+      "cli_calls": 5,
+      "output_bytes": 127,
+      "cli_elapsed_ms": 1173,
+      "stale_blocked": true
+    },
+    {
+      "action": "archive",
+      "observed": {
+        "archived": true
+      },
+      "cli_calls": 11,
+      "output_bytes": 292,
+      "cli_elapsed_ms": 1803,
+      "stale_blocked": true
+    }
+  ],
+  "sdk_active_then_disabled": true,
+  "host_prehook_denied_stale": true,
+  "source_dependency_blocked_archive": true,
+  "elapsed_ms": 14171,
+  "serialized_workflow_sha256": "b1c9b7c2a7982db7e6d55c3867396a1f745aa5f9b8c38f4c803471b7ea78c738",
+  "workflow_response_tokens": 924,
+  "token_scope": "serialized plans, approval gates and write receipts for all four successful stages"
+}

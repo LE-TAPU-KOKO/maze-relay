@@ -7,7 +7,7 @@ Model release teams need to find the candidate's exact failure cases and decide 
 | View | What you can inspect |
 | --- | --- |
 | Explore | Scroll a transparent React Three Fiber reconstruction of the recorded LoopedWSP run on `maze-553`. The lime route links to its receipt. The coral branch illustrates a real dead end in the same board. Reduced motion or unavailable WebGL displays a transparent render from the same camera. |
-| Task Studio | Edit a manifest and export it to the CLI for authoritative validation and sealing. |
+| Task Studio | Edit and export a manifest. Joined participants can seal and queue a private edition when the Flagsmith policy admits its roster and budget. |
 | Benchmarks | Browse case receipts and compare revisions on shared inputs. |
 | Arena | Replay two recorded outputs on the same timeline or run a live match with the current Flagsmith roster and time budget. |
 | Run Monitor | Submit a fixture or custom board on the relay and inspect the assigned model, actual serving result, and shadow. Follow receipts and simulated arrival windows. |
@@ -23,6 +23,12 @@ docker compose ps
 ```
 
 Open [the workspace](http://localhost:8787/workspace/) and [native Flagsmith](http://localhost:8000). Compose includes the native dashboard, task processor, PostgreSQL warehouse, and separate application evaluation store. The evaluation profile consumes queued work. A management-side process publishes read-only native snapshots every 30 seconds. Operator credentials stay in the management volume.
+
+### Queue a private edition in Task Studio
+
+Enable the seeded `evaluation_studio` flag in the intended environment or participant segment. Its value sets the permitted CPU models, case count, request deadline and queue capacity. Open **Task Studio**, join the relay, load the bundled example, and choose **Seal and queue**. Follow the sealed edition in **Benchmarks** as its jobs move from queued to complete. Repeating the same submission in the same session returns the existing edition. A separate participant cannot read its receipts. Closing the flag stops admission while owners can still inspect earlier jobs. [Fresh Compose proof](../evidence/studio-self-hosted-proof.json) · [Screenshot](media/studio-verified.webp)
+
+For remote participant access, the [invite-only HTTPS deployment](../deploy/README.md) keeps the native management surface on the private network.
 
 ### Seal and run a starter benchmark
 
@@ -50,12 +56,16 @@ To add a task, register its worker and verifier entry points using the [registry
 | FPRM compute comparison | LoopedWSP 50/50 · alphaXiv TRM 46/50 · official FPRM at 64 and 256 iterations each 45/50 |
 | Maze-Hard full test split | LoopedWSP 1,000/1,000 · Sapient HRM 815/1,000. Canonical matches were 1,000 and 743 respectively. |
 | EBR restart selection | One start 49/50 · lowest-energy result of five starts 48/50. Each matched 47 canonical answers. |
+| Written weight efficiency | Original and all five released compact LoopedWSP checkpoints each verified and matched 6/6 canonical answers. The 928-weight profile took 91.08 seconds at p95 under the six-lane CPU pilot. |
+| CLRS-Text LCS recurrence | The original 12-loop profile matched 12/12 final direction matrices. A three-loop cap matched 2/12. The pilot uses six cases at each of lengths 12 and 15 from a pinned public test shard. |
 
 The full test split uses a 30-second budget per inference across six CPU lanes for LoopedWSP and up to four CUDA lanes for HRM. Treat request latency as an observation of that local setup. The other editions are diagnostic samples. The original matrix used NumPy CPUs for the two written weights and CUDA for HRM and EBR. Both recursive baselines used CUDA. Maze-Hard EBR uses one draw with 16 segments. The upstream evaluation uses five draws. TRM comes from the pinned [alphaXiv reproduction artifact](https://huggingface.co/alphaXiv/trm-model-maze). The [research plan](plans/2026-11-30-loopedwsp-experiment-program.md) tracks the wider protocols and remaining sweep conditions.
 
 Fetch starter assets with `python -m ops.eval_assets`. Use `--profile research` for checked upstream sources, benchmarks, and additional checkpoints. For Docker, set `EVAL_ASSET_PROFILE=research` when creating the stack. Run `ops.assets` for original HRM and LoopedWSP assets. Install `requirements-research.txt` for TRM and FPRM. Configure CUDA-enabled interpreters using `HRM_PYTHON`, `EBR_PYTHON`, `TRM_PYTHON`, `FPRM_PYTHON` or `WSP_PYTHON`. The first four accept a corresponding `_DEVICE=cuda` setting. The written Sudoku adapter uses CUDA when its PyTorch can access it. Banking77 weights can be regenerated with `python -m ops.prepare_suite train --output retrained.npz`. A changed digest needs a new revision. The Banking77 data came from [PolyAI's CC BY 4.0 dataset](https://huggingface.co/datasets/PolyAI/banking77).
 
 ### Reproduce the Maze-Hard comparisons
+
+Use `python -m ops.clrs_protocol --count 6 --sizes 12 15 --output clrs.json` followed by `python -m ops.suite run clrs.json` to reproduce the CLRS-Text slice after retrieving the research assets. The verifier compares the final `b` matrix as prescribed by the author brief. Arena shows each model's final matrix.
 
 The paper protocol checks both any independently verified shortest path and exact agreement with the dataset's canonical answer. The reference answer stays in the sealed evaluator manifest. Every scheduled case stays in the denominator, including timeouts. Model recurrence counts keep their original units. Latencies include the actual hardware and worker overhead.
 
@@ -71,9 +81,11 @@ EBR restart selection uses the [authors’ model energy](https://github.com/wwil
 
 ### Native studies and public access
 
-The [task-generic operator workflow](../skills/flagsmith-model-rollout/references/universal.md) covers calibration, evidence reconciliation and cohort containment. Banking77 native A/A and A/B are separate 0% drafts. The archived Maze release contains the completed native calibration and A/B, with verified occurrences, Bayesian inference, promotion and a strict-latency override. The paced Maze study uses seeded slots with one dispatch per 15-minute window and preserves expired slots.
+The [task-generic operator workflow](../skills/flagsmith-model-rollout/references/universal.md) covers calibration, evidence reconciliation and cohort containment. Start new Banking77 studies as separate 0% drafts. Archived Banking77 IDs 6 and 7 each reconciled 200 requests and closed at control. The original Maze release includes native calibration, Bayesian inference, promotion and a strict-latency override. The paced Maze study closed at control after 24 scheduled requests. Run Monitor shows the observed time of every accepted dispatch. [Banking77 result](../evidence/banking77-native-release.json) · [Paced schedules](../evidence/paced-traffic-snapshot.json)
 
 The public Vercel workspace serves a read-only release and benchmark archive. A self-hosted relay provides live projections, model inference, enrollment, and operator controls.
+
+Use `python -m ops.paced export --output paced-traffic.json` after the sealed schedule reaches terminal states. The report includes the full window list with only public receipt fields.
 
 The **Routing Lab** follows the live-tuning idea demonstrated in [Flagsmith for Unity](https://github.com/Harindulk/flagsmith-unity/blob/8d74de13af3c55d3de515e2dd639064406ebf7d9/com.flagsmith.unity/Runtime/FlagsmithBehaviour.cs). The relay evaluates three stable readback identities through the same runtime policy as inference. The browser compares changed values every six seconds while visible and shows the process boot and effective Arena policy. The readback calls use passive flag access. An actual request still has to pass admission before its exposure or outcome is recorded. Published evidence uses explicitly recorded probes.
 

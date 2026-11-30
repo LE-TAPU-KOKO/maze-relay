@@ -1,0 +1,19 @@
+{
+  "phase": "paper-traffic",
+  "count": 24,
+  "seed": 2601132,
+  "split": "fresh-holdout-v1",
+  "adapters": {
+    "hrm": {
+      "label": "Sapient HRM",
+      "sha256": "6a9d5e9e7112ef6e164611dfc9c6a7825a968d766d0a0a8c4b3645f6c0507abe"
+    },
+    "wsp": {
+      "label": "LoopedWSP",
+      "sha256": "0655b9a5209c52ade6b287ce3051fa0e8de076741c5f4e7cfdd53961319c77ae"
+    }
+  },
+  "deadline_s": 20.0,
+  "schedule_sha256": "b8c8590ccae0c28a980c1e4aeeadc4b40d5f84b0a7635a2625b4d5b0d301f5c7",
+  "arrival": "simulated_15_minute_windows"
+}

@@ -45,7 +45,7 @@
   },
   {
     "id": "trm-alpha",
-    "label": "TRM · alphaXiv reproduction",
+    "label": "TRM Â· alphaXiv reproduction",
     "task": "maze",
     "revision": "alphaxiv-maze-hard-step-32550",
     "entry": "harness.eval.trm:TRMMaze",
@@ -122,7 +122,7 @@
   },
   {
     "id": "fprm-64",
-    "label": "FPRM · 64 step cap",
+    "label": "FPRM Â· 64 step cap",
     "task": "maze",
     "revision": "author-step-78120-restart-one-cap-64",
     "entry": "harness.eval.fprm:FPRMMaze64",
@@ -133,7 +133,7 @@
   },
   {
     "id": "fprm-256",
-    "label": "FPRM · 256 step cap",
+    "label": "FPRM Â· 256 step cap",
     "task": "maze",
     "revision": "author-step-78120-restart-one-cap-256",
     "entry": "harness.eval.fprm:FPRMMaze",
@@ -172,6 +172,72 @@
     "entry": "integrations.kaggle.adapters:AStar",
     "digest": "5992259c53fbd8cc4a1db579474bd2bd1f2ba7e81df2c9fcf10c37c05ed7942b",
     "source": "integrations/kaggle/runner.py",
+    "release_eligible": false,
+    "device": "cpu"
+  },
+  {
+    "id": "wsp-4359",
+    "label": "LoopedWSP 4,359 weights",
+    "task": "maze",
+    "revision": "author-compact-numpy64",
+    "entry": "harness.eval.adapters:CompactMaze4359",
+    "digest": "6288ddb683aa6a2678ca4bcc8d1efe706c680e0bf76df2790bde6b7e6df37833",
+    "source": "https://raw.githubusercontent.com/mbzuai-oryx/LoopedWSP/2752cd9f2d2e1e3e30e6686b3dbc23d8bcab875c/weights/more_networks/maze_size_5k/weights.npz",
+    "release_eligible": false,
+    "device": "cpu"
+  },
+  {
+    "id": "wsp-4380",
+    "label": "LoopedWSP 4,380 weights",
+    "task": "maze",
+    "revision": "author-compact-numpy64",
+    "entry": "harness.eval.adapters:CompactMaze4380",
+    "digest": "9890f3adfc3192656fc10910a52964322c6e1b8a52e84517aaba0b52f70a53de",
+    "source": "https://raw.githubusercontent.com/mbzuai-oryx/LoopedWSP/2752cd9f2d2e1e3e30e6686b3dbc23d8bcab875c/weights/more_networks/maze_size_10k/weights.npz",
+    "release_eligible": false,
+    "device": "cpu"
+  },
+  {
+    "id": "wsp-7682",
+    "label": "LoopedWSP 7,682 weights",
+    "task": "maze",
+    "revision": "author-compact-numpy64",
+    "entry": "harness.eval.adapters:CompactMaze7682",
+    "digest": "bd5e87c5a33e0ee8b49b409804042738c3d9640d09acfebd23a1975ad3382044",
+    "source": "https://raw.githubusercontent.com/mbzuai-oryx/LoopedWSP/2752cd9f2d2e1e3e30e6686b3dbc23d8bcab875c/weights/more_networks/maze_size_20k/weights.npz",
+    "release_eligible": false,
+    "device": "cpu"
+  },
+  {
+    "id": "wsp-8876",
+    "label": "LoopedWSP 8,876 weights",
+    "task": "maze",
+    "revision": "author-compact-numpy64",
+    "entry": "harness.eval.adapters:CompactMaze8876",
+    "digest": "4cf6b0e972b43b71729f9446f15d318ed314076f6f73882f196bddc109d56e9a",
+    "source": "https://raw.githubusercontent.com/mbzuai-oryx/LoopedWSP/2752cd9f2d2e1e3e30e6686b3dbc23d8bcab875c/weights/more_networks/maze_size_40k/weights.npz",
+    "release_eligible": false,
+    "device": "cpu"
+  },
+  {
+    "id": "wsp-lcs-12",
+    "label": "LoopedWSP LCS · 12 loops",
+    "task": "clrs-lcs",
+    "revision": "author-12-recurrences",
+    "entry": "harness.eval.clrs:WrittenLCS",
+    "digest": "8b82a38dfecfc5f5ac1b99b04403d83bc42cbf61e6b3efad905d0310c54e40c9",
+    "source": "https://github.com/mbzuai-oryx/LoopedWSP/tree/2752cd9f2d2e1e3e30e6686b3dbc23d8bcab875c/weights/more_networks/clrs_lcs_length",
+    "release_eligible": false,
+    "device": "cpu"
+  },
+  {
+    "id": "wsp-lcs-3",
+    "label": "LoopedWSP LCS · 3 loops",
+    "task": "clrs-lcs",
+    "revision": "capped-3-recurrences",
+    "entry": "harness.eval.clrs:WrittenLCS3",
+    "digest": "8b82a38dfecfc5f5ac1b99b04403d83bc42cbf61e6b3efad905d0310c54e40c9",
+    "source": "https://github.com/mbzuai-oryx/LoopedWSP/tree/2752cd9f2d2e1e3e30e6686b3dbc23d8bcab875c/weights/more_networks/clrs_lcs_length",
     "release_eligible": false,
     "device": "cpu"
   }

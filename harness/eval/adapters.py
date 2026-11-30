@@ -55,10 +55,12 @@ def paper_runner(path, name):
 
 
 class CompactMaze:
+    checkpoint = "maze_size_1k"
+
     def __init__(self):
         root = ARTIFACTS / "LoopedWSP/weights/more_networks"
         self.runner = paper_runner(root/"runner"/"looped.py", "upstream_compact")
-        directory = root/"maze_size_1k"
+        directory = root/self.checkpoint
         self.network = self.runner.load(str(directory))
         self.tokenizer = self.runner.load_tokenizer(str(directory))
 
@@ -69,6 +71,22 @@ class CompactMaze:
         text = "\n".join(grid[i:i+side] for i in range(0,len(grid),side))
         result, info = self.runner.run(self.network, self.tokenizer, text)
         return "".join(line.ljust(side) for line in result.splitlines()), info["R"]
+
+
+class CompactMaze4359(CompactMaze):
+    checkpoint = "maze_size_5k"
+
+
+class CompactMaze4380(CompactMaze):
+    checkpoint = "maze_size_10k"
+
+
+class CompactMaze7682(CompactMaze):
+    checkpoint = "maze_size_20k"
+
+
+class CompactMaze8876(CompactMaze):
+    checkpoint = "maze_size_40k"
 
 
 class WrittenSudoku:

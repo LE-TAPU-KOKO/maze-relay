@@ -5,8 +5,10 @@ import re
 from fastapi import APIRouter, HTTPException, Request
 from pydantic import BaseModel
 
-from .contracts import Case, Edition
+from .contracts import Case, Edition, fingerprint
+from .external import studio_policy
 from .native import registered, serve_case
+from .storage import StudioCapacityError
 from harness.tasks import STATE
 
 
@@ -27,7 +29,17 @@ def routes(operator, identity, access):
     async def authorize(request):
         if not operator(request):
             who = identity(request)
-            await access(who)
+            flags, _ = await access(who)
+            return fingerprint(who), flags
+        return None, None
+
+    async def studio_access(request):
+        who = identity(request)
+        flags, _ = await access(who)
+        try:
+            return fingerprint(who), studio_policy(flags)
+        except ValueError as error:
+            raise HTTPException(503, "Studio policy is unavailable") from error
 
     @router.get("/control")
     async def control(request: Request):
@@ -44,9 +56,31 @@ def routes(operator, identity, access):
 
     @router.get("/editions")
     async def editions(request: Request):
-        await authorize(request)
-        records=await asyncio.to_thread(request.app.eval_store.list)
-        return records if operator(request) else [row for row in records if row["visibility"]=="public"]
+        owner, _ = await authorize(request)
+        return await asyncio.to_thread(request.app.eval_store.list, participant=owner)
+
+    @router.get("/studio")
+    async def studio_status(request: Request):
+        _, policy = await studio_access(request)
+        return {"enabled": policy is not None, "limits": policy.model_dump() if policy else None}
+
+    @router.post("/studio", status_code=201)
+    async def studio_submit(body: Edition, request: Request):
+        owner, policy = await studio_access(request)
+        if policy is None:
+            raise HTTPException(409, "Flagsmith has closed Studio submissions")
+        registry = request.app.eval_registry
+        try:
+            policy.check(body, [registry.models[key] for key in body.models])
+            _, models = await asyncio.to_thread(registry.select, body)
+            store = request.app.eval_store
+            result = await asyncio.to_thread(store.seal, body, models, owner=owner, limits=policy)
+        except StudioCapacityError as error:
+            raise HTTPException(429, str(error), headers={"Retry-After": "5"}) from error
+        except (KeyError, ValueError) as error:
+            detail = str(error) if isinstance(error, ValueError) else "A model is outside the Studio catalog"
+            raise HTTPException(422, detail) from error
+        return {"seal": result, "counts": await asyncio.to_thread(store.counts, result)}
 
     @router.post("/editions", status_code=201)
     async def seal(body: Edition, request: Request):
@@ -61,12 +95,14 @@ def routes(operator, identity, access):
 
     @router.get("/editions/{seal}/cases")
     async def cases(seal: str, request: Request, offset: int = 0):
-        await authorize(request)
+        owner, _ = await authorize(request)
         if not re.fullmatch(r"[a-f0-9]{64}",seal) or offset < 0:
             raise HTTPException(404,"Edition unavailable")
         store = request.app.eval_store
         record = await asyncio.to_thread(store.get,seal)
-        if not record or (record["edition"]["visibility"] != "public" and not operator(request)):
+        can_read = record and (record["edition"]["visibility"] == "public" or owner is None
+                               or await asyncio.to_thread(store.owned, seal, owner))
+        if not can_read:
             raise HTTPException(404,"Edition unavailable")
         from ops.suite import project
         return await asyncio.to_thread(project,store,seal,offset=offset)

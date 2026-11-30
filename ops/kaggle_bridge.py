@@ -18,7 +18,7 @@ from harness.tasks import ROOT
 from .platform import Platform, atomic_json, feature
 
 ROOT_RUNNER = ROOT / "integrations/kaggle/runner.py"
-KAGGLE_SLUG = re.compile(r"[a-zA-Z0-9_-]+/[a-zA-Z0-9_-]+")
+KAGGLE_SLUG = re.compile(r"[a-zA-Z0-9_-]+/[a-z0-9]+(?:-[a-z0-9]+)*")
 MAX_JSON = 48 * 1024 * 1024
 
 
@@ -96,7 +96,7 @@ def write_bundle(packet, directory, *, kernel=None, dataset=None):
     atomic_json(directory / "dataset/packet.json", packet, indent=None)
     if kernel:
         atomic_json(directory / "kernel-metadata.json", {
-            "id": kernel, "title": "Maze Relay evaluation", "code_file": "maze-relay.ipynb",
+            "id": kernel, "title": kernel.split("/")[1].replace("-", " ").title(), "code_file": "maze-relay.ipynb",
             "language": "python", "kernel_type": "notebook", "is_private": True,
             "enable_gpu": False, "enable_internet": False, "dataset_sources": [dataset],
             "competition_sources": [], "kernel_sources": [],

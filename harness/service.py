@@ -102,13 +102,17 @@ async def ingress(request,call_next):
     request.state.started=time.monotonic()
     if request.method=="POST":
         origin=request.headers.get("origin")
-        if origin and origin.split("://",1)[-1] != request.headers.get("host"):
+        public_origin=os.getenv("RELAY_PUBLIC_ORIGIN")
+        if origin and (origin != public_origin if public_origin else origin.split("://",1)[-1] != request.headers.get("host")):
             return JSONResponse({"detail":"Origin mismatch"},403)
         # Accept only bounded, non-chunked request bodies at the public edge.
         length=request.headers.get("content-length","")
         if not length.isdigit() or int(length)>16000:
             return JSONResponse({"detail":"Payload must fit in 16 KB"},413)
-    return await call_next(request)
+    response = await call_next(request)
+    if request.url.path.startswith(("/api/eval/editions", "/api/eval/studio")):
+        response.headers["Cache-Control"] = "private, no-store"
+    return response
 
 
 def signed(text):
@@ -180,7 +184,8 @@ async def join(request:Request, data:Join):
     except HTTPException: raw=secrets.token_hex(12);who="pilot-"+raw
     await access(who)
     response=JSONResponse({"identity":who,"member":True})
-    response.set_cookie("maze_session",raw+"."+signed(raw),httponly=True,samesite="strict",max_age=86400,secure=request.url.scheme=="https")
+    secure = bool(os.getenv("RELAY_PUBLIC_ORIGIN")) or request.url.scheme == "https"
+    response.set_cookie("maze_session",raw+"."+signed(raw),httponly=True,samesite="strict",max_age=86400,secure=secure)
     return response
 
 

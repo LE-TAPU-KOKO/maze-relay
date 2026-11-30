@@ -9,8 +9,9 @@ from .contracts import Edition
 async def evaluate(task, case, model, worker, budget_ms):
     value, reference = task.prepare(case.input, case.expected)
     start = time.monotonic()
+    started_ns = time.perf_counter_ns()
     result = await worker.infer(value, start + budget_ms / 1000)
-    elapsed = (time.monotonic() - start) * 1000
+    elapsed = (time.perf_counter_ns() - started_ns) / 1_000_000
     error = result.get("error")
     if error or elapsed > budget_ms:
         reason = str(error).replace("_", "-") if error else "inference-deadline"

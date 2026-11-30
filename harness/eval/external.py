@@ -2,11 +2,13 @@
 import json
 from typing import Literal
 
+from flagsmith.exceptions import FlagsmithFeatureDoesNotExistError
 from pydantic import ConfigDict, Field
 
-from .contracts import Immutable
+from .contracts import Immutable, Key
 
 KAGGLE_FLAG = "kaggle_eval_rules"
+STUDIO_FLAG = "evaluation_studio"
 KaggleMode = Literal["benchmark", "head-to-head"]
 
 
@@ -23,6 +25,41 @@ class KagglePolicy(Immutable):
 
 
 KAGGLE_DEFAULT = KagglePolicy(modes=["benchmark", "head-to-head"], max_cases=100, max_models=4)
+
+
+class StudioPolicy(Immutable):
+    model_config = ConfigDict(extra="forbid", frozen=True, strict=True)
+
+    models: list[Key] = Field(min_length=2, max_length=24)
+    max_cases: int = Field(ge=1, le=24)
+    max_models: int = Field(ge=2, le=6)
+    max_budget_ms: int = Field(ge=100, le=30000)
+    owner_jobs: int = Field(ge=2, le=144)
+    total_jobs: int = Field(ge=2, le=1024)
+
+    def check(self, edition, models):
+        admitted = (
+            edition.visibility == "private"
+            and len(edition.cases) <= self.max_cases and len(models) <= self.max_models
+            and edition.budget_ms <= self.max_budget_ms
+            and all(model.id in self.models and model.device == "cpu" for model in models)
+        )
+        if not admitted:
+            raise ValueError("The Flagsmith Studio policy does not admit this private edition")
+
+
+STUDIO_DEFAULT = StudioPolicy(models=["kaggle-bfs", "kaggle-astar", "word-nb", "character-centroid"],
+                              max_cases=8, max_models=2, max_budget_ms=2000, owner_jobs=24, total_jobs=128)
+
+
+def studio_policy(flags):
+    try:
+        enabled = flags.is_feature_enabled(STUDIO_FLAG)
+    except FlagsmithFeatureDoesNotExistError:
+        enabled = False
+    if not enabled:
+        return None
+    return StudioPolicy.model_validate_json(flags.get_feature_value(STUDIO_FLAG))
 
 
 def kaggle_policy():

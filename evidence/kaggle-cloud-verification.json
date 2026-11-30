@@ -1,0 +1,34 @@
+{
+  "source": "Kaggle CLI private notebook execution and evaluator-side Flagsmith gate",
+  "external_status": "complete",
+  "runs": {
+    "head-to-head": {
+      "cases": 24,
+      "receipts": 48,
+      "verified": {
+        "kaggle-bfs": 24,
+        "kaggle-astar": 24
+      },
+      "duels": {
+        "both-verified": 24
+      },
+      "private": true,
+      "native_exposures": 0,
+      "packet": "e1bab4dccd7439a160b9c70e92286cfcb65fa23691330b67f598996a64243fcb",
+      "predictions_sha256": "83328039ab270526178282657f7241adad70f433f979f4e1802e2496023c6e64"
+    },
+    "benchmark": {
+      "cases": 24,
+      "receipts": 48,
+      "verified": {
+        "kaggle-bfs": 24,
+        "kaggle-astar": 24
+      },
+      "duels": {},
+      "private": true,
+      "native_exposures": 0,
+      "packet": "6c6b90460f7abac6b61458a21ff72880c87f4d8287b3c724f89f228442802fa3",
+      "predictions_sha256": "e09fa2d1994214860fac6468f108b4483829a49d0f7774ba93521068e0005e1f"
+    }
+  }
+}

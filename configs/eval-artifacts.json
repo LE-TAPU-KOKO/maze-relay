@@ -64,5 +64,11 @@
     "source": "https://codeload.github.com/nilskiKonjIzDunava/fprm/zip/b291252387b2656d7a7bc2719d9317e6d812b283",
     "bytes": 717341,
     "sha256": "f70cc1d1f5e29842c539012d6f3d035e57a67c73cd77a0b881d73e3cb011f573"
+  },
+  {
+    "path": "universal/clrs/test_1.parquet",
+    "source": "https://huggingface.co/datasets/smcleish/CLRS-Text-test/resolve/83205bf85c630749da410e784226364cf4a2d7eb/data/test_1-00000-of-00001.parquet",
+    "bytes": 43781470,
+    "sha256": "7cc96ef25201d7e7dad3b78e8cecdb0775654b85b940a402d5d27b02f5bea5d2"
   }
 ]

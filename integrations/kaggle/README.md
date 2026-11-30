@@ -2,7 +2,7 @@
 
 Use a Kaggle Notebook as an external runner for a Maze Relay benchmark or a two-model faceoff. A release engineer seals the inputs, roster and verifier locally. The notebook runs one callable per model against the shared cases and returns predictions. Maze Relay re-scores the entire matrix using its own verifier, then writes the same evidence format used by Benchmarks and Arena.
 
-[Replay the verified sample](https://maze-relay.vercel.app/workspace/#view=arena&edition=kaggle-maze-baselines) · [Open the scorecard](https://maze-relay.vercel.app/workspace/#view=benchmark&edition=kaggle-maze-baselines) · [Read the SDK gate proof](../../evidence/kaggle-bridge-gate.json)
+[Replay the verified sample](https://maze-relay.vercel.app/workspace/#view=arena&edition=kaggle-maze-baselines) · [Open the scorecard](https://maze-relay.vercel.app/workspace/#view=benchmark&edition=kaggle-maze-baselines) · [Cloud run receipt](../../evidence/kaggle-cloud-verification.json) · [SDK gate proof](../../evidence/kaggle-bridge-gate.json)
 
 ## Run the sample
 
@@ -33,14 +33,16 @@ Use `--mode benchmark` for a wider roster and repeat `--case CASE_ID` when you n
 Pass `--kernel OWNER/NOTEBOOK --dataset OWNER/DATASET` to `prepare` to generate Kaggle CLI metadata. Use new slugs for a new dataset and notebook. After authenticating to Kaggle, run these commands from the evaluator. The dataset create command defaults to private. Keep the packet private and only use material your team can share under its data terms. [Kaggle dataset commands](https://github.com/Kaggle/kaggle-cli/blob/main/docs/datasets.md) · [Kaggle notebook commands](https://github.com/Kaggle/kaggle-cli/blob/main/docs/kernels.md)
 
 ```sh
-kaggle datasets create -p notebook-bundle/dataset
+kaggle datasets create -p notebook-bundle/dataset --keep-tabular
 kaggle kernels push -p notebook-bundle
 kaggle kernels status OWNER/NOTEBOOK
 kaggle kernels output OWNER/NOTEBOOK -p notebook-output
 python -m ops.kaggle_bridge verify notebook-bundle/dataset/packet.json notebook-output/predictions.json --output kaggle-evidence.json
 ```
 
-The generated notebook disables internet access and includes a standard Kaggle dataset mount. If a chosen model needs GPU or weights, configure its notebook accelerator and approved model attachments before running. This integration was verified locally with equivalent notebook execution and a real self-hosted Flagsmith gate. It has not been uploaded to Kaggle.
+The generated notebook disables internet access and includes a standard Kaggle dataset mount. If a chosen model needs GPU or weights, configure its notebook accelerator and approved model attachments before running. The upload uses `--keep-tabular` to preserve the exact packet bytes and filename.
+
+Both modes completed in private Kaggle Notebooks. Each downloaded file contained 48 receipts over 24 shared cases. The evaluator matched the sealed packet and verified both baselines on every case. The public receipt includes the packet digest and downloaded file hash.
 
 ## What each system verifies
 

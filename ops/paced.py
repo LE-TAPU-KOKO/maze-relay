@@ -99,7 +99,7 @@ def main():
     parser.add_argument("--output", help="Sanitized JSON snapshot path")
     args = parser.parse_args()
     if args.action in {"status", "export"}:
-        state = status()
+        state = status(include_windows=args.action=="export")
         if args.action == "export":
             if not args.output:
                 parser.error("provide --output")

@@ -1,0 +1,153 @@
+{
+  "source": "Self-hosted Flagsmith v2 warehouse and independent evaluation ledger",
+  "traffic": "simulated",
+  "warehouse": [
+    {
+      "type": "postgres",
+      "status": "connected"
+    }
+  ],
+  "experiments": {
+    "intent-aa": {
+      "native": {
+        "id": 6,
+        "status": "completed",
+        "decision": "control",
+        "read_at": "2026-11-30T09:14:14.493941+00:00"
+      },
+      "seal": "d762c894671f6ce48e93aa34632327e5daad50f2ed44b7a60780402f5a49724e",
+      "registered_models": {
+        "character-centroid": {
+          "device": "cpu",
+          "digest": "9bfc4c76a14f71fece33e75baa7fcbaec7c525588b5cb8353730cac59c7d8576",
+          "id": "character-centroid",
+          "label": "Character centroid",
+          "ready": true,
+          "release_eligible": true,
+          "revision": "banking77-hashed-1024-v1",
+          "source": "https://huggingface.co/datasets/PolyAI/banking77",
+          "task": "intent"
+        },
+        "word-nb": {
+          "device": "cpu",
+          "digest": "9bfc4c76a14f71fece33e75baa7fcbaec7c525588b5cb8353730cac59c7d8576",
+          "id": "word-nb",
+          "label": "Word Naive Bayes",
+          "ready": true,
+          "release_eligible": true,
+          "revision": "banking77-hashed-1024-v1",
+          "source": "https://huggingface.co/datasets/PolyAI/banking77",
+          "task": "intent"
+        }
+      },
+      "dataset": "https://huggingface.co/datasets/PolyAI/banking77/tree/1846984189f2bc0ac51c6fc3a600fa9e1714e0c6",
+      "verifier": "banking77-label-v1",
+      "budget_ms": 3000,
+      "report": {
+        "id": 6,
+        "study": "intent-aa",
+        "task": "intent",
+        "horizon": 200,
+        "arms": {
+          "control": {
+            "exposures": 94,
+            "verified": 81,
+            "fallback": 13,
+            "p95_ms": 16.0
+          },
+          "candidate": {
+            "exposures": 106,
+            "verified": 85,
+            "fallback": 21,
+            "p95_ms": 0.0
+          }
+        },
+        "counts_reconciled": true,
+        "absolute_gain_pp": -5.98,
+        "bayesian": {
+          "lift": -0.06941532727696241,
+          "ci_low": -0.1858986819314175,
+          "ci_high": 0.047068027377492674,
+          "chance_to_win": 0.12140514298461313
+        },
+        "calibrated": true,
+        "as_of": "2026-11-30T09:00:40.381412Z",
+        "pending_events": 0,
+        "split_check_p": 0.436753489551329,
+        "native_srm_p": null
+      }
+    },
+    "intent-ab": {
+      "native": {
+        "id": 7,
+        "status": "completed",
+        "decision": "control",
+        "read_at": "2026-11-30T09:14:14.493941+00:00"
+      },
+      "seal": "42218526a566b7d349594c31d4a84f6211f5180fc65940a811194f3dc6d237a7",
+      "registered_models": {
+        "character-centroid": {
+          "device": "cpu",
+          "digest": "9bfc4c76a14f71fece33e75baa7fcbaec7c525588b5cb8353730cac59c7d8576",
+          "id": "character-centroid",
+          "label": "Character centroid",
+          "ready": true,
+          "release_eligible": true,
+          "revision": "banking77-hashed-1024-v1",
+          "source": "https://huggingface.co/datasets/PolyAI/banking77",
+          "task": "intent"
+        },
+        "word-nb": {
+          "device": "cpu",
+          "digest": "9bfc4c76a14f71fece33e75baa7fcbaec7c525588b5cb8353730cac59c7d8576",
+          "id": "word-nb",
+          "label": "Word Naive Bayes",
+          "ready": true,
+          "release_eligible": true,
+          "revision": "banking77-hashed-1024-v1",
+          "source": "https://huggingface.co/datasets/PolyAI/banking77",
+          "task": "intent"
+        }
+      },
+      "dataset": "https://huggingface.co/datasets/PolyAI/banking77/tree/1846984189f2bc0ac51c6fc3a600fa9e1714e0c6",
+      "verifier": "banking77-label-v1",
+      "budget_ms": 3000,
+      "report": {
+        "id": 7,
+        "study": "intent-ab",
+        "task": "intent",
+        "horizon": 200,
+        "arms": {
+          "control": {
+            "exposures": 95,
+            "verified": 77,
+            "fallback": 18,
+            "p95_ms": 0.0
+          },
+          "candidate": {
+            "exposures": 105,
+            "verified": 82,
+            "fallback": 23,
+            "p95_ms": 0.0
+          }
+        },
+        "counts_reconciled": true,
+        "absolute_gain_pp": -2.96,
+        "bayesian": {
+          "lift": -0.03648732220160787,
+          "ci_low": -0.17245406663590795,
+          "ci_high": 0.0994794222326922,
+          "chance_to_win": 0.29945603605948634
+        },
+        "calibrated": false,
+        "as_of": "2026-11-30T09:10:48.657361Z",
+        "pending_events": 0,
+        "split_check_p": 0.5246223557223149,
+        "native_srm_p": null
+      }
+    }
+  },
+  "decision": "Keep word Naive Bayes. The candidate interval includes zero.",
+  "timing_note": "The original Windows request timer used a coarse monotonic clock. No latency comparison is inferred.",
+  "disjoint_case_inputs": true
+}

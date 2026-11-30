@@ -8,7 +8,7 @@ from urllib.parse import urlparse
 
 from harness.tasks import STATE
 from harness.arena import DEFAULT_RULE
-from harness.eval.external import KAGGLE_DEFAULT, KAGGLE_FLAG
+from harness.eval.external import KAGGLE_DEFAULT, KAGGLE_FLAG, STUDIO_DEFAULT, STUDIO_FLAG
 from harness.studies import STUDIES, LEGACY
 
 
@@ -140,6 +140,7 @@ def seed():
     feature(ctl,"synthetic_arrivals","enabled",True)
     feature(ctl,"arena_rules",json.dumps(DEFAULT_RULE,separators=(",",":")),True)
     feature(ctl,KAGGLE_FLAG,KAGGLE_DEFAULT.model_dump_json())
+    feature(ctl,STUDIO_FLAG,STUDIO_DEFAULT.model_dump_json())
     for phase, spec in STUDIES.items():
         name,flag,base_model = spec.title,spec.flag,spec.control
         audience = standard

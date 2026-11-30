@@ -4,7 +4,7 @@
 
 The November 30 plans broaden Maze Relay into a model evaluation and controlled release workspace. Work is on `codex/universal-evaluation` from `ffad979`. The original submitted page, film, and promoted Maze experiment remain available. The supplemental workspace is [published on Vercel](https://maze-relay.vercel.app/workspace/).
 
-The user approved the isolated native Banking77 A/A start and its separate A/B start after calibration. The terminal tool rejected the A/A execution twice with “blocked by policy,” including after the explicit approval. Readback showed both drafts at 0%, native IDs 6 and 7, with zero admitted traffic. The blocked mutation requires an available authorized operator path. Read the target and fresh reviewed digest before any future execution. The user did not authorize any Banking77 promotion.
+The earlier Banking77 drafts started successfully in the release-proof follow-up after a fresh reviewed readback. The native A/A and A/B each reconciled 200 requests and closed at control. The serving revision remains word Naive Bayes. [Banking77 proof](../../evidence/banking77-native-release.json)
 
 ## Verified work
 
@@ -33,6 +33,6 @@ The user approved the isolated native Banking77 A/A start and its separate A/B s
 ## Public integration follow-up
 
 - The live and static hero now use the same tilted 3D scene. The committed WebP is a transparent capture of the recorded `maze-553` route from the live Three.js scene with the illustrative dead end. It appears during loading, with reduced motion and without WebGL.
-- The Kaggle bridge uses an input-only notebook bundle and a separate evaluator-side artifact. A scoped self-hosted Flagsmith drill verified the disabled gate, opened it for both head-to-head and benchmark, revoked it during the run, and restored it to disabled. Each mode produced 48 complete receipts across 24 cases. The notebook cells executed locally. Kaggle cloud execution remains available through the documented CLI workflow. [Guide](../../integrations/kaggle/README.md) · [Gate proof](../../evidence/kaggle-bridge-gate.json)
+- The Kaggle bridge uses an input-only notebook bundle and a separate evaluator-side artifact. A scoped self-hosted Flagsmith drill verified the gate and both modes. The follow-up independently repeated both modes on private Kaggle Notebooks. Each cloud run produced 48 verified receipts across 24 cases. [Guide](../../integrations/kaggle/README.md) · [Cloud proof](../../evidence/kaggle-cloud-verification.json)
 - The on-demand catalog has 11 shipped skills, integrations and hooks, with 109 optional pinned upstream skills. A bounded response gate complements the existing 431-to-144-token projection proof. Use `ops.capabilities check` and `ops.job route notebook` for compact readback.
 - The README links directly to the public Vercel workspace and pairs new page screenshots with the original native scorecard and same-boot runtime readback.

@@ -166,3 +166,11 @@ pre { white-space: pre-wrap; overflow-wrap: anywhere; padding: 11px; border: 1px
 .claim-grid h3 { margin:8px 0 0; }
 @media(max-width:620px) { .drill-grid { grid-template-columns: minmax(0,1fr); } }
 @media(max-width:620px) { .policy-rows,.claim-grid { grid-template-columns:minmax(0,1fr); } }
+.trace-result { margin: 12px 0; }
+.trace-grid { display: grid; gap: 2px; max-width: 410px; margin: 0 0 12px; border: 1px solid var(--line); padding: 5px; background: var(--sheet); }
+.trace-grid span { display: grid; place-items: center; aspect-ratio: 1; background: var(--panel); font: clamp(8px,2vw,12px) var(--mono); }
+.trace-grid [data-cell="-1"] { color: var(--muted); }
+.trace-grid [data-cell="0"] { background: #e6eadf; }
+.trace-grid [data-cell="1"] { background: #dcf3a5; }
+.trace-grid [data-cell="2"] { background: #dcedea; }
+.trace-result pre { white-space: pre-wrap; overflow-wrap: anywhere; }

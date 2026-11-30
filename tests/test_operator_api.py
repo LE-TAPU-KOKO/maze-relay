@@ -1,6 +1,7 @@
 import tempfile
 import unittest
 import uuid
+import os
 from pathlib import Path
 from types import SimpleNamespace
 from unittest.mock import AsyncMock, Mock, patch
@@ -9,6 +10,7 @@ from fastapi.testclient import TestClient
 
 from harness import service
 from harness.eval.contracts import Edition
+from harness.eval.external import STUDIO_DEFAULT
 from harness.eval.registry import Registry
 from harness.eval.storage import Ledger as EvaluationLedger
 from harness.store import Ledger
@@ -101,3 +103,69 @@ class OperatorAPI(unittest.TestCase):
         self.assertEqual(data["profiles"]["standard"]["route"],"hrm")
         self.assertEqual(data["profiles"]["shifted"]["route"],"rescue")
         self.sdk.get_experiment_flag.assert_not_called()
+
+    def test_studio_gate_capacity_retry_and_private_ownership(self):
+        store = EvaluationLedger(self.ledger.path.with_name("studio.sqlite3"), dsn="")
+        policy = STUDIO_DEFAULT.model_copy(update={"owner_jobs":2, "total_jobs":4})
+        self.flags.is_feature_enabled.side_effect = lambda key: key == "race_access"
+        self.flags.get_feature_value.return_value = policy.model_dump_json()
+        self.sdk.get_identity_flags.return_value = self.flags
+        path = "/api/eval/studio"
+        body = {"id":"studio-test","title":"Private Studio","task":"maze","verifier":"maze-any-shortest-v1",
+                "budget_ms":1000,"visibility":"private","source":"pipeline test",
+                "models":["kaggle-bfs","kaggle-astar"],"cases":[{"id":"test-board","input":"S  ##   G"}]}
+        with patch.multiple(self.app, create=True, eval_store=store, eval_registry=Registry()):
+            self.assertEqual(self.client.post(path,json=body).status_code,401)
+
+            def become(n):
+                raw = str(n)*24
+                self.client.cookies.set("maze_session", raw+"."+service.signed(raw))
+
+            become(1)
+            self.assertFalse(self.client.get(path).json()["enabled"])
+            self.assertEqual(self.client.post(path,json=body).status_code,409)
+            self.flags.is_feature_enabled.return_value = True
+            self.flags.is_feature_enabled.side_effect = None
+            self.flags.get_feature_value.return_value = "{}"
+            self.assertEqual(self.client.post(path,json=body).status_code,503)
+            self.flags.get_feature_value.return_value = policy.model_dump_json()
+            self.assertEqual(self.client.post(path,json={**body,"visibility":"public"}).status_code,422)
+            created = self.client.post(path,json=body)
+            self.assertEqual(created.status_code,201,created.text)
+            self.assertEqual(created.headers["cache-control"],"private, no-store")
+            first = created.json()["seal"]
+            self.assertEqual(self.client.post(path,json=body).json()["seal"],first)
+            self.assertEqual(self.client.post(path,json={**body,"id":"other-draft"}).status_code,429)
+            cases = "/api/eval/editions/" + first + "/cases"
+            self.assertNotIn("expected",self.client.get(cases).json()["cases"][0])
+            become(2)
+            self.assertEqual(self.client.get(cases).status_code,404)
+            self.assertEqual(self.client.get("/api/eval/editions").json(),[])
+            second = self.client.post(path,json=body)
+            self.assertEqual(second.status_code,201)
+            self.assertNotEqual(second.json()["seal"],first)
+            become(3)
+            self.assertEqual(self.client.post(path,json=body).status_code,429)
+            become(1)
+            for model in body["models"]:
+                ordinal, _, lease = store.claim(first,30,model)
+                self.assertTrue(store.finish(first,ordinal,model,lease,{"verified":True}))
+            accepted = self.client.post(path,json={**body,"id":"next-draft"})
+            self.assertEqual(accepted.status_code,201)
+            self.flags.is_feature_enabled.side_effect = lambda key: key == "race_access"
+            self.assertEqual(self.client.get(cases).status_code,200)
+            self.assertEqual(self.client.post(path,json=body).status_code,409)
+            self.sdk.get_experiment_flag.assert_not_called()
+
+    def test_hosted_join_uses_exact_origin_and_secure_session(self):
+        self.flags.is_feature_enabled.return_value = True
+        self.sdk.get_identity_flags.return_value = self.flags
+        environment = {"RELAY_PUBLIC_ORIGIN":"https://relay.example.com","LOCAL_EVENT":"0","EVENT_INVITE":"fixture"}
+        with patch.dict(os.environ,environment):
+            self.assertEqual(self.client.post("/api/join",headers={"Origin":"http://relay.example.com"},
+                                              json={"invite":"fixture"}).status_code,403)
+            joined = self.client.post("/api/join",headers={"Origin":"https://relay.example.com"},
+                                      json={"invite":"fixture"})
+        self.assertEqual(joined.status_code,200)
+        self.assertIn("Secure",joined.headers["set-cookie"])
+        self.assertIn("HttpOnly",joined.headers["set-cookie"])

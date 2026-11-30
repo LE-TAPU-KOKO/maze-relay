@@ -1,0 +1,17 @@
+services:
+  relay:
+    environment:
+      LOCAL_EVENT: "0"
+      EVENT_INVITE: ${EVENT_INVITE:?set a private participant invitation}
+      RELAY_PUBLIC_ORIGIN: https://${RELAY_PUBLIC_HOST:?set the public relay hostname}
+      DASHBOARD_URL: ""
+      CONTROL_CONSOLE_URL: ""
+  gateway:
+    image: caddy:2.11.9-alpine@sha256:003a97808e781aa9f7e75cc2f43d34d461099031faf5e20faefb9f61126836f0
+    restart: unless-stopped
+    environment:
+      RELAY_PUBLIC_HOST: ${RELAY_PUBLIC_HOST:?set the public relay hostname}
+    ports: ["80:80", "443:443"]
+    volumes: ["./deploy/Caddyfile:/etc/caddy/Caddyfile:ro", "tls:/data", "gateway-config:/config"]
+    depends_on: {relay: {condition: service_healthy}}
+volumes: {tls: {}, gateway-config: {}}

@@ -1,0 +1,20 @@
+{$RELAY_PUBLIC_HOST} {
+	encode zstd gzip
+
+	@management path /api/operator /api/operator/* /api/eval/serve
+	respond @management 404
+
+	@operator_seal {
+		method POST
+		path /api/eval/editions
+	}
+	respond @operator_seal 404
+
+	header {
+		Strict-Transport-Security "max-age=31536000"
+		X-Content-Type-Options "nosniff"
+		Referrer-Policy "strict-origin-when-cross-origin"
+	}
+
+	reverse_proxy relay:8787
+}

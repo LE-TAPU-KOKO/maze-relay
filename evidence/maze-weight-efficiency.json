@@ -1,0 +1,56 @@
+{
+  "seal": "b4b86dd4a1e25976beb1fad77e113dee03b9c9385667c2bc0874c5d7f961bb87",
+  "cases": 6,
+  "budget_ms": 180000,
+  "source": "https://huggingface.co/datasets/sapientinc/maze-30x30-hard-1k/tree/549754de3d67eebe57b6b22c7d226b9412d55b07",
+  "models": {
+    "wsp": {
+      "revision": "full-recurrence-v1",
+      "canonical_exact": 6,
+      "verified": 6,
+      "total": 6,
+      "p95": 2984.0,
+      "median_iterations": 227.0
+    },
+    "wsp-928": {
+      "revision": "author-compact-numpy64",
+      "canonical_exact": 6,
+      "verified": 6,
+      "total": 6,
+      "p95": 91078.0,
+      "median_iterations": 1415.0
+    },
+    "wsp-4359": {
+      "revision": "author-compact-numpy64",
+      "canonical_exact": 6,
+      "verified": 6,
+      "total": 6,
+      "p95": 49141.0,
+      "median_iterations": 465.0
+    },
+    "wsp-4380": {
+      "revision": "author-compact-numpy64",
+      "canonical_exact": 6,
+      "verified": 6,
+      "total": 6,
+      "p95": 49312.0,
+      "median_iterations": 480.0
+    },
+    "wsp-7682": {
+      "revision": "author-compact-numpy64",
+      "canonical_exact": 6,
+      "verified": 6,
+      "total": 6,
+      "p95": 48922.0,
+      "median_iterations": 465.0
+    },
+    "wsp-8876": {
+      "revision": "author-compact-numpy64",
+      "canonical_exact": 6,
+      "verified": 6,
+      "total": 6,
+      "p95": 51625.0,
+      "median_iterations": 500.0
+    }
+  }
+}

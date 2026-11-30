@@ -50,6 +50,18 @@ function Hanoi({ disks, output, progress }) {
 export function Output({kind, input, value, progress=1, accent}) {
   if(kind==="maze") return <Maze grid={input} output={value} progress={progress} accent={accent}/>;
   if(kind==="hanoi") return <Hanoi disks={input} output={value} progress={progress}/>;
+  if(kind==="clrs-lcs") {
+    if(!Array.isArray(value) || !value.length) return <p>No valid trace was returned.</p>;
+    const revealed=Math.round(value.length*progress);
+    return <div className="trace-result">
+      <div className="trace-grid" style={{gridTemplateColumns:`repeat(${value.length},minmax(0,1fr))`}}
+        role="img" aria-label={`Final trace matrix, ${revealed} of ${value.length} rows visible`}>
+        {value.flatMap((row,y)=>row.map((cell,x)=><span key={y*value.length+x} data-cell={y<revealed ? cell : undefined}>
+          {y<revealed && (cell===-1 ? "·" : cell)}</span>))}
+      </div>
+      <details><summary>Open trace prompt</summary><pre>{input}</pre></details>
+    </div>;
+  }
   if(kind==="sudoku") {
     const open=[...input].filter(digit=>digit==="0").length;
     let remaining=Math.round(open*progress);

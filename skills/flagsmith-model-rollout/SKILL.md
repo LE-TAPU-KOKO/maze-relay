@@ -25,6 +25,7 @@ Use the CLI for management and the server SDK for runtime decisions. Work in the
 | Contain an active issue | [Containment](references/safety.md) |
 | Add a needed plugin, skill or hook | [Extensions and hook contract](references/extensions.md) |
 | Hand over a running job | [Workflow table](references/workflows.md) |
+| Run without Maze Relay installed | [Portable CLI workflow](references/portable.md) |
 
 ## Build for controlled activation
 
