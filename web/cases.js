@@ -3,6 +3,7 @@ import { drawBoard } from './board.js';
 const indexURL = '/data/cases/index.json';
 let catalog;
 const cache = new Map();
+const browserRuns = new WeakMap();
 
 async function json(url) {
   if (!cache.has(url)) {
@@ -41,8 +42,14 @@ export async function loadCase(section, edition, position) {
 
 export async function attachCaseBrowser(host, { section, edition, name, safe, onOpen, value }) {
   if (!host) return;
+  const owner = Symbol(edition);
+  browserRuns.set(host, owner);
+  host.hidden = false;
+  host.textContent = 'Loading recorded problems…';
+  const isCurrent = () => host.isConnected && browserRuns.get(host) === owner;
   const entry = await caseSource(section, edition);
-  if (!entry || !host.isConnected) {
+  if (!isCurrent()) return;
+  if (!entry) {
     host.hidden = true;
     return;
   }
@@ -51,8 +58,9 @@ export async function attachCaseBrowser(host, { section, edition, name, safe, on
   let generation = 0;
   async function show() {
     const request = ++generation;
+    host.textContent = 'Loading recorded problems…';
     const records = await entry.page(page);
-    if (generation !== request || !host.isConnected) return;
+    if (generation !== request || !isCurrent()) return;
     host.innerHTML = `<div class="case-toolbar">
       <p>${entry.count} recorded problems · ${page * 32 + 1}–${page * 32 + records.length}</p>
       <div class="actions"><button data-case-page="prev" ${page ? '' : 'disabled'}>Previous</button>
