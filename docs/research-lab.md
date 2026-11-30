@@ -26,7 +26,7 @@ The native warehouse counts and independently recorded schedule reconciled for a
 
 ## Run a registered research experiment
 
-Four native experiments start at 0%. Complete the A/A calibration at control before starting a comparative study. The start plan carries the study workload hash, the 50/50 variant allocation, and the keyed native options. Research submissions must use the registered phase, identity, grid fingerprint and traffic label before the relay can claim an exposure.
+Five native experiments start at 0%. Complete the A/A calibration at control before starting a comparative study. The start plan carries the study workload hash, the 50/50 variant allocation, and the keyed native options. Research submissions must use the registered phase, identity, grid fingerprint and traffic label before the relay can claim an exposure.
 
 ```sh
 docker compose run --rm operator ops.agent catalog

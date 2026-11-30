@@ -12,7 +12,7 @@ docker compose run --rm operator ops.agent inspect --phase aa
 docker compose run --rm operator ops.agent diagnose --phase ab
 ```
 
-A fresh lab has a connected PostgreSQL warehouse, keyed variants and four draft experiments at zero. The diagnosis reads the experiment and warehouse, then evaluates four synthetic profiles on the runtime. It returns the effective route, matched guard reason if one applies, same-boot readback, and the next operator action. The completed local release diagnosis used two CLI reads and four SDK probes in about one second, with zero writes. [Measured diagnosis](../evidence/operator-diagnosis.json)
+A fresh lab has a connected PostgreSQL warehouse, keyed variants and five draft experiments at zero. The diagnosis reads the experiment and warehouse, then evaluates four synthetic profiles on the runtime. It returns the effective route, matched guard reason if one applies, same-boot readback, and the next operator action. The completed local release diagnosis used two CLI reads and four SDK probes in about one second, with zero writes. [Measured diagnosis](../evidence/operator-diagnosis.json)
 
 ## Setup reference
 

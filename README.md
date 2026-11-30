@@ -66,7 +66,7 @@ docker compose ps
 
 Open the [local research lab](http://localhost:8787). In **Run monitor**, join the local session, select a fixture and latency budget, then dispatch inference. Select a request to inspect its Flagsmith identity, traits, assignment and serving outcome. In **1v1 arena**, choose two adapters and a deterministic board seed, start the match, then scrub the verified results.
 
-A fresh lab seeds four native experiment drafts at **0%**. The original studies use the standard audience (`sla_ms >= 1500`). The two research studies also require their registered study trait. `solver_route` has the strict-latency override pointing to HRM. Use the [research lab guide](docs/research-lab.md) to reproduce the new studies.
+A fresh lab seeds five native experiment drafts at **0%**. The original studies use the standard audience (`sla_ms >= 1500`). The three research studies also require their registered study trait. `solver_route` has the strict-latency override pointing to HRM. Use the [research lab guide](docs/research-lab.md) to reproduce the new studies.
 
 The [Flagsmith dashboard](http://localhost:8000) runs on the same machine. The setup container creates a private local operator account, participant, experiment and safety segments, keyed variations, occurrence metrics and a connected PostgreSQL warehouse. To sign into your own dashboard, retrieve your local credentials privately with `docker compose run --rm --no-deps --entrypoint cat operator /operator/login.json`. The relay container has no access to that volume. For nondefault ports, set `FLAGS_PORT` and `RELAY_PORT` before starting. To stop the stack and keep the data, run `docker compose stop`.
 
