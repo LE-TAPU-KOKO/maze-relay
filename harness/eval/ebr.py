@@ -1,4 +1,4 @@
-"""Single-draw deployment profile of the upstream EBR Maze-Hard checkpoint."""
+"""Bounded inference profiles for the upstream EBR checkpoints."""
 from hashlib import file_digest, sha256
 import os
 import sys
@@ -16,6 +16,7 @@ class EBRMaze:
     digest = WEIGHTS
     metadata = SimpleNamespace(seq_len=900,vocab_size=6)
     depth = 16
+    draws = 1
 
     def __init__(self):
         import torch
@@ -57,9 +58,9 @@ class EBRMaze:
     def predict(self,value,tokens,deadline):
         torch = self.torch
         torch.manual_seed(int.from_bytes(sha256(value.encode()).digest()[:4],"big"))
-        data = {"inputs":torch.tensor([tokens],device=self.device),
-                "labels":torch.full((1,len(tokens)),-100,device=self.device,dtype=torch.long),
-                "puzzle_identifiers":torch.zeros(1,device=self.device,dtype=torch.long)}
+        data = {"inputs":torch.tensor([tokens],device=self.device).repeat(self.draws,1),
+                "labels":torch.full((self.draws,len(tokens)),-100,device=self.device,dtype=torch.long),
+                "puzzle_identifiers":torch.zeros(self.draws,device=self.device,dtype=torch.long)}
         with torch.inference_mode():
             carry = self.model.initial_carry(data)
             for segment in range(self.depth):
@@ -68,7 +69,24 @@ class EBRMaze:
                 if segment >= self.train_depth:
                     carry.halted = torch.zeros_like(carry.halted)
                 carry, _, _, output, _ = self.model(carry=carry,batch=data,return_keys={"preds"})
-        return output["preds"][0].tolist()
+            winner = 0 if self.draws == 1 else self.lowest_energy(carry)
+        return output["preds"][winner].tolist()
+
+    def lowest_energy(self, carry):
+        torch = self.torch
+        inner = self.model.model.inner
+        level = inner.level
+        normalized = level.normalize_descent_state(carry.inner_carry.z)
+        embedded = inner.input_embeddings(carry.current_data["inputs"])
+        energy = level.energy(normalized,embedded,inner.cos_sin()).float().reshape(self.draws,-1).sum(1)
+        if not bool(torch.isfinite(energy).all()):
+            raise ValueError("EBR returned a non-finite energy")
+        return int(energy.argmin())
+
+
+class EBRMazeFive(EBRMaze):
+    """Five batched starts. The checkpoint's energy selects the output."""
+    draws = 5
 
 
 class EBRSudoku(EBRMaze):

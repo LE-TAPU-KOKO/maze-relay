@@ -19,6 +19,9 @@ The user approved the isolated native Banking77 A/A start and its separate A/B s
 - The full sealed Maze-Hard test split completed 2,000 runs across two models. LoopedWSP was 1,000/1,000 verified and canonical. HRM was 815/1,000 verified and 743/1,000 canonical. The 30-second request budget and CPU/CUDA concurrency configuration are documented in the workspace guide.
 - The 50-case FPRM comparison qualified the official Maze-Hard weights at 64 and 256 iterations. Each cap verified 45 and matched 44 canonical answers. Median iterations were 64 and 114. The pinned source, config and checkpoint are available through the research asset profile. The 35,000-iteration multi-restart protocol remains a distinct workload.
 - The opt-in console profile booted on isolated loopback port 8999. Reviewer and operator browser sessions independently previewed the real Banking77 A/A draft in the local Windows smoke console. All live checks were read-only. Tests enforce exact origin, reviewer permissions, and rejection of a stale digest.
+- All workspace routes use the same light palette. The public root opens Explore and passes legacy hashes through to the new workspace. Original paired results, per-study receipt pages, paper probes, live Arena and request dispatch are available in the unified UI.
+- A separate isolated live drill changed native `arena_rules` from enabled to disabled and back. The SDK readback and live Arena gate agreed on the same process boot. A weighted request used verified fallback and the restored Arena completed a two-model match. The [published receipt](../../web/data/eval/arena-hot-swap.json) omits private identities.
+- The EBR restart comparison completed 100 receipts. One start verified 49 of 50. The lowest-energy selection from five starts verified 48 of 50. Both matched 47 canonical answers under the per-input seeded 16-segment protocol.
 
 ## Continue from here
 

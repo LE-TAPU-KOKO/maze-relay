@@ -88,8 +88,8 @@ export function Playback({ children, duration = 3.8 }) {
 
 export function Tube({ percentage }) {
   return <svg className="tube" viewBox="0 0 220 6" aria-hidden="true">
-    <rect x="0" y="0" width="220" height="6" rx="3" fill="#344640"/>
+    <rect x="0" y="0" width="220" height="6" rx="3" fill="#d7e1d8"/>
     <motion.rect x="0" y="0" initial={{width:0}} animate={{width:Math.max(0,Math.min(percentage,1))*220}}
-      height="6" rx="3" fill="#d3fa85" />
+      height="6" rx="3" fill="#639344" />
   </svg>;
 }

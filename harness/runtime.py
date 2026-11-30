@@ -18,7 +18,7 @@ class Worker:
     async def start(self):
         if self.process and self.process.returncode is None:
             return
-        interpreter = {"hrm": "HRM_PYTHON", "ebr-maze": "EBR_PYTHON", "ebr-sudoku": "EBR_PYTHON",
+        interpreter = {"hrm": "HRM_PYTHON", "ebr-maze": "EBR_PYTHON", "ebr-sudoku": "EBR_PYTHON", "ebr-maze-five": "EBR_PYTHON",
                        "wsp-sudoku": "WSP_PYTHON", "trm-alpha": "TRM_PYTHON",
                        "fprm-64": "FPRM_PYTHON", "fprm-256": "FPRM_PYTHON"}.get(self.key)
         python = os.getenv(interpreter, sys.executable) if interpreter else sys.executable

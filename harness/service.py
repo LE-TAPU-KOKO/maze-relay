@@ -14,7 +14,7 @@ from typing import Literal
 
 import httpx
 from fastapi import FastAPI, HTTPException, Request
-from fastapi.responses import JSONResponse, StreamingResponse
+from fastapi.responses import JSONResponse, RedirectResponse, StreamingResponse
 from fastapi.staticfiles import StaticFiles
 from flagsmith import EventProcessorConfig, Flagsmith
 from pydantic import BaseModel, Field
@@ -192,7 +192,8 @@ def runtime_config(request:Request):
     except HTTPException:
         session_present=False
     return JSONResponse({"execution":"relay","session_present":session_present,
-                         "control_console":os.getenv("CONTROL_CONSOLE_URL") or None},
+                         "control_console":os.getenv("CONTROL_CONSOLE_URL") or None,
+                         "flagsmith_dashboard":os.getenv("DASHBOARD_URL") or None},
                         headers={"Cache-Control":"private, no-store"})
 
 
@@ -261,6 +262,10 @@ async def explain_routing(request:Request,traffic:Literal["clean","shifted"]="cl
         raise HTTPException(422,"SLA must be 100–120000 milliseconds")
     who=f"ops-policy-{phase}-{traffic}-{sla_ms}"
     flags,traits,reason=await resolve_policy(who,traffic,sla_ms,time.monotonic()+3,study=None if phase in LEGACY else phase)
+    return route_preview(flags,traits,reason,phase,traffic,sla_ms)
+
+
+def route_preview(flags,traits,reason,phase,traffic,sla_ms):
     if reason:
         return {"boot":app.boot,"route":"rescue","reason":reason,"traffic":traffic,"sla_ms":sla_ms}
     try:
@@ -272,6 +277,21 @@ async def explain_routing(request:Request,traffic:Literal["clean","shifted"]="cl
     return {"boot":app.boot,"route":route or "rescue","variant":variant,
             "reason":"flagsmith_route" if route else "unknown_or_disabled_route",
             "traffic":traits["traffic"],"sla_ms":traits["sla_ms"]}
+
+
+@app.get("/api/runtime/policy")
+async def runtime_policy(request:Request):
+    """Compare allowlisted traits using passive SDK reads on stable probe identities."""
+    who=identity(request)
+    deadline=time.monotonic()+3
+    profiles=(("standard","clean",20000),("strict","clean",1499),("shifted","shifted",20000))
+    resolved=await asyncio.gather(*(resolve_policy(f"{who}-preview-{key}",traffic,sla,deadline)
+                                   for key,traffic,sla in profiles))
+    lanes={key:route_preview(*decision,"ab",traffic,sla) for (key,traffic,sla),decision in zip(profiles,resolved)}
+    flags,_,blocked=resolved[0]
+    arena=arena_policy(flags,app.shadow) if not blocked else None
+    return JSONResponse({"boot":app.boot,"checked_at":time.time(),"flag":STUDIES["ab"].flag,
+                         "profiles":lanes,"arena":arena},headers={"Cache-Control":"private, no-store"})
 
 
 @app.get("/api/evaluation")
@@ -542,4 +562,9 @@ def evidence():
     return report
 
 app.include_router(eval_routes(is_operator, identity, access))
+@app.get("/",include_in_schema=False)
+def workspace_home():
+    return RedirectResponse("/workspace/")
+
+
 app.mount("/",StaticFiles(directory=ROOT/"web",html=True),name="console")

@@ -2,13 +2,17 @@
 
 Maze Relay is a model faceoff and release lab built on Flagsmith. Compare two deployed runtimes on the same input, rank complete benchmark editions, then run a randomized rollout with verified outcomes and per-segment safety policies. The independent verifier checks the returned path against an optimal solution.
 
-[Open the evaluation workspace](https://maze-relay.vercel.app/workspace/) · [Original lab](https://maze-relay.vercel.app/) · [Workspace guide](docs/universal-workspace.md) · [Operator runbook](docs/operations.md) · [Agent Skill](skills/flagsmith-model-rollout/SKILL.md)
+[Open the evaluation workspace](https://maze-relay.vercel.app/) · [Workspace guide](docs/universal-workspace.md) · [Operator runbook](docs/operations.md) · [Agent Skill](skills/flagsmith-model-rollout/SKILL.md)
 
 The workspace evaluates multiple tasks with one sealed case and model contract. Compare Maze-Hard checkpoints, replay Banking77 intent predictions, or inspect legal Hanoi moves. The Flagsmith Control Room connects each native experiment to the warehouse, its Bayesian scorecard, and its safety evidence. The original Maze release includes an interactive archive of all 800 recorded inputs, paths, and outcomes.
 
 On **Explore**, scroll the transparent Three.js terrain to trace a dead end and reveal the recorded LoopedWSP route. The verified route links to its exact benchmark case. Open the [FPRM compute comparison](https://maze-relay.vercel.app/workspace/#view=benchmark&edition=maze-fixed-compute) to compare the 64- and 256-iteration caps on the same 50 held-out mazes. Both verified 45 and matched 44 canonical answers. The longer cap increased median iterations from 64 to 114 in that sample. The [workspace guide](docs/universal-workspace.md) covers the sealed research protocol and optional reviewer/operator browser console.
 
 The [complete Maze-Hard edition](https://maze-relay.vercel.app/workspace/#view=benchmark&edition=maze-full-holdout) contains **2,000 case receipts**. On the 1,000-case split, LoopedWSP verified and matched the canonical answer on all 1,000 mazes. HRM returned 815 verified shortest paths, including 743 canonical matches. Both models used a 30-second per-request budget.
+
+The [EBR comparison](https://maze-relay.vercel.app/workspace/#view=benchmark&edition=maze-ebr-breadth) measured **49/50 verified** with one start and **48/50** when the model selected its lowest-energy result from five starts. Both matched 47 canonical answers. The [Routing Lab](https://maze-relay.vercel.app/workspace/#view=control) shows native route, fallback, and match policy across standard, strict-latency, and shifted-input profiles. On a self-hosted relay it compares live SDK readbacks and keeps changes visible within the same boot.
+
+In the [isolated Arena drill](web/data/eval/arena-hot-swap.json), disabling the native `arena_rules` flag closed matches on the current relay. Restoring it reopened the same process. A weighted request used verified fallback, and the reopened Arena returned a two-model match. The Control Room replays these three policy readbacks.
 
 [Watch the 2:50 universal workspace film](https://maze-relay.vercel.app/media/maze-relay-universal-launch.mp4) · [Captions](evidence/universal-launch.vtt)
 

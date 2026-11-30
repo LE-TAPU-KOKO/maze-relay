@@ -5,7 +5,7 @@ import { Maze, Playback } from "./visuals.jsx";
 
 const models = {hrm:"Sapient HRM",wsp:"LoopedWSP",rescue:"Independent fallback"};
 
-export function ReceiptLedger() {
+export function ReceiptLedger({study}) {
   const [archive,setArchive] = useState(null);
   const [page,setPage] = useState(0);
   const [rows,setRows] = useState([]);
@@ -13,10 +13,10 @@ export function ReceiptLedger() {
   const [error,setError] = useState("");
   useEffect(() => {
     let current = true;
-    read("/data/cases/index.json").then(data => { if (current) setArchive(data.studies.ab); })
+    read("/data/cases/index.json").then(data => { if (current) setArchive(data.studies[study]); })
       .catch(failure => { if (current) setError(failure.message); });
     return () => { current = false; };
-  },[]);
+  },[study]);
   const filename = archive?.pages[page];
   useEffect(() => {
     if (!filename) return;
@@ -32,10 +32,11 @@ export function ReceiptLedger() {
     return () => { current = false; };
   },[filename]);
   const item = rows.find(row => row.puzzle === selected);
+  if (!archive && !error) return null;
   return <section className="card receipt-ledger" aria-busy={!!filename && !rows.length && !error}>
-    <div className="section-head"><div><h2>Release request archive</h2>
+    <div className="section-head"><div><h2>Recorded study requests</h2>
       <p>Compare the actual assignment and serving result across {archive?.count ?? "the published"} simulated requests.</p></div>
-      <span className="status">Recorded A/B</span></div>
+      <span className="status">{describe(study)}</span></div>
     {error && <p className="notice" role="status">{error}</p>}
     {archive && <div className="drill-grid">
       <div>

@@ -1,0 +1,47 @@
+{
+  "flag": "arena_rules",
+  "source": "Isolated self-hosted Flagsmith and relay readback",
+  "same_boot": true,
+  "states": [
+    {
+      "stage": "before",
+      "checked_at": 1796025100.7402139,
+      "arena": {
+        "models": [
+          "hrm",
+          "wsp",
+          "wsp128"
+        ],
+        "budget_ms": 20000
+      }
+    },
+    {
+      "stage": "closed",
+      "checked_at": 1796025107.60631,
+      "arena": null
+    },
+    {
+      "stage": "restored",
+      "checked_at": 1796025112.6901474,
+      "arena": {
+        "models": [
+          "hrm",
+          "wsp",
+          "wsp128"
+        ],
+        "budget_ms": 20000
+      }
+    }
+  ],
+  "request": {
+    "mode": "serve",
+    "served": "rescue",
+    "reason": "weighted_terrain",
+    "enrolled": false
+  },
+  "match": {
+    "mode": "arena",
+    "reason": "arena_complete",
+    "enrolled": false
+  }
+}

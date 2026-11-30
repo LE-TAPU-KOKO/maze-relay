@@ -5,13 +5,26 @@ import { datasets, describe, millis, percent, read, scoreRows } from "./data.js"
 import { Output, Playback, Tube } from "./visuals.jsx";
 import { ReceiptLedger } from "./receipt-ledger.jsx";
 import { Explore } from "./explore.jsx";
+import { LiveRequests, RoutingLab } from "./runtime-lab.jsx";
+import { Research } from "./research.jsx";
 import "./style.css";
 
 const NAV = [
   ["explore","Explore"],["studio","Task Studio"],["benchmark","Benchmarks"],["arena","Arena"],
-  ["monitor","Run Monitor"],["control","Flagsmith Control"]
+  ["monitor","Run Monitor"],["control","Flagsmith Control"],["research","Research"]
 ];
-const params = () => new URLSearchParams(location.hash.slice(1));
+const legacy={overview:"explore",monitor:"monitor",history:"monitor",arena:"arena",experiments:"control",experiment:"control",evaluation:"benchmark",research:"research"};
+const params = () => {
+  const hash=location.hash.slice(1);
+  if(hash.includes("=")) return new URLSearchParams(hash);
+  const [target,selection,position]=hash.split("/");
+  const view=legacy[target] ?? "explore";
+  const next=new URLSearchParams({view});
+  if(selection && ["benchmark","arena"].includes(view)) next.set("edition",selection);
+  if(view==="arena" && /^\d+$/.test(position ?? "")) next.set("case","case-"+position);
+  if(view==="control" && selection) next.set("study",selection);
+  return next;
+};
 const go = (page, edition, selected, offset=0) => {
   const next = new URLSearchParams({view:page});
   if (edition) next.set("edition",edition);
@@ -55,14 +68,14 @@ function JoinRelay({onJoin}) {
     finally {setBusy(false);}
   }
   return <form className="card relay-join" onSubmit={enter}>
-    <div><h2>Local evaluations</h2><p>Join the relay to open its sealed editions.</p></div>
+    <div><h2>Join the local relay</h2><p>Open local editions, run inference and inspect live routing.</p></div>
     <label>Invitation, if configured<input name="invite" type="password" maxLength="180" autoComplete="off"/></label>
     <button type="submit" disabled={busy}>{busy ? "Joining…" : "Join relay"}</button>
     {status && <p role="status">{status}</p>}
   </form>;
 }
 
-function Workspace({kind,edition,id,editions,pageOffset}) {
+function Workspace({kind,edition,id,editions,pageOffset,live}) {
   const selected = editions.find(item => item.id===edition) ?? editions[0];
   const size=20;
   const requestedOffset=/^\d{1,4}$/.test(pageOffset ?? "") ? size*Math.floor(Number(pageOffset)/size) : 0;
@@ -94,14 +107,15 @@ function Workspace({kind,edition,id,editions,pageOffset}) {
       <label className="select">Edition<select aria-label="Benchmark edition" value={selected.id}
         onChange={event => go(kind,event.target.value)}>{editions.map(item=><option key={item.id} value={item.id}>{item.name}</option>)}</select></label>
     </PageHead>
-    {error && <div className="notice" role="status">{error} Published legacy cases are available in the <a href="/#evaluation">archive</a>.</div>}
+    {error && <div className="notice" role="status">{error} Choose another published edition above.</div>}
+    {kind==="arena" && live}
     {!data && !error && <p role="status">Loading sealed edition…</p>}
     {data && <LayoutGroup>
       {kind==="benchmark" && <section className="card leaderboard">
         <div className="section-head"><div><h2>{selected.name}</h2><p>{data.total} shared inputs · {data.counts.complete ?? 0} completed model runs</p></div>
           <a href={reportPath}>Evidence JSON ↗</a></div>
         <div className="scroll"><table aria-label="Benchmark model scores"><thead><tr><th scope="col">Model revision</th><th scope="col">Verified</th>{canonical && <th scope="col">Canonical exact</th>}
-          {measuresIterations && <th scope="col">Median iterations</th>}<th scope="col">Request p95</th><th scope="col">Source</th></tr></thead>
+          {measuresIterations && <th scope="col">Median iterations</th>}<th scope="col">{selected.timing ?? "Request p95"}</th><th scope="col">Source</th></tr></thead>
         <tbody>{scores.map(row=><motion.tr layout key={row.id}><td><b>{row.label}</b><small>{row.revision}</small></td>
           <td><div className="score"><b>{row.verified} / {row.total}</b><Tube percentage={row.total ? row.verified/row.total : 0}/></div></td>
           {canonical && <td>{row.canonical_exact===undefined ? "—" : row.canonical_exact+" / "+row.total}</td>}
@@ -193,9 +207,9 @@ function useControl() {
   return state;
 }
 
-function Control({consoleUrl}) {
+function Control({consoleUrl,initialStudy,routing}) {
   const {data,live}=useControl();
-  const [selected,pick]=useState(null);
+  const [selected,pick]=useState(initialStudy || "ab");
   const item=data?.studies.find(row=>row.key===selected) ?? data?.studies[0];
   const last = data?.captured_at ? new Date(data.captured_at) : null;
   const stale=live && last && Date.now()-last.getTime()>120000;
@@ -204,6 +218,7 @@ function Control({consoleUrl}) {
   return <><PageHead kicker="NATIVE FLAGSMITH CONTROL" title="Control Room" copy="Follow the native flag, cohort, exposure, and measurement at each step of the release.">
       <span className={"status "+(live && !stale ? "green" : "amber")}>{live ? (stale?"Stale relay projection":"Live relay projection"):"Published snapshot"}</span>
       {consoleUrl && <a href={consoleUrl}>Open operator console ↗</a>}</PageHead>
+    {routing}
     {!data && <div className="notice">No native projection is available yet. The operator can publish one with <code>python -m ops.control</code>.</div>}
     {data && <><div className="control-status"><div><small>Warehouse</small><b>{data.warehouse.map(entry=>entry.status).join(", ")}</b></div>
       <div><small>Native studies</small><b>{data.studies.length}</b></div><div><small>Last readback</small><b>{last?.toLocaleTimeString()}</b></div></div>
@@ -221,7 +236,7 @@ function Control({consoleUrl}) {
         <div className="control-summary"><span>Chance to win <b>{percent(item.report?.bayesian?.chance_to_win)}</b></span>
         <span>Relative lift interval <b>{percent(item.report?.bayesian?.ci_low)} – {percent(item.report?.bayesian?.ci_high)}</b></span></div>
         <p>Operator writes use a fresh reviewed digest in the Flagsmith CLI. The public dashboard displays the native readback.</p>
-      </motion.section>}</div>{data.guardrails && <GuardrailDrill drill={data.guardrails}/>}{item?.key==="ab" && <ReceiptLedger/>}</>}
+      </motion.section>}</div>{data.guardrails && <GuardrailDrill drill={data.guardrails}/>}{item && <ReceiptLedger key={item.key} study={item.key}/>}</>}
   </>;
 }
 
@@ -244,7 +259,7 @@ function GuardrailDrill({drill}) {
   </section>;
 }
 
-function Monitor() {
+function Monitor({liveRequests}) {
   const catalog = useReport("/data/research.json").data;
   const [live,set]=useState(null);
   useEffect(()=>{
@@ -262,6 +277,7 @@ function Monitor() {
   const arrivals=activeLive ? live : catalog?.arrivals;
   const clock=value=>value ? new Date(value*1000).toLocaleTimeString() : "—";
   return <><PageHead kicker="SERVING OPERATIONS" title="Run Monitor" copy="Inspect paced request arrivals, effective routing and results. Each line is an observed or scheduled receipt."/>
+    {liveRequests}
     <section className="card"><div className="section-head"><h2>Simulated participant traffic</h2>
       <span className="status">{activeLive ? "Relay connected":"Published snapshot"}</span></div>
       {arrivals && <div className="control-status"><div><small>Accepted</small><b>{arrivals.counts?.accepted ?? 0}</b></div>
@@ -269,7 +285,6 @@ function Monitor() {
       <div className="scroll"><table><thead><tr><th>Window</th><th>Scheduled</th><th>Observed</th><th>Case</th><th>Assigned</th><th>Verdict</th><th>Latency</th></tr></thead>
       <tbody>{arrivals?.recent?.map(row=><motion.tr layout key={row.position}><td>{row.position+1}</td><td>{clock(row.due)}</td><td>{clock(row.arrived_at)}</td><td>{row.puzzle ?? "—"}</td><td>{row.assigned ?? "—"}</td>
         <td>{describe(row.reason ?? row.state)}</td><td>{millis(row.ms)}</td></motion.tr>)}</tbody></table></div>
-      <p><a href="/#monitor">Open the legacy live request inspector ↗</a></p>
     </section></>;
 }
 
@@ -278,6 +293,8 @@ function App() {
   const [joined,setJoined]=useState(false);
   const runtime=useReport("/runtime.json").data;
   const participant=joined || runtime?.session_present;
+  const isRelay=runtime?.execution==="relay";
+  const join=<JoinRelay onJoin={()=>setJoined(true)}/>;
   const local=useReport(runtime?.execution==="relay" && participant ? "/api/eval/editions" : null, 15000).data;
   const editions=[...datasets,...(local ?? []).map(item=>({id:`local-${item.seal}`,seal:item.seal,name:item.title,kind:item.task,
     detail:`Local ledger · ${item.verifier}`,tag:"SELF-HOSTED EDITION"}))];
@@ -289,16 +306,20 @@ function App() {
   return <MotionConfig reducedMotion="user"><a className="skip" href="#main" onClick={event=>{
     event.preventDefault();document.getElementById("main").focus();
   }}>Skip to content</a>
-    <header className={page==="explore" ? "topline explore-nav" : "topline"}><a className="brand" href="#view=explore"><img src="/mark.svg" width="28" height="28" alt=""/> Maze Relay</a>
+    <header className="topline explore-nav"><a className="brand" href="#view=explore"><img src="/mark.svg" width="28" height="28" alt=""/> Maze Relay</a>
       <nav aria-label="Workspace">{NAV.map(([key,label])=><a key={key} href={`#view=${key}`} aria-current={page===key?"page":undefined}>
-        {label}{page===key && <motion.span className="navmark" layoutId="navmark"/>}</a>)}</nav><a href="/#overview" className="archive">Archive ↗</a>
+        {label}{page===key && <motion.span className="navmark" layoutId="navmark"/>}</a>)}</nav><a href="#view=control" className="workspace-source">{isRelay ? "Self-hosted" : "Published evidence"}</a>
     </header><main id="main" tabIndex={-1}><AnimatePresence mode="wait" initial={false}>
       <motion.div key={page} className="route" initial={{opacity:0,y:11}} animate={{opacity:1,y:0}} exit={{opacity:0,y:-5}} transition={{duration:.22}}>
       {page==="explore" && <Explore editions={editions} replay={replay} navigate={go}>
-        {runtime?.execution==="relay" && !participant && <JoinRelay onJoin={()=>setJoined(true)}/>}
+        {isRelay && !participant && join}
       </Explore>}
-      {page==="studio" && <Studio/>}{page==="control" && <Control consoleUrl={runtime?.control_console}/>}{page==="monitor" && <Monitor/>}
-      {["arena","benchmark"].includes(page) && <Workspace kind={page} edition={route.get("edition")} id={route.get("case")} editions={editions} pageOffset={route.get("offset")}/>}
+      {page==="studio" && <Studio/>}{page==="research" && <Research/>}
+      {page==="control" && <Control key={route.get("study")} consoleUrl={runtime?.control_console} initialStudy={route.get("study")}
+        routing={<RoutingLab available={isRelay} participant={participant} consoleUrl={runtime?.control_console} dashboardUrl={runtime?.flagsmith_dashboard} join={join}/>}/>}
+      {page==="monitor" && <Monitor liveRequests={isRelay && <LiveRequests participant={participant} join={join}/>}/>}
+      {["arena","benchmark"].includes(page) && <Workspace kind={page} edition={route.get("edition")} id={route.get("case")} editions={editions}
+        pageOffset={route.get("offset")} live={isRelay && <LiveRequests arena participant={participant} join={join}/>}/>}
       </motion.div></AnimatePresence>
     </main><footer className="site-foot"><span>Maze Relay · Evaluation and rollout</span><a href="https://github.com/LE-TAPU-KOKO/maze-relay">Source ↗</a></footer></MotionConfig>;
 }

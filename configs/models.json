@@ -141,5 +141,16 @@
     "source": "https://huggingface.co/fixed-point-reasoners/fprm",
     "release_eligible": false,
     "device": "cpu"
+  },
+  {
+    "id": "ebr-maze-five",
+    "label": "Energy-Based Reasoner / five starts",
+    "task": "maze",
+    "revision": "five-draw-min-energy-16-segments",
+    "entry": "harness.eval.ebr:EBRMazeFive",
+    "digest": "812d1092870f30a7becc169a3526ec43b0c48a532107f69cd3cca2c8feb87cde",
+    "source": "https://github.com/wwillchen/ebr",
+    "release_eligible": false,
+    "device": "cpu"
   }
 ]

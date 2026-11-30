@@ -83,3 +83,21 @@ class OperatorAPI(unittest.TestCase):
                 self.assertEqual(self.client.get(path).status_code,404)
             self.assertEqual(self.client.post("/api/eval/serve",json={"study":"intent-aa","case":"qa-case"}).status_code,403)
             self.sdk.get_experiment_flag.assert_not_called()
+
+    def test_runtime_probes_use_distinct_traits_without_experiments(self):
+        self.assertEqual(self.client.get("/api/runtime/policy").status_code,401)
+        raw="a"*24
+        self.client.cookies.set("maze_session",raw+"."+service.signed(raw))
+        async def lookup(identity,traffic,sla,deadline):
+            self.assertTrue(identity.endswith(("-preview-standard","-preview-strict","-preview-shifted")))
+            return self.flags,{"traffic":traffic,"sla_ms":sla},"segment_override" if traffic=="shifted" else None
+        with patch.object(service,"resolve_policy",side_effect=lookup) as resolve:
+            response=self.client.get("/api/runtime/policy")
+        self.assertEqual(response.status_code,200)
+        self.assertEqual(resolve.call_count,3)
+        self.assertEqual(response.headers["cache-control"],"private, no-store")
+        data=response.json()
+        self.assertEqual(data["profiles"]["strict"]["sla_ms"],1499)
+        self.assertEqual(data["profiles"]["standard"]["route"],"hrm")
+        self.assertEqual(data["profiles"]["shifted"]["route"],"rescue")
+        self.sdk.get_experiment_flag.assert_not_called()

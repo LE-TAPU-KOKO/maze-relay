@@ -1,6 +1,6 @@
 # Universal evaluation workspace
 
-[Open the workspace](https://maze-relay.vercel.app/workspace/) · [Original release archive](https://maze-relay.vercel.app/) · [Release and recovery runbook](operations.md)
+[Open the workspace](https://maze-relay.vercel.app/) · [Release and recovery runbook](operations.md)
 
 Model release teams need to find the candidate's exact failure cases and decide which cohorts can safely use it. Benchmarks send the same case to every selected checkpoint. Serving studies send each eligible request to the one model assigned by Flagsmith, then record verified outcomes and fallbacks independently.
 
@@ -9,9 +9,10 @@ Model release teams need to find the candidate's exact failure cases and decide 
 | Explore | Scroll a transparent React Three Fiber reconstruction of the recorded LoopedWSP run on `maze-553`. The lime route links to its receipt. The coral branch illustrates a real dead end in the same board. Reduced motion or unavailable WebGL keeps the verified 2D replay. |
 | Task Studio | Edit a manifest and export it to the CLI for authoritative validation and sealing. |
 | Benchmarks | Browse case receipts and compare revisions on shared inputs. |
-| Arena | Replay two recorded outputs on the same timeline. The local live Arena is in the original lab. |
-| Run Monitor | Follow observed and scheduled receipts from the simulated traffic dispatcher. |
-| Flagsmith Control | Check native experiment state, warehouse and Bayesian results. Browse the original 800 release cases and replay the segment containment drill. |
+| Arena | Replay two recorded outputs on the same timeline or run a live match with the current Flagsmith roster and time budget. |
+| Run Monitor | Submit a fixture or custom board on the relay and inspect the assigned model, actual serving result, and shadow. Follow receipts and simulated arrival windows. |
+| Flagsmith Control | Compare live cohort routing, browse native scorecards and study receipts, and replay the segment containment drill. |
+| Research | Search recorded paper claims and open the actual scale probes, full holdout and compute comparisons. |
 
 ## Start the self-hosted stack
 
@@ -47,6 +48,7 @@ To add a task, register its worker and verifier entry points using the [registry
 | Sudoku-Extreme | LoopedWSP and official EBR each verified 2/2 held-out boards within the 180-second budget |
 | FPRM compute comparison | LoopedWSP 50/50 · alphaXiv TRM 46/50 · official FPRM at 64 and 256 iterations each 45/50 |
 | Maze-Hard full test split | LoopedWSP 1,000/1,000 · Sapient HRM 815/1,000. Canonical matches were 1,000 and 743 respectively. |
+| EBR restart selection | One start 49/50 · lowest-energy result of five starts 48/50. Each matched 47 canonical answers. |
 
 The full test split uses a 30-second budget per inference across six CPU lanes for LoopedWSP and up to four CUDA lanes for HRM. Treat request latency as an observation of that local setup. The other editions are diagnostic samples. The original matrix used NumPy CPUs for the two written weights and CUDA for HRM and EBR. Both recursive baselines used CUDA. Maze-Hard EBR uses one draw with 16 segments. The upstream evaluation uses five draws. TRM comes from the pinned [alphaXiv reproduction artifact](https://huggingface.co/alphaXiv/trm-model-maze). The [research plan](plans/2026-11-30-loopedwsp-experiment-program.md) tracks the wider protocols and remaining sweep conditions.
 
@@ -64,11 +66,17 @@ python -m ops.maze_protocol report EDITION_SEAL --output compute-summary.json
 
 The FPRM edition uses the [official source](https://github.com/nilskiKonjIzDunava/fprm) and [Maze-Hard checkpoint](https://huggingface.co/fixed-point-reasoners/fprm). The measured profiles use a single deterministic restart and two bounded iteration caps. The upstream scaling result uses a cap of 35,000 iterations and multiple restart seeds. Use `--count 1000 --models wsp hrm` to seal the complete Maze-Hard test split. After `ops.suite seal`, run `ops.suite execute EDITION_SEAL --model wsp --lanes 6` and a separate HRM lane if the hardware permits. Model-scoped leases let interrupted workers resume safely. For a dedicated accelerator worker, give its environment a TLS-protected `EVAL_DATABASE_URL`, the pinned source and model mount, and the matching CUDA runtime. Management credentials stay with the console.
 
+EBR restart selection uses the [authors’ model energy](https://github.com/wwillchen/ebr) to pick an output before independent scoring. Both profiles ran for 16 segments. The sealed 50-case sample uses a stable per-input seed and its own single-request batches. The upstream 1,000-case experiment uses different batch sizes and seed scheduling.
+
 ### Native studies and public access
 
 The [task-generic operator workflow](../skills/flagsmith-model-rollout/references/universal.md) covers calibration, evidence reconciliation and cohort containment. Banking77 native A/A and A/B are separate 0% drafts. The archived Maze release contains the completed native calibration and A/B, with verified occurrences, Bayesian inference, promotion and a strict-latency override. The paced Maze study uses seeded slots with one dispatch per 15-minute window and preserves expired slots.
 
 The public Vercel workspace serves a read-only release and benchmark archive. A self-hosted relay provides live projections, model inference, enrollment, and operator controls.
+
+The **Routing Lab** follows the live-tuning idea demonstrated in [Flagsmith for Unity](https://github.com/Harindulk/flagsmith-unity/blob/8d74de13af3c55d3de515e2dd639064406ebf7d9/com.flagsmith.unity/Runtime/FlagsmithBehaviour.cs). The relay evaluates three stable readback identities through the same runtime policy as inference. The browser compares changed values every six seconds while visible and shows the process boot and effective Arena policy. The readback calls use passive flag access. An actual request still has to pass admission before its exposure or outcome is recorded. Published evidence uses explicitly recorded probes.
+
+Original `#evaluation`, `#arena`, `#experiments`, `#monitor`, and `#research` links resolve in the workspace. Regenerate the original paired editions with `python -m ops.import_legacy_editions`.
 
 Explore loads its Three.js scene on demand. Lenis and GSAP share one scroll timeline and the canvas renders on scroll or pointer input. The self-hosted studio environment uses Greg Zaal’s [Studio Small 03 HDRI, CC0](https://polyhaven.com/a/studio_small_03). The 1K asset matches the pinned [Drei studio preset](https://github.com/pmndrs/drei-assets/tree/456060a26bbeb8fdf79326f224b6d99b8bcce736/hdri).
 
