@@ -44,7 +44,7 @@ def distribution(receipts):
     return output
 
 
-async def evaluate(relay, directory):
+async def evaluate(relay, directory, expected_protocol=None):
     ctl = Platform()
     if ctl.operator["url"]!="http://flagsmith:8000" or relay!="http://relay:8787":
         raise ValueError("Run inside a disposable CPU Compose project")
@@ -58,6 +58,8 @@ async def evaluate(relay, directory):
     protocol = {"transport":"Three waves of eight concurrent clients. Wait for each wave before starting the next.",
                 "attribution":"Simulated evaluate intent with experimental enrollment disabled",
                 "cases":[row|{"board":grid_id(boards[row["id"]])} for row in rows]}
+    if expected_protocol is not None and json.loads(expected_protocol.read_text(encoding="utf-8"))!=protocol:
+        raise ValueError("The generated workload differs from the published preregistration")
     path = directory/"protocol.json"
     if path.exists():
         raise ValueError("Use a fresh evidence directory and lab before issuing traffic")
@@ -104,5 +106,6 @@ async def evaluate(relay, directory):
 if __name__=="__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output",type=Path,required=True)
+    parser.add_argument("--expected-protocol",type=Path)
     args = parser.parse_args()
-    asyncio.run(evaluate("http://relay:8787",args.output))
+    asyncio.run(evaluate("http://relay:8787",args.output,args.expected_protocol))

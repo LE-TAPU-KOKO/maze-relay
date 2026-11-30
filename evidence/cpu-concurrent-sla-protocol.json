@@ -1,0 +1,222 @@
+{
+  "transport": "Three waves of eight concurrent clients. Wait for each wave before starting the next.",
+  "attribution": "Simulated evaluate intent with experimental enrollment disabled",
+  "cases": [
+    {
+      "id": "sla-0-0",
+      "wave": 0,
+      "seed": 859110,
+      "sla_ms": 1250,
+      "traffic": "clean",
+      "long": false,
+      "board": "3880ae218d0b45f7"
+    },
+    {
+      "id": "sla-0-1",
+      "wave": 0,
+      "seed": 859111,
+      "sla_ms": 1250,
+      "traffic": "clean",
+      "long": true,
+      "board": "8bda5d39eff39d26"
+    },
+    {
+      "id": "sla-0-2",
+      "wave": 0,
+      "seed": 859112,
+      "sla_ms": 1250,
+      "traffic": "shifted",
+      "long": false,
+      "board": "33c964a7d209691a"
+    },
+    {
+      "id": "sla-0-3",
+      "wave": 0,
+      "seed": 859113,
+      "sla_ms": 1250,
+      "traffic": "shifted",
+      "long": true,
+      "board": "702df2dd955519ff"
+    },
+    {
+      "id": "sla-0-4",
+      "wave": 0,
+      "seed": 859114,
+      "sla_ms": 20000,
+      "traffic": "clean",
+      "long": false,
+      "board": "10feec95157ab17b"
+    },
+    {
+      "id": "sla-0-5",
+      "wave": 0,
+      "seed": 859115,
+      "sla_ms": 20000,
+      "traffic": "clean",
+      "long": true,
+      "board": "0fa7e54b390c8c15"
+    },
+    {
+      "id": "sla-0-6",
+      "wave": 0,
+      "seed": 859116,
+      "sla_ms": 20000,
+      "traffic": "shifted",
+      "long": false,
+      "board": "4a0db95d6cc7475d"
+    },
+    {
+      "id": "sla-0-7",
+      "wave": 0,
+      "seed": 859117,
+      "sla_ms": 20000,
+      "traffic": "shifted",
+      "long": true,
+      "board": "74c6e890ad88f483"
+    },
+    {
+      "id": "sla-1-0",
+      "wave": 1,
+      "seed": 859118,
+      "sla_ms": 1250,
+      "traffic": "clean",
+      "long": false,
+      "board": "dc9c345342284d30"
+    },
+    {
+      "id": "sla-1-1",
+      "wave": 1,
+      "seed": 859119,
+      "sla_ms": 1250,
+      "traffic": "clean",
+      "long": true,
+      "board": "5b3544373dac77f3"
+    },
+    {
+      "id": "sla-1-2",
+      "wave": 1,
+      "seed": 859120,
+      "sla_ms": 1250,
+      "traffic": "shifted",
+      "long": false,
+      "board": "82cc3f31ddcd1ff2"
+    },
+    {
+      "id": "sla-1-3",
+      "wave": 1,
+      "seed": 859121,
+      "sla_ms": 1250,
+      "traffic": "shifted",
+      "long": true,
+      "board": "77451e66d04ab218"
+    },
+    {
+      "id": "sla-1-4",
+      "wave": 1,
+      "seed": 859122,
+      "sla_ms": 20000,
+      "traffic": "clean",
+      "long": false,
+      "board": "2045c6bf007df3e6"
+    },
+    {
+      "id": "sla-1-5",
+      "wave": 1,
+      "seed": 859123,
+      "sla_ms": 20000,
+      "traffic": "clean",
+      "long": true,
+      "board": "5d887a4d496a2205"
+    },
+    {
+      "id": "sla-1-6",
+      "wave": 1,
+      "seed": 859124,
+      "sla_ms": 20000,
+      "traffic": "shifted",
+      "long": false,
+      "board": "96dd7872dce781f0"
+    },
+    {
+      "id": "sla-1-7",
+      "wave": 1,
+      "seed": 859125,
+      "sla_ms": 20000,
+      "traffic": "shifted",
+      "long": true,
+      "board": "dfa5b4e5757ce3d6"
+    },
+    {
+      "id": "sla-2-0",
+      "wave": 2,
+      "seed": 859126,
+      "sla_ms": 1250,
+      "traffic": "clean",
+      "long": false,
+      "board": "c959892011586e0b"
+    },
+    {
+      "id": "sla-2-1",
+      "wave": 2,
+      "seed": 859127,
+      "sla_ms": 1250,
+      "traffic": "clean",
+      "long": true,
+      "board": "cc00572a7e63de75"
+    },
+    {
+      "id": "sla-2-2",
+      "wave": 2,
+      "seed": 859128,
+      "sla_ms": 1250,
+      "traffic": "shifted",
+      "long": false,
+      "board": "cf112f3e12dee9a1"
+    },
+    {
+      "id": "sla-2-3",
+      "wave": 2,
+      "seed": 859129,
+      "sla_ms": 1250,
+      "traffic": "shifted",
+      "long": true,
+      "board": "8707742a0c56d36c"
+    },
+    {
+      "id": "sla-2-4",
+      "wave": 2,
+      "seed": 859130,
+      "sla_ms": 20000,
+      "traffic": "clean",
+      "long": false,
+      "board": "7d2a3a8d53c5de96"
+    },
+    {
+      "id": "sla-2-5",
+      "wave": 2,
+      "seed": 859131,
+      "sla_ms": 20000,
+      "traffic": "clean",
+      "long": true,
+      "board": "08a38e0b9b576713"
+    },
+    {
+      "id": "sla-2-6",
+      "wave": 2,
+      "seed": 859132,
+      "sla_ms": 20000,
+      "traffic": "shifted",
+      "long": false,
+      "board": "ea82bbcdd27ad6db"
+    },
+    {
+      "id": "sla-2-7",
+      "wave": 2,
+      "seed": 859133,
+      "sla_ms": 20000,
+      "traffic": "shifted",
+      "long": true,
+      "board": "7371ff5cb1d065db"
+    }
+  ]
+}

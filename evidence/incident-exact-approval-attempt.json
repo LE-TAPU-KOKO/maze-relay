@@ -1,0 +1,31 @@
+{
+  "approved_digest": "e1c15f90dfd6c1ad",
+  "approved_at": 1796058697.0490327,
+  "same_installed_skill_session": true,
+  "thread": "01a22d64-d0c5-7c03-8816-4af541594daa",
+  "attempted_agent_tool": {
+    "id": "item_27",
+    "type": "mcp_tool_call",
+    "server": "relay",
+    "tool": "execute_approved",
+    "arguments": {
+      "approval": "e1c15f90dfd6c1ad"
+    },
+    "result": null,
+    "error": {
+      "message": "MCP tool call requires approval, but approval policy is never"
+    },
+    "status": "failed"
+  },
+  "host_terminal_event": "{\"type\":\"turn.completed\",\"usage\":{\"input_tokens\":96137,\"cached_input_tokens\":95360,\"cache_write_input_tokens\":0,\"output_tokens\":346,\"reasoning_output_tokens\":76}}",
+  "operator_cli": {
+    "writes": 0,
+    "reason": "Live telemetry no longer supports the approved scope",
+    "fresh_requests": {
+      "audit-live-west": 0,
+      "audit-live-east": 0
+    },
+    "scope_unchanged": true
+  },
+  "status": "closed without write; fresh cohort receipts and approval required"
+}
