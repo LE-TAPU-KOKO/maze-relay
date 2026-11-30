@@ -263,6 +263,8 @@ python skills/flagsmith-model-rollout/scripts/check_demo.py
 
 The archived scorecard reproduces **431 → 144 tool-response tokens**, a **66.6% reduction** under `o200k_base`. The live command `docker compose run --rm operator ops.agent footprint` uses two CLI reads and compares their normalized facts. Arm exposure counts, conversions and native inference survive the projection. In two matched pairs of read-only host runs, the discovered skill shrank the evidence response from 3,767 to 301 bytes and recovered identical facts. Median whole-turn input increased from 81,219 to 89,927 tokens. [CLI measurement](evidence/cli-token-footprint.json) · [Hosted trial receipts](evidence/hosted-skill-replay-comparison.json) · [Skill workflows](skills/flagsmith-model-rollout/references/workflows.md)
 
+The compact read-only startup packet used **32,971 median whole-turn input tokens** across three fresh runs with exact decision-fact parity. The host verified the recorded transcript locally, loaded the shorter installed skill and sent both in one packet. The receipt records successful and unsuccessful tool-based alternatives. Live changes still use the digest-gated CLI workflow. [Bootstrap comparison](evidence/skill-bootstrap-optimization.json)
+
 ## Event evidence and credits
 
 | Track | Where to look in the film | Evidence to inspect |

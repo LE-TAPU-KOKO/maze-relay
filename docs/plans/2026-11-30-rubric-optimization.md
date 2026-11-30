@@ -72,3 +72,9 @@ Scores use four equally weighted criteria. Separate cold reviewers scored each p
 | 1 | Demo video | 0.5 | An accepted film stating which model used the CPU and the GPU and what the measured lift estimates. |
 
 The film's SHA-256 is `c63cdb73d192786d11cdd15064f1f8a379b5d3961778df811dfd94b59c9ae71c`. The independent reviewer reconciled the archived Maze Release counts and verified the hosted consumer artifact against both tracked JSON objects. [Hosted artifact](https://github.com/LE-TAPU-KOKO/maze-relay/actions/runs/46401591195/artifacts/15370665867)
+
+## Non-demo closeout
+
+- The compact skill shrank from 6,479 to 1,227 bytes. A locally verified startup packet yielded the same four stage outcomes and three safety facts in three fresh read-only host runs at 32,971 median whole-turn input tokens. The historical baseline was 81,219. A fresh run of the previous full configuration measured 75,827. The recorded evidence includes slower alternatives and a failed provider attempt. [Raw usage counters](../../evidence/skill-bootstrap-optimization.json)
+- The agent's exact quarantine digest is `c22528aa85e16014`. The isolated incident workflow now has a one-use authorization file, native CLI apply and readback, passive SDK checks for the two cohorts, and a manual dashboard timing observer with matching canaries. A scoped approval and human dashboard action are necessary for a completed timing comparison. [Rehearsal](../../examples/incident_agent/README.md)
+- The separately registered held-out CPU study excludes the original 800 release rows and pilot rows. It seals 80 cases per phase and uses a 45-second budget, a four-thread HRM policy and one-thread LoopedWSP on a single fresh CPU host. [Reproduction](../../examples/same_device_cpu/README.md) · [Hosted workflow run](https://github.com/LE-TAPU-KOKO/maze-relay/actions/runs/46438939856)

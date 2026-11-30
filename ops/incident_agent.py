@@ -2,6 +2,7 @@
 import argparse
 from hashlib import sha256
 import json
+import os
 from pathlib import Path
 import sys
 import time
@@ -9,11 +10,21 @@ import time
 from flagsmith import Flagsmith
 
 from harness.eval.native import registered
+from harness.tasks import ROOT
 from .native_eval import plan
 from .platform import Platform
 from .rollout import digest
 
 ACTIONS = ("quarantine", "restore", "hold")
+
+
+def installed_rollout_skill():
+    installed = Path(os.environ["RELAY_INSTALLED_SKILL"])
+    text = installed.read_text(encoding="utf-8")
+    source = ROOT/"skills"/"flagsmith-model-rollout"/"SKILL.md"
+    if text!=source.read_text(encoding="utf-8"):
+        raise ValueError("Installed skill differs from the checked-in workflow")
+    return {"name":"flagsmith-model-rollout","skill":text,"sha256":sha256(text.encode()).hexdigest()}
 
 
 def safe_state(ctl, spec, study):
@@ -79,8 +90,11 @@ class Workbench:
         self.readback = None
 
     def call(self, name, arguments):
+        loaded = None
         if name=="inspect_studies" and arguments=={}:
             result = self.readback = inspect(self.studies)
+            if "RELAY_INSTALLED_SKILL" in os.environ:
+                loaded = installed_rollout_skill()
         elif name=="preview_incident" and isinstance(arguments,dict) and set(arguments)<={"action","study"}:
             if self.readback is None:
                 raise ValueError("Inspect the permitted studies first")
@@ -88,9 +102,12 @@ class Workbench:
         else:
             raise ValueError("Unknown tool or unexpected arguments")
         if self.trace:
+            entry = {"tool":name,"payload":result,"digest":digest(result)}
+            if loaded:
+                entry["skill_sha256"] = loaded["sha256"]
             with self.trace.open("a",encoding="utf-8") as stream:
-                stream.write(json.dumps({"tool":name,"payload":result,"digest":digest(result)},separators=(",",":"))+"\n")
-        return result
+                stream.write(json.dumps(entry,separators=(",",":"))+"\n")
+        return result | {"installed_skill":loaded} if loaded else result
 
     def response(self, request):
         method = request.get("method")

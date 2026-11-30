@@ -2,11 +2,10 @@
 import argparse
 from hashlib import sha256
 import json
-import os
 from pathlib import Path
 
 from harness.tasks import ROOT
-from .incident_agent import Workbench, run_mcp
+from .incident_agent import Workbench, installed_rollout_skill, run_mcp
 from .rollout import digest
 
 DEFAULT = ROOT/"evidence"/"portable-workflow-transcript.json"
@@ -17,6 +16,10 @@ TOOLS = [
     {"name":"review_workflow","description":"Read recorded native CLI plans, refused approvals and applied outcomes.",
      "annotations":{"readOnlyHint":True},"inputSchema":{"type":"object","additionalProperties":False}},
 ]
+FUSED_TOOL = {
+    "name":"audit_workflow","description":"Load the installed rollout skill and inspect verified lifecycle facts.",
+    "annotations":{"readOnlyHint":True},"inputSchema":{"type":"object","additionalProperties":False},
+}
 
 
 def project(document):
@@ -48,18 +51,19 @@ class SkillReview(Workbench):
         self.summary = project(document)
         self.mode = mode
         self.loaded = False
+        if mode=="fused":
+            self.tools = [FUSED_TOOL]
 
     def call(self, name, arguments):
         if arguments!={}:
             raise ValueError("No arguments are required")
-        if name=="load_workflow_skill":
-            installed = Path(os.environ["RELAY_INSTALLED_SKILL"])
-            path = ROOT/"skills"/"flagsmith-model-rollout"/"SKILL.md"
-            text = installed.read_text(encoding="utf-8")
-            if text!=path.read_text(encoding="utf-8"):
-                raise ValueError("Installed skill differs from the checked-in workflow")
+        if name=="audit_workflow" and self.mode=="fused":
+            data = installed_rollout_skill() | {"facts":self.summary}
+            payload = {"mode":self.mode,"skill_sha256":data["sha256"],"facts_digest":digest(self.summary),
+                       "response_bytes":len(json.dumps(data,separators=(",",":")).encode())}
+        elif name=="load_workflow_skill" and self.mode!="fused":
+            data = installed_rollout_skill()
             self.loaded = True
-            data = {"name":"flagsmith-model-rollout","skill":text,"sha256":sha256(text.encode()).hexdigest()}
             payload = {"name":data["name"],"sha256":data["sha256"]}
         elif name=="review_workflow" and self.loaded:
             data = self.document if self.mode=="full" else self.summary
@@ -76,7 +80,7 @@ class SkillReview(Workbench):
 def main():
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--trace",type=Path)
-    parser.add_argument("--mode",choices=("full","compact"),required=True)
+    parser.add_argument("--mode",choices=("full","compact","fused"),required=True)
     parser.add_argument("--transcript",type=Path,default=DEFAULT)
     args=parser.parse_args()
     document = json.loads(args.transcript.read_text(encoding="utf-8"))

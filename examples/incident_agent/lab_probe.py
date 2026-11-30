@@ -1,6 +1,7 @@
 """Read runtime state or send bounded fixture traffic to two disposable studies."""
 import argparse
 import json
+from time import time
 
 import httpx
 
@@ -41,6 +42,7 @@ def measure(relay, affected, unaffected, *, slot=None):
         after.raise_for_status()
         if after.json()["boot"]!=result["boot"]:
             raise RuntimeError("Relay boot changed during the probe")
+        result["observed_at"] = time()
         return result
 
 

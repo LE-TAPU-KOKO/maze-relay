@@ -11,3 +11,11 @@
 Rollback restores the environment's reviewed control setting. The completed historical experiment retains its original Bayesian evidence. A global stop takes precedence over the strict-latency segment and bypasses model dispatch.
 
 Return a compact operator receipt with environment fingerprint, action or hold, precondition outcome, observed state, few relevant numbers and pending approval. Include elapsed tool time if observed.
+
+| On-demand reference | Use for |
+|---|---|
+| [Commands](commands.md) · [Measurement](measurement.md) | Resolve a CLI command or reconcile a scorecard |
+| [Research](research.md) · [Kaggle](kaggle.md) | Paired, paced, or externally executed workloads |
+| [Extensions](extensions.md) | Before-write hooks and optional capabilities |
+
+Use `ops.job route` when selecting a phase and `ops.job handoff` to preserve the last verified state. The [archived footprint check](../scripts/check_demo.py) measures tool-response tokens.
