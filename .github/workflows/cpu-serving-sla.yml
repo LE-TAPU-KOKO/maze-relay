@@ -2,6 +2,11 @@ name: Concurrent CPU serving SLA
 
 on:
   workflow_dispatch:
+    inputs:
+      candidate_policy:
+        description: Run LoopedWSP by default with HRM retained in the strict SLA segment
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -14,6 +19,7 @@ jobs:
       COMPOSE_PROJECT_NAME: cpu-serving-sla
       FLAGS_PORT: 8910
       RELAY_PORT: 8917
+      SLA_CANDIDATE_POLICY: ${{ inputs.candidate_policy }}
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
@@ -34,10 +40,17 @@ jobs:
           EOF
           compose() { docker compose -f docker-compose.yml -f proof/compose.yml "$@"; }
           compose up -d --build --wait --wait-timeout 480
+          policy=()
+          if [[ "$SLA_CANDIDATE_POLICY" == true ]]; then
+            policy+=(--candidate-policy)
+          fi
           compose run --rm -T -v "$PWD/evidence/cpu-concurrent-sla-protocol.json:/registered.json:ro" operator \
-            examples.same_device_cpu.concurrent_sla --output /state/sla-rehearsal --expected-protocol /registered.json
+            examples.same_device_cpu.concurrent_sla --output /state/sla-rehearsal --expected-protocol /registered.json "${policy[@]}"
           compose cp relay:/state/sla-rehearsal/protocol.json proof/protocol.json
           compose cp relay:/state/sla-rehearsal/concurrent-sla.json proof/concurrent-sla.json
+          if [[ "$SLA_CANDIDATE_POLICY" == true ]]; then
+            compose cp relay:/state/sla-rehearsal/restoration.json proof/restoration.json
+          fi
           git rev-parse HEAD > proof/commit.txt
           lscpu > proof/cpu.txt
       - name: Attach SLA receipts

@@ -44,14 +44,17 @@ def distribution(receipts):
     return output
 
 
-async def evaluate(relay, directory, expected_protocol=None):
-    ctl = Platform()
+def require_disposable(ctl, relay):
     if ctl.operator["url"]!="http://flagsmith:8000" or relay!="http://relay:8787":
         raise ValueError("Run inside a disposable CPU Compose project")
     specs = json.loads((STATE/"platform.json").read_text(encoding="utf-8"))["phases"]
     for phase in ("aa","ab"):
         if ctl.api(f"experiments/{specs[phase]['id']}/",projection=".status")!="created":
             raise ValueError("Both historical release lanes must be unstarted drafts in this lab")
+
+
+async def evaluate(relay, directory, expected_protocol=None, *, candidate_policy=False):
+    require_disposable(Platform(),relay)
     receipts = []
     rows = manifest()
     boards = {row["id"]:generated_maze(row["seed"],row["long"]) for row in rows}
@@ -70,6 +73,14 @@ async def evaluate(relay, directory, expected_protocol=None):
         health = await client.get("/api/health")
         health.raise_for_status()
         boot = health.json()["boot"]
+        routing = {}
+        for sla in (1250,20000):
+            for shape in ("clean","shifted"):
+                policy = await client.get("/api/operator/routing",params={"sla_ms":sla,"traffic":shape})
+                policy.raise_for_status()
+                routing[f"{sla}-{shape}"] = policy.json()
+        if candidate_policy and (routing["1250-clean"]["route"]!="hrm" or routing["20000-clean"]["route"]!="wsp"):
+            raise ValueError("Expected native HRM strict override and LoopedWSP standard routing")
 
         async def solve(row):
             board = boards[row["id"]]
@@ -97,15 +108,37 @@ async def evaluate(relay, directory, expected_protocol=None):
         health.raise_for_status()
         if health.json()["boot"]!=boot:
             raise ValueError("The relay restarted during the measurement")
-    report = {"protocol_sha256":digest(protocol),"boot":boot,"enrolled":0,
+    report = {"protocol_sha256":digest(protocol),"boot":boot,"enrolled":0,"routing":routing,
               "lanes":distribution(receipts),"receipts":receipts}
     atomic_json(directory/"concurrent-sla.json",report)
     print(json.dumps(report["lanes"],separators=(",",":")),flush=True)
+
+
+def run(args):
+    relay = "http://relay:8787"
+    ctl = Platform()
+    require_disposable(ctl,relay)
+    if not args.candidate_policy:
+        return asyncio.run(evaluate(relay,args.output,args.expected_protocol))
+    initial = ctl.cli("flag","get","solver_route",projection="{enabled,value}")
+    if initial!={"enabled":True,"value":"hrm"}:
+        raise ValueError("Expected the default flag in a fresh disposable lab")
+    try:
+        ctl.cli("flag","update","solver_route","--value","wsp")
+        asyncio.run(evaluate(relay,args.output,args.expected_protocol,candidate_policy=True))
+    finally:
+        ctl.cli("flag","update","solver_route","--value","hrm")
+        final = ctl.cli("flag","get","solver_route",projection="{enabled,value}")
+        if final!=initial:
+            raise RuntimeError("The disposable lab route did not restore")
+        if (args.output/"concurrent-sla.json").is_file():
+            atomic_json(args.output/"restoration.json",{"before":initial,"restored":final})
 
 
 if __name__=="__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output",type=Path,required=True)
     parser.add_argument("--expected-protocol",type=Path)
+    parser.add_argument("--candidate-policy",action="store_true")
     args = parser.parse_args()
-    asyncio.run(evaluate("http://relay:8787",args.output,args.expected_protocol))
+    run(args)

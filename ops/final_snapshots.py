@@ -42,7 +42,9 @@ def reconcile(archive, spec, snapshots):
                 count,verified[arm],count,fallback[arm]):
             raise ValueError("Native conversion or fallback counts differ from the sealed archive")
         counts[arm] = {"exposures":count,"verified":verified[arm],"fallback":fallback[arm]}
-    return {"archive":archive.name,"archive_sha256":sha256(archive.read_bytes()).hexdigest(),"arms":counts}
+    archive_bytes = archive.read_bytes()
+    return {"archive":archive.name,"archive_sha256":sha256(archive_bytes).hexdigest(),
+            "archive_sha256_lf":sha256(archive_bytes.replace(b"\r\n",b"\n")).hexdigest(),"arms":counts}
 
 
 def capture(ctl, *, timeout=90):

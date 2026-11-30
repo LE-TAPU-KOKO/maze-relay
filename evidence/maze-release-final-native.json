@@ -22,7 +22,8 @@
             "verified": 99,
             "fallback": 0
           }
-        }
+        },
+        "archive_sha256_lf": "40d1db8deda6d65d4c52b830ae967fc73f6736afba34faf2afd768164a8c6964"
       },
       "snapshots": {
         "results": {
@@ -149,7 +150,8 @@
             "verified": 394,
             "fallback": 0
           }
-        }
+        },
+        "archive_sha256_lf": "b5477d2c4856b1b9b271146bdbe7ce32a6354571ab84a7397cae9011f007cd7d"
       },
       "snapshots": {
         "results": {
