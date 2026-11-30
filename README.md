@@ -8,6 +8,8 @@ Maze Relay is a model evaluation and release lab built on Flagsmith. ML engineer
 
 [Rubric optimization evidence](docs/plans/2026-11-30-rubric-optimization.md) · [Live incident agent](examples/incident_agent/README.md) · [External Flagsmith consumer](examples/flagged_consumer/README.md) · [Hosted consumer proof](evidence/dispatch-hosted-rehearsal.json) · [Same-device CPU lab](examples/same_device_cpu/README.md)
 
+The [battery inspection consumer](examples/downstream_consumer/README.md) runs from a separate Git clone in hosted CI. A/A calibrated and native Flagsmith assigned the challenger 62 live requests. All 62 verified, and the threshold-only control verified 38 of 82. [Hosted native receipts](evidence/downstream-battery-native.json)
+
 [![Explore showing the tilted 3D Maze-Hard board, lime verified route, and coral dead end](docs/media/explore-3d.webp)](https://maze-relay.vercel.app/workspace/)
 
 The workspace evaluates multiple tasks with one sealed case and model contract. Compare Maze-Hard checkpoints, replay Banking77 intent predictions, or inspect legal Hanoi moves. The Flagsmith Control Room connects each native experiment to the warehouse, its Bayesian scorecard, and its safety evidence. The original Maze release includes an interactive archive of all 800 recorded inputs, paths, and outcomes.
@@ -180,6 +182,8 @@ The native Bayesian relative lift was **22.66%**, with a **95% interval of 16.97
 These are serial, simulated requests on unique 30 × 30 Maze-Hard inputs. The control ran on an RTX 4050 using the original HRM weights, and the candidate ran on one CPU BLAS thread using the original LoopedWSP maze weights. The estimate applies to those deployed policies. It does not establish performance on arbitrary reasoning tasks, real customer traffic, identical hardware or concurrent service load. The Docker quick start uses CPU for both models and may produce different timing and results.
 
 A separate 144-case same-CPU A/B passed native A/A calibration and reconciled every receipt. LoopedWSP verified **60/60** cases against HRM’s **67/84**, a **20.24 percentage-point** gain on this held-out serial workload. The native 95% credible interval was **+11.79% to +38.96% relative lift**. [CPU protocol and readbacks](examples/same_device_cpu/README.md) · [Hosted artifact](https://github.com/LE-TAPU-KOKO/maze-relay/actions/runs/46445551129/artifacts/15393742042)
+
+The final native results and exposure snapshots for the original Maze Release were independently exported after completion. Both native snapshots report `is_final: true` at the experiment end time and reconcile with the archived A/A and A/B CSVs. [Final snapshot and reconciliation](evidence/maze-release-final-native.json)
 
 ### Promotion & strict-latency routing (post-experiment)
 

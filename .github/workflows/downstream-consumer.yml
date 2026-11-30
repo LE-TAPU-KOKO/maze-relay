@@ -42,6 +42,7 @@ jobs:
           mkdir -p proof
           compose up -d --build --wait --wait-timeout 480
           compose run --rm -T operator examples.downstream_consumer.rehearse | tee proof/downstream.json
+          git diff --exit-code
           git -C "$DOWNSTREAM_CHECKOUT" log -1 --format='%H %s' > proof/downstream-commit.txt
           git rev-parse HEAD > proof/relay-commit.txt
       - name: Attach verified receipts

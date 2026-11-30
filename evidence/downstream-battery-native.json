@@ -1,0 +1,187 @@
+{
+  "run": "https://github.com/LE-TAPU-KOKO/maze-relay/actions/runs/46471822426",
+  "artifact": "https://github.com/LE-TAPU-KOKO/maze-relay/actions/runs/46471822426/artifacts/15404276170",
+  "archive_sha256": "ad70acb12c8f0b331caa14e1c4c3e41e0d12c50cc6a8f7bdb0aa325ebb240704",
+  "relay_commit": "6ba0ddc498596afabbe8743b42db34f0f682e7b5",
+  "scope": "Separately cloned downstream repository seeded in CI from this repository\u2019s consumer example",
+  "receipt": {
+    "checkout_commit": "d4e1362665fe0177ff8621cdc79ac3bca40a8ffa",
+    "adapter_sha256": "4c3b8acf1279e7b1925642dc8160e961c249b81bcaf0f9aba3136cbfa95033b4",
+    "boot": "902429e899c0",
+    "source": "Consumer cloned into a sibling checkout and mounted read-only",
+    "studies": {
+      "battery-aa": {
+        "seal": "d735af9d7f05fcec0b3f0784aaa110c3cede0306c0fde1989b857494562f96a5",
+        "native_id": 6,
+        "start": {
+          "action": "start",
+          "approval": "7298b16ab66e0fb8",
+          "observed": {
+            "rollout": 100,
+            "status": "running"
+          }
+        },
+        "close": {
+          "action": "close",
+          "approval": "ae6e6dbe1fc97f45",
+          "observed": {
+            "decision": "control",
+            "status": "completed"
+          }
+        },
+        "report": {
+          "id": 6,
+          "study": "battery-aa",
+          "task": "battery",
+          "horizon": 144,
+          "arms": {
+            "control": {
+              "exposures": 69,
+              "verified": 69,
+              "fallback": 0,
+              "p95_ms": 0.29
+            },
+            "candidate": {
+              "exposures": 75,
+              "verified": 75,
+              "fallback": 0,
+              "p95_ms": 0.3
+            }
+          },
+          "counts_reconciled": true,
+          "absolute_gain_pp": 0.0,
+          "bayesian": {
+            "lift": 0.0,
+            "ci_low": 0.0,
+            "ci_high": 0.0,
+            "chance_to_win": 0.5
+          },
+          "calibrated": true,
+          "as_of": "2026-11-30T17:21:57.339656Z",
+          "pending_events": 0,
+          "split_check_p": 0.6770697943668329,
+          "native_srm_p": null
+        }
+      },
+      "battery-ab": {
+        "seal": "7c02b0736f29a10dedff89358f000765e88f9870455a8aa0e5770b62f91b6968",
+        "native_id": 7,
+        "start": {
+          "action": "start",
+          "approval": "5531793c890813ae",
+          "observed": {
+            "rollout": 100,
+            "status": "running"
+          }
+        },
+        "close": {
+          "action": "close",
+          "approval": "b11e22dd129fcda0",
+          "observed": {
+            "decision": "control",
+            "status": "completed"
+          }
+        },
+        "report": {
+          "id": 7,
+          "study": "battery-ab",
+          "task": "battery",
+          "horizon": 144,
+          "arms": {
+            "control": {
+              "exposures": 82,
+              "verified": 38,
+              "fallback": 44,
+              "p95_ms": 0.26
+            },
+            "candidate": {
+              "exposures": 62,
+              "verified": 62,
+              "fallback": 0,
+              "p95_ms": 0.29
+            }
+          },
+          "counts_reconciled": true,
+          "absolute_gain_pp": 53.66,
+          "bayesian": {
+            "lift": 1.1578947368421053,
+            "ci_low": 0.6522210244510868,
+            "ci_high": 1.6635684492331237,
+            "chance_to_win": 0.9999964041979188
+          },
+          "calibrated": false,
+          "as_of": "2026-11-30T17:22:28.167882Z",
+          "pending_events": 0,
+          "split_check_p": 0.11303096428191324,
+          "native_srm_p": null
+        }
+      }
+    },
+    "assignments": [
+      {
+        "arm": "candidate",
+        "assigned": "battery-three-way",
+        "served": "battery-three-way",
+        "n": 62
+      },
+      {
+        "arm": "control",
+        "assigned": "battery-threshold",
+        "served": "battery-threshold",
+        "n": 38
+      },
+      {
+        "arm": "control",
+        "assigned": "battery-threshold",
+        "served": "rescue",
+        "n": 44
+      }
+    ],
+    "candidate_canaries": [
+      {
+        "case": "sample-001",
+        "variant": "candidate",
+        "assigned": "battery-three-way",
+        "served": "battery-three-way",
+        "verified": true,
+        "output": {
+          "disposition": "reject"
+        },
+        "boot": "902429e899c0"
+      },
+      {
+        "case": "sample-003",
+        "variant": "candidate",
+        "assigned": "battery-three-way",
+        "served": "battery-three-way",
+        "verified": true,
+        "output": {
+          "disposition": "reject"
+        },
+        "boot": "902429e899c0"
+      },
+      {
+        "case": "sample-006",
+        "variant": "candidate",
+        "assigned": "battery-three-way",
+        "served": "battery-three-way",
+        "verified": true,
+        "output": {
+          "disposition": "inspect"
+        },
+        "boot": "902429e899c0"
+      },
+      {
+        "case": "sample-007",
+        "variant": "candidate",
+        "assigned": "battery-three-way",
+        "served": "battery-three-way",
+        "verified": true,
+        "output": {
+          "disposition": "reject"
+        },
+        "boot": "902429e899c0"
+      }
+    ]
+  }
+}

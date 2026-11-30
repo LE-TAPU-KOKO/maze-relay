@@ -10,4 +10,4 @@ docker compose -f docker-compose.yml -f examples/downstream_consumer/compose.yml
 docker compose -f docker-compose.yml -f examples/downstream_consumer/compose.yml run --rm -T operator examples.downstream_consumer.rehearse
 ```
 
-The test requires a calibrated native A/A before A/B opens. It checks actual native assignments and verified challenger responses, independent control fallbacks, and same-boot operation. The seeded fixture models exercise the integration and stop the disposable studies at control.
+The test requires a calibrated native A/A before A/B opens. It checks actual native assignments and verified challenger responses, independent control fallbacks, and same-boot operation. The seeded fixture models exercise the integration and stop the scored studies at control. A separate smoke study exercises the downstream verifier with a legitimate acceptance, a manual-review fallback, fencing before exposure, and recovery after restoring the segment override.
