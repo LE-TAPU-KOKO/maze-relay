@@ -5,6 +5,35 @@ from pathlib import Path
 from statistics import median
 
 
+def completed_drill(reviewed, before, drill):
+    quarantine, restore = drill["quarantine"], drill["restore"]
+    protection, resumed = drill["protected"], drill["resumed"]
+    expected = {"quarantine":True,"restore":False}
+    for receipt in (quarantine,restore):
+        plan = receipt["plan"]
+        if (plan["study"]!=reviewed["study"] or plan["native_id"]!=reviewed["native_id"]
+                or plan["environment_hash"]!=reviewed["environment"] or plan["payload"]["segment"]!=reviewed["segment"]
+                or receipt["observed"]!={"enabled":expected[plan["action"]]}):
+            raise ValueError("Operator receipt differs from the reviewed scope")
+    if (quarantine["plan"]["approval"]!=reviewed["approval"]
+            or quarantine["plan"]["action"]!="quarantine" or restore["plan"]["action"]!="restore"
+            or before["boot"]!=protection["boot"] or before["boot"]!=resumed["boot"]
+            or protection["live"]["studies"][0]["quarantined"] is not True
+            or any(item["quarantined"] for item in resumed["live"]["studies"])
+            or protection["live"]["studies"][1]["quarantined"]):
+        raise ValueError("Verified same-process quarantine and restoration required")
+    blocked, unaffected = protection["requests"]
+    recovered, continued = resumed["requests"]
+    if (blocked["study"]!=reviewed["study"] or blocked["http"]!=409 or blocked["exposure"]
+            or blocked["outcome"]!="Protected cohort is fenced before exposure"
+            or recovered["study"]!=reviewed["study"] or unaffected["study"]!=continued["study"]
+            or blocked["fixture"]==recovered["fixture"] or unaffected["fixture"]==continued["fixture"]
+            or not all(item["http"]==200 and item["exposure"] and item["verified"]
+                       for item in (unaffected,recovered,continued))):
+        raise ValueError("Fresh serving receipts did not prove cohort isolation and recovery")
+    return drill | {"status":"verified"}
+
+
 def build(directory):
     def read(name):
         return json.loads((directory/name).read_text(encoding="utf-8-sig"))
@@ -29,7 +58,7 @@ def build(directory):
                             "includes_human_time":False},
               "before":read("before.json"),"approval":{"status":"awaiting-operator"}}
     if (directory/"drill.json").is_file():
-        result["approval"] = read("drill.json")
+        result["approval"] = completed_drill(plan,result["before"],read("drill.json"))
     return result
 
 

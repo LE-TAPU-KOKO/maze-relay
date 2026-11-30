@@ -13,6 +13,6 @@ python -m ops.incident_agent inspect --study audit-edge --study audit-control
 python -m ops.native_eval quarantine audit-edge
 ```
 
-The last two commands are the direct operator comparison. Inspect the tool receipts and the native proposal before approving. The human-owned operator invokes `ops.native_eval quarantine audit-edge --approve DIGEST`. The write command independently rebuilds the plan and checks the digest. After applying, use `examples/incident_agent/lab_probe.py --serve` on the lab's operator container to check the affected and comparison studies. If testing repeated attempts, submit a fresh fixture on each path because the service replays completed request IDs. Review and restore the scoped override through the same CLI.
+The last two commands are the direct operator comparison. Inspect the tool receipts and the native proposal before approving. The human-owned operator invokes `ops.native_eval quarantine audit-edge --approve DIGEST`. The write command independently rebuilds the plan and checks the digest. Use `examples/incident_agent/lab_probe.py --slot INDEX` on the lab's operator container to check the affected and comparison studies. Use a fresh fixture index at each stage because the service replays completed request IDs. Review and restore the scoped override through the same CLI.
 
 The [matched proof](../../evidence/incident-agent-rehearsal.json) preserves the slower agent wall time alongside the direct CLI workflow. It measures command execution and includes zero human navigation time.

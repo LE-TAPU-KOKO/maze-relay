@@ -1,0 +1,56 @@
+name: External consumer smoke
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/external-consumer.yml"
+      - "examples/flagged_consumer/**"
+      - "docker-compose.yml"
+      - "Dockerfile"
+      - "harness/**"
+      - "ops/bootstrap.py"
+      - "ops/native_eval.py"
+
+permissions:
+  contents: read
+
+jobs:
+  external-consumer:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    env:
+      FLAGS_PORT: 8960
+      RELAY_PORT: 8967
+      COMPOSE_PROJECT_NAME: dispatch-proof
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - name: Start a fresh evaluator and verify the external adapter
+        shell: bash
+        run: |
+          set -euo pipefail
+          begin=$(date +%s)
+          docker compose -f docker-compose.yml -f examples/flagged_consumer/compose.yml --profile evaluation up -d --build --wait --wait-timeout 480
+          elapsed=$(($(date +%s) - begin))
+          mkdir -p proof
+          docker compose -f docker-compose.yml -f examples/flagged_consumer/compose.yml run --rm -T operator examples.flagged_consumer.rehearse > proof/dispatch.json
+          python3 - "$elapsed" <<'PY' > proof/runner.json
+          import json, os, subprocess, sys
+          print(json.dumps({
+              "commit": os.environ["GITHUB_SHA"], "run": os.environ["GITHUB_RUN_ID"],
+              "platform": os.environ["RUNNER_OS"], "runner_environment": os.environ["RUNNER_ENVIRONMENT"],
+              "startup_seconds": int(sys.argv[1]),
+              "docker": subprocess.check_output(["docker","version","--format","{{.Server.Version}}"],text=True).strip(),
+              "compose": subprocess.check_output(["docker","compose","version","--short"],text=True).strip(),
+          },indent=2))
+          PY
+          cat proof/dispatch.json proof/runner.json
+      - name: Attach verified receipts
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        with:
+          name: dispatch-native-proof
+          path: proof/
+          if-no-files-found: error

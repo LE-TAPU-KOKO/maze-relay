@@ -1,0 +1,14 @@
+x-dispatch: &dispatch
+  PYTHONPATH: /consumer:/app
+  EVAL_TASKS: /consumer/tasks.json
+  EVAL_MODELS: /consumer/models.json
+services:
+  relay:
+    environment: *dispatch
+    volumes: ["./examples/flagged_consumer:/consumer:ro"]
+  evaluator:
+    environment: *dispatch
+    volumes: ["./examples/flagged_consumer:/consumer:ro"]
+  operator:
+    environment: *dispatch
+    volumes: ["./examples/flagged_consumer:/consumer:ro"]

@@ -10,7 +10,7 @@ from harness.runtime import settings
 from ops.incident_agent import inspect
 
 
-def measure(relay, affected, unaffected, *, serve=False):
+def measure(relay, affected, unaffected, *, slot=None):
     if not all(key.startswith("audit-") for key in (affected,unaffected)) or affected==unaffected:
         raise ValueError("Supply two distinct disposable audit-* studies")
     specs = registered()
@@ -20,18 +20,23 @@ def measure(relay, affected, unaffected, *, serve=False):
         before.raise_for_status()
         live = inspect([affected,unaffected],registry=specs)
         result = {"boot":before.json()["boot"],"live":live,"requests":[]}
-        if serve:
+        if slot is not None:
             for target in live["studies"]:
                 study = target["study"]
                 entry = Ledger().get(specs[study]["seal"])["edition"]
-                selected = entry["cases"][0]["id"]
+                if not 0<=slot<len(entry["cases"]):
+                    raise ValueError("Use an unused fixture index in both sealed studies")
+                selected = entry["cases"][slot]["id"]
                 response = client.post("/api/eval/serve",json={"study":study,"case":selected})
                 body = response.json()
                 expected = 409 if target["quarantined"] else 200
                 if response.status_code!=expected:
                     raise RuntimeError(f"Unexpected HTTP result {response.status_code} for {study}")
-                result["requests"].append({"study":study,"http":response.status_code,
-                    "exposure":body.get("enrolled",False),"outcome":body.get("reason",body.get("detail"))})
+                reason = body.get("reason",body.get("detail"))
+                if expected==409 and reason!="Protected cohort is fenced before exposure":
+                    raise RuntimeError("Native quarantine did not cause the denial")
+                result["requests"].append({"study":study,"fixture":selected,"http":response.status_code,
+                    "exposure":body.get("enrolled",False),"verified":body.get("verified"),"outcome":reason})
         after = client.get("/api/health")
         after.raise_for_status()
         if after.json()["boot"]!=result["boot"]:
@@ -44,6 +49,6 @@ if __name__=="__main__":
     parser.add_argument("--base",default="http://relay:8787")
     parser.add_argument("--affected",default="audit-edge")
     parser.add_argument("--unaffected",default="audit-control")
-    parser.add_argument("--serve",action="store_true")
+    parser.add_argument("--slot",type=int,help="Use a different sealed fixture index for each stage")
     args = parser.parse_args()
-    print(json.dumps(measure(args.base,args.affected,args.unaffected,serve=args.serve),separators=(",",":")))
+    print(json.dumps(measure(args.base,args.affected,args.unaffected,slot=args.slot),separators=(",",":")))

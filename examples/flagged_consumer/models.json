@@ -1,0 +1,24 @@
+[
+  {
+    "id": "dispatch-v1",
+    "label": "Parcel dispatch v1",
+    "task": "dispatch",
+    "revision": "dispatch-1",
+    "digest": "234429a8672708eb577688a91367e8b24db4620fc0f75853efdcc647b79ca1e2",
+    "source": "examples/flagged_consumer/external_dispatch.py",
+    "entry": "external_dispatch:DispatchV1",
+    "device": "cpu",
+    "release_eligible": true
+  },
+  {
+    "id": "dispatch-v2",
+    "label": "Parcel dispatch v2",
+    "task": "dispatch",
+    "revision": "dispatch-2",
+    "digest": "234429a8672708eb577688a91367e8b24db4620fc0f75853efdcc647b79ca1e2",
+    "source": "examples/flagged_consumer/external_dispatch.py",
+    "entry": "external_dispatch:DispatchV2",
+    "device": "cpu",
+    "release_eligible": true
+  }
+]
