@@ -32,3 +32,9 @@ Edit narration in `script.json`, choreography in `motion.js`, visual components 
 To render, run the pinned HyperFrames CLI from that output directory with `check --json`, then `render -f 30 -q looks -o research-cut.mp4`. The editable composition is [research-cut.html](research-cut.html). The original submitted film remains the historical 2:38 cut.
 
 [Watch the 36-second research cut](../evidence/maze-relay-research-cut.mp4).
+
+## Universal workspace cut
+
+The [2:50 cut](../evidence/maze-relay-universal-launch.mp4) explains why release teams need a reproducible case, a verifier, and a serving decision. It shows the workspace captures, an animated verified route, the original native Flagsmith Bayesian panel, the scoped containment trace, and the 431 → 144 token proof. Read [captions](../evidence/universal-launch.vtt) alongside the editable [HTML](universal-launch.html) and [shot generator](universal-launch.py).
+
+Build the frontend with `npm --prefix frontend ci` and `npm --prefix frontend run build`. Install the film dependencies as above and run `python film/universal-launch.py`. From `.local/video/universal-launch`, run the repository-pinned HyperFrames CLI with `render -f 30 -q looks --strict -o universal-launch-motion.mp4`. The generator renders the product locally from published evidence and writes the caption track. The original 2:38 submission remains available.

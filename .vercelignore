@@ -1,3 +1,6 @@
 /*
 !web
+!frontend
 !vercel.json
+frontend/node_modules
+web/workspace

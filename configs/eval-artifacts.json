@@ -1,0 +1,50 @@
+[
+  {
+    "path": "universal/bank-train.parquet",
+    "source": "https://huggingface.co/datasets/PolyAI/banking77/resolve/1846984189f2bc0ac51c6fc3a600fa9e1714e0c6/data/train-00000-of-00001.parquet",
+    "bytes": 293553,
+    "sha256": "8dc89b87a188509c42cce5a086e8f7c1ff4a225bdd9ae3f23e6cdfa5806e363a"
+  },
+  {
+    "path": "universal/bank-test.parquet",
+    "source": "https://huggingface.co/datasets/PolyAI/banking77/resolve/1846984189f2bc0ac51c6fc3a600fa9e1714e0c6/data/test-00000-of-00001.parquet",
+    "bytes": 92409,
+    "sha256": "1f40f777c33f0edfa6c530ff84fe2878db6490838c12d22d036f626948905341"
+  },
+  {
+    "path": "universal/ebr-source.zip",
+    "source": "https://codeload.github.com/wwillchen/ebr/zip/5036bda850a3db12f0db381935d1a4cbbfda9c30",
+    "bytes": 258560,
+    "sha256": "8df9538a576ee8fd0fa77a5681122ffa798cf737b601488785f81244c50b43b2"
+  },
+  {
+    "path": "universal/ebr-maze.pth",
+    "source": "https://huggingface.co/wxingxu/ebr/resolve/da0172a51409281079094bb5f6d19b5bdc1c44bb/maze-hard/maze.pth",
+    "bytes": 14202622,
+    "sha256": "812d1092870f30a7becc169a3526ec43b0c48a532107f69cd3cca2c8feb87cde"
+  },
+  {
+    "path": "universal/trm-source.zip",
+    "source": "https://codeload.github.com/alphaXiv/TinyRecursiveModels/zip/413f2f5c290e4091fda8efd73c7a2b3e329e1527",
+    "bytes": 1638090,
+    "sha256": "5f53a826a9dccce7e7e730f26823d216a1c88d218b998d1da9bbade36edd41e4"
+  },
+  {
+    "path": "universal/trm-maze.pth",
+    "source": "https://huggingface.co/alphaXiv/trm-model-maze/resolve/c42a0ddd491736bf6ad9d7f31928f085f233462b/maze_hard_step_32550",
+    "bytes": 27302837,
+    "sha256": "18e090309e90a49e87ac03da0fc1a60da678207744d1bdc605dc2f0b90aa8c6a"
+  },
+  {
+    "path": "universal/ebr-sudoku.pth",
+    "source": "https://huggingface.co/wxingxu/ebr/resolve/da0172a51409281079094bb5f6d19b5bdc1c44bb/sudoku-extreme/sudoku.pth",
+    "bytes": 14225006,
+    "sha256": "541e57489d8239e36f4124ab63e6ce1ca73322d352e64e8b507f35a83016bd7a"
+  },
+  {
+    "path": "universal/sudoku-extreme-test.csv",
+    "source": "https://huggingface.co/datasets/sapientinc/sudoku-extreme/resolve/58942f96baeb572ca3127e2a9e9c70f330783d6b/test.csv",
+    "bytes": 79360390,
+    "sha256": "a2fd52aea23d331d5b4ee723c856236e838a9fb9a70e66f4e0e0cf26c338c6a8"
+  }
+]

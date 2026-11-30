@@ -15,6 +15,7 @@ x-harness: &harness
   platform: linux/amd64
   environment: &runtime
     HARNESS_STATE: /state
+    EVAL_DATABASE_PASSWORD_FILE: /secrets/eval_postgres
     MODEL_ASSETS: /assets
     SOLVE_DEADLINE: ${SOLVE_DEADLINE:-20}
     LOCAL_EVENT: ${LOCAL_EVENT:-1}
@@ -27,7 +28,7 @@ x-harness: &harness
 services:
   secrets:
     image: python:3.12-slim-bookworm@sha256:44cf1793efa7c7a476bb0f2cff81443f4a072c90c1cb127e2924933daa3e8c64
-    volumes: [platform-secrets:/secrets]
+    volumes: [platform-secrets:/secrets,eval-secrets:/eval-secrets]
     command:
       - python
       - -c
@@ -37,12 +38,21 @@ services:
         for key in ["django","warehouse","postgres"]:
             p=Path("/secrets")/key
             if not p.exists(): p.write_text(secrets.token_hex(32))
+        p=Path("/eval-secrets/eval_postgres")
+        if not p.exists(): p.write_text(secrets.token_hex(32))
   postgres:
     image: docker.io/library/postgres:15-alpine@sha256:71280c83ff4f237f613c69f706729310e1ab65f70f6c06824bc53ba6b7480875
     environment: {POSTGRES_PASSWORD_FILE: /secrets/postgres, POSTGRES_DB: flagsmith}
     volumes: [pgdata:/var/lib/postgresql/data,platform-secrets:/secrets:ro]
     depends_on: {secrets: {condition: service_completed_successfully}}
     healthcheck: {test: ["CMD-SHELL","pg_isready -U postgres -d flagsmith"],interval: 3s,timeout: 3s,retries: 40}
+  eval-postgres:
+    image: docker.io/library/postgres:15-alpine@sha256:71280c83ff4f237f613c69f706729310e1ab65f70f6c06824bc53ba6b7480875
+    environment: {POSTGRES_PASSWORD_FILE: /secrets/eval_postgres, POSTGRES_DB: evaluation, POSTGRES_USER: relay}
+    volumes: [evaldata:/var/lib/postgresql/data,eval-secrets:/secrets:ro]
+    depends_on: {secrets: {condition: service_completed_successfully}}
+    healthcheck: {test: ["CMD-SHELL","pg_isready -U relay -d evaluation"],interval: 3s,timeout: 3s,retries: 40}
+    restart: unless-stopped
   migrate:
     <<: *platform
     command: ["migrate"]
@@ -62,9 +72,9 @@ services:
   setup:
     <<: *harness
     environment: {<<: *runtime, CONTROL_STATE: /operator}
-    volumes: [appstate:/state,assets:/assets,operator:/operator]
+    volumes: [appstate:/state,assets:/assets,operator:/operator,eval-secrets:/secrets:ro]
     depends_on: [flagsmith,processor]
-    command: ["/bin/sh","-ec","python -m ops.assets && python -m ops.bootstrap"]
+    command: ["/bin/sh","-ec","python -m ops.assets && python -m ops.eval_assets && python -m ops.bootstrap"]
   relay:
     <<: *harness
     read_only: true
@@ -72,14 +82,35 @@ services:
     init: true
     security_opt: ["no-new-privileges:true"]
     restart: unless-stopped
-    volumes: [appstate:/state,assets:/assets:ro]
+    volumes: [appstate:/state,assets:/assets:ro,eval-secrets:/secrets:ro]
     ports: ["127.0.0.1:${RELAY_PORT:-8787}:8787"]
-    depends_on: {setup: {condition: service_completed_successfully}}
+    depends_on: {setup: {condition: service_completed_successfully}, eval-postgres: {condition: service_healthy}}
     healthcheck: {test: ["CMD","python","-c","import urllib.request;urllib.request.urlopen('http://localhost:8787/api/health')"],interval: 10s,timeout: 4s,retries: 20}
+  evaluator:
+    <<: *harness
+    profiles: ["evaluation"]
+    command: ["python","-m","ops.suite","worker"]
+    read_only: true
+    tmpfs: ["/tmp:size=128m,mode=1777"]
+    init: true
+    security_opt: ["no-new-privileges:true"]
+    restart: unless-stopped
+    volumes: [appstate:/state,assets:/assets:ro,eval-secrets:/secrets:ro]
+    depends_on: {setup: {condition: service_completed_successfully}, eval-postgres: {condition: service_healthy}}
+  projection:
+    <<: *harness
+    environment: {<<: *runtime, CONTROL_STATE: /operator}
+    command: ["python","-m","ops.control","--interval","30"]
+    init: true
+    restart: unless-stopped
+    read_only: true
+    tmpfs: ["/tmp:size=64m,mode=1777"]
+    volumes: [appstate:/state,operator:/operator:ro,eval-secrets:/secrets:ro]
+    depends_on: {setup: {condition: service_completed_successfully}, eval-postgres: {condition: service_healthy}}
   operator:
     <<: *harness
     profiles: ["tools"]
     environment: {<<: *runtime, CONTROL_STATE: /operator,EVIDENCE_DIR: /state/evidence,RELAY_URL: http://relay:8787}
-    volumes: [appstate:/state,assets:/assets:ro,operator:/operator]
+    volumes: [appstate:/state,assets:/assets:ro,operator:/operator,eval-secrets:/secrets:ro]
     entrypoint: ["python","-m"]
-volumes: {platform-secrets: {}, pgdata: {}, assets: {}, appstate: {}, operator: {}}
+volumes: {platform-secrets: {}, eval-secrets: {}, pgdata: {}, evaldata: {}, assets: {}, appstate: {}, operator: {}}

@@ -67,8 +67,9 @@ class Ledger:
     def _queue_outcomes(self, connection, receipt):
         if not receipt["enrolled"] or receipt["status"] != "complete":
             return
-        outcomes = ((self.success_event, receipt["converted"]),
-                    (self.rescue_event, receipt["served"] == "rescue"))
+        success,rescue = (("eval_verified_in_budget","eval_safe_fallback") if receipt.get("task")
+                          else (self.success_event,self.rescue_event))
+        outcomes = ((success, receipt["converted"]), (rescue, receipt["served"] == "rescue"))
         for event, observed in outcomes:
             if observed:
                 payload = {"event": event, "identifier": receipt["identity"], "timestamp": int(time.time() * 1000),

@@ -8,6 +8,9 @@ from unittest.mock import AsyncMock, Mock, patch
 from fastapi.testclient import TestClient
 
 from harness import service
+from harness.eval.contracts import Edition
+from harness.eval.registry import Registry
+from harness.eval.storage import Ledger as EvaluationLedger
 from harness.store import Ledger
 
 
@@ -61,3 +64,22 @@ class OperatorAPI(unittest.TestCase):
         for status in statuses:
             self.assertEqual(status.status_code,409)
             self.assertEqual(status.json()["detail"],"segment_override")
+
+    def test_private_edition_and_enrollment_boundaries(self):
+        store = EvaluationLedger(self.ledger.path.with_name("eval.sqlite3"), dsn="")
+        edition = Edition.model_validate({"id":"bank-private","title":"Private banking trial","task":"intent",
+            "verifier":"banking77-label-v1","budget_ms":1000,"visibility":"private","source":"test",
+            "models":["word-nb","character-centroid"],"cases":[{"id":"qa-case","input":"Help with a card","expected":0}]})
+        with patch.multiple(self.app, create=True, eval_store=store, eval_registry=Registry()):
+            body = edition.model_dump(mode="json")
+            self.assertEqual(self.client.post("/api/eval/editions",json=body).status_code,403)
+            result = self.client.post("/api/eval/editions",headers=self.auth,json=body)
+            self.assertEqual(result.status_code,201)
+            path = "/api/eval/editions/" + result.json()["seal"] + "/cases"
+            self.assertNotIn("expected", self.client.get(path,headers=self.auth).json()["cases"][0])
+            raw = "a"*24
+            self.client.cookies.set("maze_session",raw+"."+service.signed(raw))
+            with patch.object(service.app.sdk,"get_identity_flags",return_value=self.flags):
+                self.assertEqual(self.client.get(path).status_code,404)
+            self.assertEqual(self.client.post("/api/eval/serve",json={"study":"intent-aa","case":"qa-case"}).status_code,403)
+            self.sdk.get_experiment_flag.assert_not_called()

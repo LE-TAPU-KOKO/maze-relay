@@ -2,7 +2,11 @@
 
 Maze Relay is a model faceoff and release lab built on Flagsmith. Compare two deployed runtimes on the same input, rank complete benchmark editions, then run a randomized rollout with verified outcomes and per-segment safety policies. The independent verifier checks the returned path against an optimal solution.
 
-[Open the public lab](https://maze-relay.vercel.app/) · [Research lab guide](docs/research-lab.md) · [Operator runbook](docs/operations.md) · [Agent Skill](skills/flagsmith-model-rollout/SKILL.md)
+[Open the evaluation workspace](https://maze-relay.vercel.app/workspace/) · [Original lab](https://maze-relay.vercel.app/) · [Workspace guide](docs/universal-workspace.md) · [Operator runbook](docs/operations.md) · [Agent Skill](skills/flagsmith-model-rollout/SKILL.md)
+
+The workspace evaluates multiple tasks with one sealed case and model contract. Compare Maze-Hard checkpoints, replay Banking77 intent predictions, or inspect legal Hanoi moves. The Flagsmith Control Room connects each native experiment to the warehouse, its Bayesian scorecard, and its safety evidence. The original Maze release includes an interactive archive of all 800 recorded inputs, paths, and outcomes.
+
+[Watch the 2:50 universal workspace film](https://maze-relay.vercel.app/media/maze-relay-universal-launch.mp4) · [Captions](evidence/universal-launch.vtt)
 
 **On 800 held-out mazes, LoopedWSP solved 394 of 394 requests within 20 seconds. Sapient HRM solved 331 of 406.** The observed gain was 18.47 percentage points. The trade-off was higher p95 request latency, 1.92 seconds versus 0.99 seconds. With operator approval, Experiment 2 completed at `weight_written` (`LoopedWSP`), rolling it out to 100% of standard traffic without a server restart. Post-promotion, a Flagsmith segment override (`sla_ms < 1500`) routes strict-latency traffic back to Sapient HRM (`750 ms`, verified) while standard requests use LoopedWSP (`1.34–1.36 s`, verified). [Native results](evidence/ab-native-results.json) · [Reconciled report](evidence/ab-summary.json) · [Promotion receipt](evidence/promotion.json) · [SLA routing proof](evidence/sla-routing.json) · [Protocol](evidence/protocol.json)
 

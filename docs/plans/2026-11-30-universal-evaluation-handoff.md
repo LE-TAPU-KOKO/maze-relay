@@ -1,0 +1,24 @@
+# Universal evaluation implementation handoff
+
+## Objective and state
+
+The November 30 plans broaden Maze Relay into a model evaluation and controlled release workspace. Work is on `codex/universal-evaluation` from `ffad979`. The original submitted page, film, and promoted Maze experiment remain available. The supplemental workspace is [published on Vercel](https://maze-relay.vercel.app/workspace/).
+
+The user approved the isolated native Banking77 A/A start and its separate A/B start after calibration. The terminal tool rejected the A/A execution twice with “blocked by policy,” including after the explicit approval. Readback showed both drafts at 0%, native IDs 6 and 7, with zero admitted traffic. The blocked mutation requires an available authorized operator path. Read the target and fresh reviewed digest before any future execution. The user did not authorize any Banking77 promotion.
+
+## Verified work
+
+- The original local relay on 8787 remains independent. Its paced study has a seeded arrival within each 15-minute window. The latest published snapshot recorded 7 accepted slots and 17 queued.
+- The isolated Compose project `relay-researchcheck` uses relay port 8997 and Flagsmith port 8990. Its detached PostgreSQL worker drained a sealed Banking77 smoke edition with 16 completed receipts. Its Control Room uses native readback. On the workstation, SQLite supports the same runner contract.
+- The 12-case Maze-Hard matrix contains 48 measured runs. LoopedWSP, WSP-928 and single-draw EBR passed 12/12. HRM passed 10/12. The CUDA recursive baselines edition contains another 24 runs, with EBR at 12/12 and the pinned alphaXiv reproduction of TRM at 11/12.
+- The Banking77 pair evaluated 200 cases per model. The word Naive Bayes model verified 151 and character centroid 166. The Hanoi pair verified all six legal optimal paths. A two-case Sudoku-Extreme diagnostic verified both boards with LoopedWSP and one-draw EBR. These bounded samples leave the full research populations and protocols open.
+- The public archive already contained all 800 original release cases. The new Control Room exposes every page, input, effective route, verified output and recorded fallback. The workspace shows archived and self-hosted sources separately. New sealed local editions can be viewed after joining the relay.
+- The supplemental launch film has reusable HyperFrames source, narration, a verified animated route, actual Bayesian panel, containment trace and compact token proof. FFprobe verified H.264 video, AAC audio and an English subtitle track at 1920×1080 and exactly 170 seconds.
+- The CLI hook supports both legacy phases and explicitly scoped generic study review with zero writes. The repository fixture verifies 431 raw response tokens and 144 projected tokens with the same facts.
+
+## Continue from here
+
+1. Before a new experiment, read the actual native detail and warehouse, the sealed horizon, and the reconciled independent ledger. Keep synthetic traffic labeled as simulated in the API, workspace and film.
+2. Complete the research program from [the experiment matrix](2026-11-30-loopedwsp-experiment-program.md). Remaining work includes FPRM, full held-out runs, author-matched breadth and depth protocols, FLOP and scaling curves, and current release eligibility evidence for additional models.
+3. The public Vercel target serves measured archive data. The self-hosted stack provides participant access, live inference, controls and a persistent queue. A remotely hosted persistent GPU backend and role-protected browser write UI remain outstanding.
+4. Use the [task-generic workflow](../../skills/flagsmith-model-rollout/references/universal.md) and [workspace guide](../universal-workspace.md) for repeatable setup. Never print credentials, invitation codes, or private state contents in the handoff.

@@ -1,0 +1,141 @@
+"""Recoverable per-model evaluation leases and immutable receipts."""
+from contextlib import contextmanager
+import json
+import math
+import os
+from pathlib import Path
+import sqlite3
+import time
+import uuid
+
+from harness.tasks import STATE
+from .contracts import canonical, fingerprint
+
+
+class Ledger:
+    def __init__(self, path=None, dsn=None):
+        self.path = path or STATE / "evaluation.sqlite3"
+        self.dsn = dsn if dsn is not None else os.getenv("EVAL_DATABASE_URL")
+        if dsn is None and not self.dsn and os.getenv("EVAL_DATABASE_PASSWORD_FILE"):
+            from urllib.parse import quote
+            secret = Path(os.environ["EVAL_DATABASE_PASSWORD_FILE"]).read_text().strip()
+            self.dsn = "postgresql://relay:" + quote(secret, safe="") + "@eval-postgres:5432/evaluation"
+        if not self.dsn:
+            self.path.parent.mkdir(parents=True, exist_ok=True)
+        with self.db(write=True) as db:
+            self.execute(db, """CREATE TABLE IF NOT EXISTS editions (
+                seal TEXT PRIMARY KEY, record TEXT NOT NULL, created DOUBLE PRECISION NOT NULL
+            )""")
+            self.execute(db, """CREATE TABLE IF NOT EXISTS jobs (
+                seal TEXT NOT NULL, ordinal INTEGER NOT NULL, model TEXT NOT NULL,
+                state TEXT NOT NULL, lease TEXT, expires DOUBLE PRECISION, result TEXT,
+                PRIMARY KEY(seal, ordinal, model), FOREIGN KEY(seal) REFERENCES editions(seal)
+            )""")
+            self.execute(db, "CREATE INDEX IF NOT EXISTS eval_claim ON jobs(seal,state,ordinal)")
+
+    @contextmanager
+    def db(self, *, write=False):
+        if self.dsn:
+            import psycopg
+            from psycopg.rows import dict_row
+            with psycopg.connect(self.dsn, row_factory=dict_row) as connection:
+                yield connection
+        else:
+            connection = sqlite3.connect(self.path, timeout=15)
+            connection.row_factory = sqlite3.Row
+            try:
+                with connection:
+                    if write:
+                        connection.execute("BEGIN IMMEDIATE")
+                    yield connection
+            finally:
+                connection.close()
+
+    def execute(self, db, query, args=()):
+        return db.execute(query.replace("?", "%s") if self.dsn else query, args)
+
+    def seal(self, edition, models):
+        record = {"edition": edition.model_dump(mode="json"),
+                  "models": {model.id: model.public() for model in models}}
+        seal = fingerprint(record)
+        with self.db(write=True) as db:
+            inserted = self.execute(db, """INSERT INTO editions(seal,record,created) VALUES(?,?,?)
+                ON CONFLICT(seal) DO NOTHING""", (seal, canonical(record), time.time()))
+            if inserted.rowcount:
+                for ordinal in range(len(edition.cases)):
+                    for key in edition.models:
+                        self.execute(db, "INSERT INTO jobs(seal,ordinal,model,state) VALUES(?,?,?,'queued')",
+                                     (seal, ordinal, key))
+        return seal
+
+    def pending(self):
+        with self.db() as db:
+            rows=self.execute(db,"""SELECT DISTINCT seal FROM jobs
+                WHERE state='queued' OR (state='running' AND expires<=?)
+                ORDER BY seal LIMIT 24""",(time.time(),)).fetchall()
+        return [row["seal"] for row in rows]
+
+    def get(self, seal):
+        with self.db() as db:
+            row = self.execute(db, "SELECT record FROM editions WHERE seal=?", (seal,)).fetchone()
+        return json.loads(row["record"]) if row else None
+
+    def list(self):
+        with self.db() as db:
+            rows = self.execute(db, "SELECT seal,record FROM editions ORDER BY created DESC LIMIT 50").fetchall()
+        return [{"seal": row["seal"], **self.summary(json.loads(row["record"]))} for row in rows]
+
+    def scores(self, seal):
+        fields = ("(result::jsonb->>'verified')::boolean AS verified, (result::jsonb->>'duration_ms')::float AS ms"
+                  if self.dsn else "json_extract(result,'$.verified') AS verified, json_extract(result,'$.duration_ms') AS ms")
+        with self.db() as db:
+            rows = self.execute(db, f"SELECT model,{fields} FROM jobs WHERE seal=? AND state='complete'", (seal,)).fetchall()
+        scores = {}
+        for row in rows:
+            values = scores.setdefault(row["model"], {"verified":0,"total":0,"times":[]})
+            values["total"] += 1
+            values["verified"] += bool(row["verified"])
+            if row["ms"] is not None:
+                values["times"].append(row["ms"])
+        for values in scores.values():
+            times = sorted(values.pop("times"))
+            values["p95"] = times[math.ceil(.95*len(times))-1] if times else None
+        return scores
+
+    @staticmethod
+    def summary(record):
+        return {key: value for key, value in record["edition"].items() if key != "cases"}
+
+    def claim(self, seal, lease_seconds):
+        now = time.time()
+        with self.db(write=True) as db:
+            suffix = " FOR UPDATE SKIP LOCKED" if self.dsn else ""
+            row = self.execute(db, """SELECT ordinal,model FROM jobs
+                WHERE seal=? AND (state='queued' OR (state='running' AND expires<=?))
+                ORDER BY ordinal,model LIMIT 1""" + suffix, (seal, now)).fetchone()
+            if not row:
+                return None
+            lease = uuid.uuid4().hex
+            self.execute(db, """UPDATE jobs SET state='running',lease=?,expires=?
+                WHERE seal=? AND ordinal=? AND model=?""",
+                         (lease, now + lease_seconds, seal, row["ordinal"], row["model"]))
+        return row["ordinal"], row["model"], lease
+
+    def finish(self, seal, ordinal, model, lease, result):
+        with self.db(write=True) as db:
+            committed = self.execute(db, """UPDATE jobs SET state='complete',result=?,lease=NULL,expires=NULL
+                WHERE seal=? AND ordinal=? AND model=? AND lease=? AND state='running'""",
+                                     (canonical(result), seal, ordinal, model, lease))
+        return committed.rowcount == 1
+
+    def page(self, seal, limit=20, offset=0):
+        with self.db() as db:
+            rows = self.execute(db, """SELECT ordinal,model,state,result FROM jobs
+                WHERE seal=? AND ordinal>=? AND ordinal<? ORDER BY ordinal,model""",
+                                (seal, offset, offset+limit)).fetchall()
+        return [{**dict(row), "result": json.loads(row["result"]) if row["result"] else None} for row in rows]
+
+    def counts(self, seal):
+        with self.db() as db:
+            rows = self.execute(db, "SELECT state,count(*) AS n FROM jobs WHERE seal=? GROUP BY state", (seal,)).fetchall()
+        return {row["state"]: row["n"] for row in rows}

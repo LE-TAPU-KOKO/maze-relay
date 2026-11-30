@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Maze Relay · Find the failure</title>
+<style>
+@font-face{font-family:Inter;src:url('assets/inter.ttf')}@font-face{font-family:Barlow;src:url('assets/barlow.ttf')}@font-face{font-family:Mono;src:url('assets/mono.ttf')}
+*{box-sizing:border-box}body{margin:0;background:#101917;color:#ecf5e9}
+#root{position:relative;width:1920px;height:1080px;overflow:hidden;background:radial-gradient(ellipse at 70% 25%,#26382e 0,#101917 75%);font-family:Inter,sans-serif}
+.brand{position:absolute;left:126px;top:86px;z-index:9;display:flex;align-items:center;gap:13px;font:35px Barlow,sans-serif}.brand img{width:39px}
+.beat{position:absolute;inset:0}.shot-title{position:absolute;top:167px;left:124px;right:115px}.shot-title span{font:24px Mono,monospace;letter-spacing:.12em;color:#d3fa85}
+h2{font:700 83px/.98 Barlow,sans-serif;margin:11px 0 0;letter-spacing:-.035em}
+.product{position:absolute;left:123px;right:123px;top:326px;bottom:116px;overflow:hidden;border:2px solid #436058;
+  border-radius:17px;background:#142320;display:flex;justify-content:center;align-items:center}
+.product img{max-width:100%;max-height:100%;width:auto;height:auto;object-fit:contain}
+.timeline-progress{position:absolute;left:124px;right:124px;bottom:73px;height:4px;background:#42574d}
+.timeline-progress i{display:block;width:100%;height:100%;background:#d3fa85;transform-origin:left}
+.endcard{position:absolute;inset:370px 240px 170px;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:18px;background:#17251e;border:1px solid #516358;border-radius:17px}
+.endcard img{width:110px}.endcard strong{font:700 78px Barlow,sans-serif}.endcard span{font:29px Mono,monospace;color:#d3fa85}
+.track-proof{position:absolute;inset:12% 11% 7% 44%;display:grid;place-content:center;justify-items:center;perspective:1000px}
+.track-proof svg{display:block;width:708px;background:#10261f;border:solid 2px #729185;border-radius:12px;box-shadow:0 30px 90px #0008;}
+.track-proof span{font:18px Mono,monospace;letter-spacing:.07em;color:#d3fa85;margin-top:32px}
+.walls{fill:#456258}.verifier-path{fill:none;stroke:#d3fa85;stroke-width:.26;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:1;stroke-dashoffset:1}
+#beat-0 .shot-title{top:39%;right:52%;z-index:2}#beat-0 h2{font-size:111px}
+.native-proof{position:absolute;left:495px;right:120px;top:355px;bottom:135px;margin:0;padding:13px;background:#e8eff7;border-radius:16px;box-shadow:0 24px 82px #000b;display:grid;grid-template-rows:1fr auto}
+.native-proof img{width:100%;height:100%;min-height:0;object-fit:contain}.native-proof figcaption{padding:7px 13px;background:#192622;color:#d3fa85;font:17px Mono,monospace}
+.token-receipt{display:grid;text-align:center;gap:6px;border-bottom:1px solid #516358;padding:0 38px 14px;margin-bottom:5px}
+.token-receipt b{font:700 67px Barlow,sans-serif;color:#d3fa85}.token-receipt small{font:20px Mono,monospace}
+</style><script src="assets/gsap.js"></script></head>
+<body><main id="root" data-composition-id="universal-launch" data-width="1920" data-height="1080" data-start="0" data-duration="170">
+<div class="brand"><img src="assets/mark.svg" alt="">Maze Relay</div>
+__BEATS__
+__VOICE__
+<script>
+const timeline=gsap.timeline({paused:true});
+for(const [index,[start,length]] of __TIMING__.entries()){
+ const root='#beat-'+index, product=root+' .product, '+root+' .endcard, '+root+' .track-proof';
+ timeline.fromTo(root+' .shot-title',{opacity:.2,y:20},{opacity:1,y:0,duration:.65,ease:'power2.out'},start);
+ timeline.fromTo(product,{opacity:.2,x:32,scale:.985},{opacity:1,x:0,scale:1,duration:.7,ease:'power3.out'},start+.14);
+ if(index>0 && index<7)timeline.fromTo(root+' .product img',{scale:1},{scale:1.033,duration:length-2,ease:'none'},start+.8);
+ timeline.fromTo(root+' .timeline-progress i',{scaleX:0},{scaleX:1,duration:length-.03,ease:'none'},start);
+}
+timeline.fromTo('.track-proof svg',{rotateX:22,rotateY:-11,scale:.9},{rotateX:6,rotateY:2,scale:1,duration:15,ease:'power1.out'},.08);
+timeline.to('.verifier-path',{strokeDashoffset:0,duration:10,ease:'power1.inOut'},2.5);
+timeline.fromTo('.native-proof',{opacity:0,x:360,scale:.85},{opacity:1,x:0,scale:1,duration:1.1,ease:'power3.out'},116);
+timeline.fromTo('.token-receipt',{opacity:0,y:19},{opacity:1,y:0,duration:.8,ease:'power2.out'},152);
+window.__timelines={'universal-launch':timeline};
+</script></main></body></html>

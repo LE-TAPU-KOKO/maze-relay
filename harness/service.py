@@ -30,6 +30,10 @@ from .studies import STUDIES, LEGACY, generated_maze, enrolled_cases
 from .arrival_clock import PHASE as PACED_PHASE, status as arrival_summary, path as arrival_path, connection as arrival_db
 from .arena import arena_policy, DEFAULT_MODELS
 
+from .eval.registry import Registry as EvalRegistry
+from .eval.storage import Ledger as EvalLedger
+from .eval.routes import routes as eval_routes
+
 MAZE=Task(verify=verify,fallback=lambda grid, optimum: optimum)
 
 
@@ -60,6 +64,10 @@ async def deliver_outbox(app):
 async def lifespan(app):
     app.cfg=settings()
     app.ledger=Ledger()
+    app.eval_registry=EvalRegistry()
+    app.eval_store=EvalLedger()
+    app.eval_lock=asyncio.Lock()
+    app.eval_workers={key:Worker(key,model.model_dump()) for key,model in app.eval_registry.models.items() if model.release_eligible}
     app.sdk=Flagsmith(environment_key=app.cfg["key"],api_url=app.cfg["url"]+"/api/v1/",
                       request_timeout_seconds=3,enable_events=True,
                       event_processor_config=EventProcessorConfig(events_api_url=app.cfg["url"]+"/api/",flush_interval_seconds=1))
@@ -82,7 +90,7 @@ async def lifespan(app):
         delivery.cancel()
         for t in list(app.jobs): t.cancel()
         await asyncio.gather(delivery,*app.jobs,return_exceptions=True)
-        await asyncio.gather(*(w.stop() for w in [*app.workers.values(),*app.shadow.values()]))
+        await asyncio.gather(*(w.stop() for w in [*app.workers.values(),*app.shadow.values(),*app.eval_workers.values()]))
         app.sdk.close()
 
 
@@ -532,4 +540,5 @@ def evidence():
         if state["experiment"]==report["experiment"]:report["release"]=state
     return report
 
+app.include_router(eval_routes(is_operator, identity, access))
 app.mount("/",StaticFiles(directory=ROOT/"web",html=True),name="console")

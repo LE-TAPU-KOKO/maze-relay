@@ -1,0 +1,123 @@
+[
+  {
+    "id": "hrm",
+    "label": "Sapient HRM",
+    "task": "maze",
+    "revision": "sapient-16-steps",
+    "entry": "harness.models:TrainedHRM",
+    "digest": "6a9d5e9e7112ef6e164611dfc9c6a7825a968d766d0a0a8c4b3645f6c0507abe",
+    "source": "https://huggingface.co/sapientinc/HRM-checkpoint-maze-30x30-hard",
+    "release_eligible": true,
+    "device": "cpu"
+  },
+  {
+    "id": "wsp",
+    "label": "LoopedWSP",
+    "task": "maze",
+    "revision": "full-recurrence-v1",
+    "entry": "harness.models:WeightWritten",
+    "digest": "0655b9a5209c52ade6b287ce3051fa0e8de076741c5f4e7cfdd53961319c77ae",
+    "source": "https://github.com/mbzuai-oryx/LoopedWSP",
+    "release_eligible": true,
+    "device": "cpu"
+  },
+  {
+    "id": "wsp-928",
+    "label": "LoopedWSP 928 weights",
+    "task": "maze",
+    "revision": "author-compact-numpy64",
+    "entry": "harness.eval.adapters:CompactMaze",
+    "digest": "48e808d9871edfbdd981f96da58fc75ab547f0da5931d5bc5f00a52275485554",
+    "source": "https://github.com/mbzuai-oryx/LoopedWSP",
+    "release_eligible": false,
+    "device": "cpu"
+  },
+  {
+    "id": "ebr-maze",
+    "label": "Energy-Based Reasoner",
+    "task": "maze",
+    "revision": "single-draw-16-segments",
+    "entry": "harness.eval.ebr:EBRMaze",
+    "digest": "812d1092870f30a7becc169a3526ec43b0c48a532107f69cd3cca2c8feb87cde",
+    "source": "https://github.com/wwillchen/ebr",
+    "release_eligible": false,
+    "device": "cpu"
+  },
+  {
+    "id": "trm-alpha",
+    "label": "TRM · alphaXiv reproduction",
+    "task": "maze",
+    "revision": "alphaxiv-maze-hard-step-32550",
+    "entry": "harness.eval.trm:TRMMaze",
+    "digest": "18e090309e90a49e87ac03da0fc1a60da678207744d1bdc605dc2f0b90aa8c6a",
+    "source": "https://huggingface.co/alphaXiv/trm-model-maze",
+    "release_eligible": false,
+    "device": "cpu"
+  },
+  {
+    "id": "word-nb",
+    "label": "Word Naive Bayes",
+    "task": "intent",
+    "revision": "banking77-hashed-1024-v1",
+    "entry": "harness.eval.adapters:IntentWord",
+    "digest": "9bfc4c76a14f71fece33e75baa7fcbaec7c525588b5cb8353730cac59c7d8576",
+    "source": "https://huggingface.co/datasets/PolyAI/banking77",
+    "release_eligible": true,
+    "device": "cpu"
+  },
+  {
+    "id": "character-centroid",
+    "label": "Character centroid",
+    "task": "intent",
+    "revision": "banking77-hashed-1024-v1",
+    "entry": "harness.eval.adapters:IntentCharacter",
+    "digest": "9bfc4c76a14f71fece33e75baa7fcbaec7c525588b5cb8353730cac59c7d8576",
+    "source": "https://huggingface.co/datasets/PolyAI/banking77",
+    "release_eligible": true,
+    "device": "cpu"
+  },
+  {
+    "id": "written-hanoi",
+    "label": "LoopedWSP Hanoi",
+    "task": "hanoi",
+    "revision": "author-greedy-v1",
+    "entry": "harness.eval.adapters:WrittenHanoi",
+    "digest": "ad50bed09f7c77d596bf5660087b6bde888fdb85bbc53e36b6b9c87bf7d0af0c",
+    "source": "https://github.com/mbzuai-oryx/LoopedWSP",
+    "release_eligible": false,
+    "device": "cpu"
+  },
+  {
+    "id": "classical-hanoi",
+    "label": "Classical recursive solver",
+    "task": "hanoi",
+    "revision": "recursive-move-v1",
+    "entry": "harness.eval.adapters:ClassicalHanoi",
+    "digest": "c5d53f79a280174c26a66d357a1239135560463c013812b69fceb46486e27a85",
+    "source": "classical-reference",
+    "release_eligible": false,
+    "device": "cpu"
+  },
+  {
+    "id": "wsp-sudoku",
+    "label": "LoopedWSP Sudoku",
+    "task": "sudoku",
+    "revision": "author-40000-loops-torch32",
+    "entry": "harness.eval.adapters:WrittenSudoku",
+    "digest": "ba777a30dfcea1c561300307abe3f9d3e488c5402e65a5973dcceec12fc25f7c",
+    "source": "https://github.com/mbzuai-oryx/LoopedWSP",
+    "release_eligible": false,
+    "device": "cpu"
+  },
+  {
+    "id": "ebr-sudoku",
+    "label": "Energy-Based Reasoner Sudoku",
+    "task": "sudoku",
+    "revision": "single-draw-64-segments",
+    "entry": "harness.eval.ebr:EBRSudoku",
+    "digest": "541e57489d8239e36f4124ab63e6ce1ca73322d352e64e8b507f35a83016bd7a",
+    "source": "https://github.com/wwillchen/ebr",
+    "release_eligible": false,
+    "device": "cpu"
+  }
+]

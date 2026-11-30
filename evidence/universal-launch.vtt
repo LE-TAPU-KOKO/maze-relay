@@ -1,0 +1,140 @@
+WEBVTT
+
+00:00:00.400 --> 00:00:04.767
+A better benchmark score is only the
+beginning. A release team still needs
+
+00:00:04.767 --> 00:00:09.135
+to know where the candidate can serve
+safely, and which case broke when it
+
+00:00:09.135 --> 00:00:13.325
+failed. Maze Relay connects verified model
+outputs to a controlled live
+
+00:00:13.325 --> 00:00:13.797
+rollout.
+
+00:00:17.400 --> 00:00:21.601
+A researcher writes a versioned task and
+seals its input cases, model
+
+00:00:21.601 --> 00:00:26.167
+revisions, and deadline. The worker gets
+the input. The evaluator keeps the
+
+00:00:26.167 --> 00:00:30.489
+reference answer and independently
+verifies the result. The same runner
+
+00:00:30.489 --> 00:00:34.690
+handles paths through a maze, legal Hanoi
+moves, and routing customer
+
+00:00:34.690 --> 00:00:35.299
+questions.
+
+00:00:40.400 --> 00:00:44.653
+Here are twelve shared Maze-Hard cases.
+Original Looped W S P, its
+
+00:00:44.653 --> 00:00:49.035
+separately authored nine hundred twenty-
+eight weight checkpoint, and
+
+00:00:49.035 --> 00:00:53.869
+Energy-Based Reasoner each solved twelve.
+H R M solved ten. This is a small
+
+00:00:53.869 --> 00:00:58.508
+paired sample. Each result links to the
+input, the run, and its verifier
+
+00:00:58.508 --> 00:00:59.024
+verdict.
+
+00:01:03.400 --> 00:01:07.897
+Open one case, choose the models, and
+scrub their outputs. Failed models
+
+00:01:07.897 --> 00:01:12.582
+keep their verdict and latency. A verified
+path appears only when the model
+
+00:01:12.582 --> 00:01:17.079
+actually returned one. Arena and benchmark
+mode give each model the same
+
+00:01:17.079 --> 00:01:20.701
+problem. They do not produce serving
+experiment exposures.
+
+00:01:25.400 --> 00:01:29.900
+Banking seventy-seven uses the same
+contracts. A word Naive Bayes model and
+
+00:01:29.900 --> 00:01:34.400
+a character centroid were fitted on the
+training split. On two hundred test
+
+00:01:34.400 --> 00:01:38.600
+requests, the character model verified one
+hundred sixty-six. The word
+
+00:01:38.600 --> 00:01:42.680
+model verified one hundred fifty-one. The
+native Banking studies are
+
+00:01:42.680 --> 00:01:43.640
+separate drafts.
+
+00:01:46.400 --> 00:01:50.818
+In the completed maze release, native
+Flagsmith assigned the variants. The
+
+00:01:50.818 --> 00:01:54.699
+verifier sent an occurrence for a valid
+output within budget. The
+
+00:01:54.699 --> 00:01:59.057
+independent ledger reconciled eight
+hundred exposures. In the new Control
+
+00:01:59.057 --> 00:02:02.998
+Room, the same native readback links
+eligibility, rollout, and the
+
+00:02:02.998 --> 00:02:03.595
+scorecard.
+
+00:02:08.400 --> 00:02:12.876
+In this recorded containment drill a
+Flagsmith rule intercepted the shifted
+
+00:02:12.876 --> 00:02:17.292
+case. The independent solver rescued it,
+while the clean sentinel kept its
+
+00:02:17.292 --> 00:02:21.708
+assigned model on the same boot. The paced
+test sends explicitly simulated
+
+00:02:21.708 --> 00:02:26.064
+dataset traffic, at a seeded time within
+each real fifteen-minute window.
+
+00:02:31.400 --> 00:02:35.666
+The operator workflow uses a scoped
+preview, a reviewed digest, and a
+
+00:02:35.666 --> 00:02:40.055
+native readback. A compact projection
+keeps the evidence to one hundred
+
+00:02:40.055 --> 00:02:44.568
+forty-four tokens in the recorded fixture.
+Explore the benchmarks, play a
+
+00:02:44.568 --> 00:02:48.957
+case, and see exactly what the rollout
+depended on. This is Maze Relay.

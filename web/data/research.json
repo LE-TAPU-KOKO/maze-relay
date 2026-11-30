@@ -69,7 +69,7 @@
     },
     {
       "title": "Size generalization",
-      "claim": "The same maze network handles 60\u00d760 and 100\u00d7100 generated mazes.",
+      "claim": "The same maze network handles 60×60 and 100×100 generated mazes.",
       "scope": "These are seeded spanning-tree mazes. The production input firewall uses its own supported grid contract.",
       "label": "offline sample",
       "evidence": [
@@ -266,12 +266,83 @@
     "phase": "paper-traffic",
     "source": "simulated",
     "window_seconds": 900,
-    "snapshot_at": 1796011273.8743157,
+    "snapshot_at": 1796016646.2633955,
     "counts": {
-      "accepted": 2,
-      "queued": 22
+      "accepted": 7,
+      "queued": 17
     },
+    "next_at": 1796016927.0,
     "recent": [
+      {
+        "position": 6,
+        "due": 1796015733.0,
+        "closes": 1796016291.0,
+        "state": "accepted",
+        "puzzle": "0b2a7c21415b1805",
+        "assigned": "hrm",
+        "served": "rescue",
+        "variant": "control",
+        "reason": "broken_or_branched_path",
+        "ms": 1109.0,
+        "arrived_at": 1796015734.6024861,
+        "dataset_row": 49
+      },
+      {
+        "position": 5,
+        "due": 1796015337.0,
+        "closes": 1796015391.0,
+        "state": "accepted",
+        "puzzle": "fdde93c2cc958132",
+        "assigned": "wsp",
+        "served": "wsp",
+        "variant": "weight_written",
+        "reason": "verified",
+        "ms": 2016.0,
+        "arrived_at": 1796015340.88453,
+        "dataset_row": 668
+      },
+      {
+        "position": 4,
+        "due": 1796014031.0,
+        "closes": 1796014491.0,
+        "state": "accepted",
+        "puzzle": "0b02614cfc7b7646",
+        "assigned": "wsp",
+        "served": "wsp",
+        "variant": "weight_written",
+        "reason": "verified",
+        "ms": 1391.0,
+        "arrived_at": 1796014033.197002,
+        "dataset_row": 927
+      },
+      {
+        "position": 3,
+        "due": 1796013281.0,
+        "closes": 1796013591.0,
+        "state": "accepted",
+        "puzzle": "bb75dbc27a565540",
+        "assigned": "wsp",
+        "served": "wsp",
+        "variant": "weight_written",
+        "reason": "verified",
+        "ms": 1250.0,
+        "arrived_at": 1796013283.281713,
+        "dataset_row": 287
+      },
+      {
+        "position": 2,
+        "due": 1796012158.0,
+        "closes": 1796012691.0,
+        "state": "accepted",
+        "puzzle": "de1267344cff8716",
+        "assigned": "wsp",
+        "served": "wsp",
+        "variant": "weight_written",
+        "reason": "verified",
+        "ms": 1203.0,
+        "arrived_at": 1796012161.4963942,
+        "dataset_row": 774
+      },
       {
         "position": 1,
         "due": 1796011238.0,
@@ -300,7 +371,6 @@
         "arrived_at": 1796010709.8849285,
         "dataset_row": 697
       }
-    ],
-    "next_at": 1796012158.0
+    ]
   }
 }

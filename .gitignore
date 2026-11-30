@@ -11,3 +11,6 @@ flagsmith.json
 .vercel/
 .env.local
 .playwright-cli/
+
+frontend/node_modules/
+web/workspace/

@@ -1,0 +1,6 @@
+[
+  "harness.eval.tasks:MAZE",
+  "harness.eval.tasks:INTENT",
+  "harness.eval.tasks:SUDOKU",
+  "harness.eval.tasks:HANOI"
+]
