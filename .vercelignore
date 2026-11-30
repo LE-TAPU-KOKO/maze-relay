@@ -1,4 +1,3 @@
 /*
-!/web/
-!/web/**
-!/vercel.json
+!web
+!vercel.json
