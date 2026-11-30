@@ -49,14 +49,16 @@ def launch(codex, model, module, argv, brief, output, *, skill=None, lean_host=F
             status = subprocess.run(cmd+[brief],stdin=subprocess.DEVNULL,stdout=stdout,stderr=stderr,timeout=180)
         elapsed = round((perf_counter()-start)*1000)
         status.check_returncode()
-    events = [json.loads(line) for line in (output/"host.jsonl").read_text(encoding="utf-8").splitlines()]
+    lines = (output/"host.jsonl").read_text(encoding="utf-8").splitlines()
+    events = [json.loads(line) for line in lines]
     messages = [event["item"]["text"] for event in events
                 if event["type"]=="item.completed" and event["item"].get("type")=="agent_message"]
     calls = Counter(event["item"]["tool"] for event in events if event["type"]=="item.completed"
                     and event["item"].get("type")=="mcp_tool_call" and event["item"].get("server")=="relay")
-    usage = next(event["usage"] for event in events if event["type"]=="turn.completed")
+    terminal = next(index for index,event in enumerate(events) if event["type"]=="turn.completed")
     receipts = [json.loads(line) for line in trace.read_text(encoding="utf-8").splitlines()] if trace.exists() else []
-    return {"model":model,"wall_ms":elapsed,"started_at":started_at,"usage":usage,"calls":dict(calls),
+    return {"model":model,"wall_ms":elapsed,"started_at":started_at,"usage":events[terminal]["usage"],
+            "host_terminal_event":lines[terminal],"calls":dict(calls),
             "final":messages[-1] if messages else None,"receipts":receipts}
 
 

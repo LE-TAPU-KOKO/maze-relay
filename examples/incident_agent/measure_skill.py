@@ -7,6 +7,7 @@ import json
 from pathlib import Path
 import re
 from statistics import median
+import subprocess
 import sys
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -28,6 +29,7 @@ CONDITIONS = {
 
 
 def measure(args):
+    cli_version = subprocess.check_output([args.codex,"--version"],text=True).strip()
     document = json.loads(DEFAULT.read_text(encoding="utf-8"))
     expected = project(document)
     skill = ROOT/"skills"/"flagsmith-model-rollout"
@@ -59,7 +61,8 @@ def measure(args):
         if answer!=expected or item["calls"]!=calls:
             raise ValueError("The expected tool calls and exact outcome parity are required")
         return {"pair":index+1,"mode":mode,"usage":item["usage"],"wall_ms":item["wall_ms"],
-                "calls":item["calls"],"trace":item["receipts"],"answer":answer,
+                "host_terminal_event":item["host_terminal_event"],"calls":item["calls"],
+                "trace":item["receipts"],"answer":answer,
                 **({"packet":metadata} if metadata else {})}
 
     with ThreadPoolExecutor(max_workers=args.parallel) as pool:
@@ -68,7 +71,8 @@ def measure(args):
     for trial in trials:
         by_mode[trial["mode"]].append(trial["usage"]["input_tokens"])
     result={"source":"Codex CLI discovery and read-only replay of a native portable lifecycle",
-            "model":args.model,"pairs":args.pairs,"trials":trials,"facts_equal":True,"lean_host":args.lean_host,
+            "model":args.model,"cli_version":cli_version,"pairs":args.pairs,"trials":trials,
+            "facts_equal":True,"lean_host":args.lean_host,
             "median_input_tokens":{key:median(values) for key,values in by_mode.items()},
             "scope":"An installed skill and verified lifecycle facts are loaded through a tool or a bounded startup packet. The review is read-only."}
     args.output.mkdir(parents=True,exist_ok=True)
