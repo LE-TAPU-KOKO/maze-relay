@@ -9,9 +9,9 @@ docker compose up -d --build
 docker compose run --rm operator ops.evaluate --count 6 --seed 74019 --budget-ms 20000
 ```
 
-Choose **Evaluation** in the console. Use **Refresh report** after a run. Select a receipt to view both paths in the arena and replay progress. The service verifies participant membership through Flagsmith. The operator runner uses its local simulator credential. The published report has enough data to reproduce the selected test rows and inspect each normal serving receipt.
+Open **Benchmarks** in the console to see complete paired editions. Open **1v1 arena** to play a match on a shared seeded board or scrub the saved reference match. The service verifies participant membership through Flagsmith. The operator runner uses its local simulator credential. The published report has enough data to reproduce the selected test rows and inspect each normal serving receipt.
 
-For a configured host, run `python -m ops.evaluate --count 6 --output evidence/paired-evaluation.json`. Use `--run-id UUID` to rejoin a sealed run on the same server boot. A different seed, case count, adapter digest, budget, or boot invalidates that run ID. The manifest includes dataset row IDs and puzzle hashes. The report includes per-pair verdicts, selected model, inference timings and safety HTTP results. The service stores full paths in its authorized receipt ledger.
+For a configured host, run `python -m ops.evaluate --count 6 --output evidence/paired-evaluation.json`. Use `--models CONTROL CANDIDATE` to select registered adapters and `--title TITLE` to name the edition. Use `--run-id UUID` to rejoin a sealed run on the same server boot. A different seed, case count, adapter digest, budget, or boot invalidates that run ID. The manifest includes dataset row IDs and puzzle hashes. The report includes per-pair verdicts, selected model, inference timings and safety HTTP results. The service stores full paths in its authorized receipt ledger.
 
 ## Test composition
 

@@ -1,0 +1,831 @@
+{
+  "schema": 1,
+  "models": {
+    "hrm": {
+      "label": "Sapient HRM",
+      "family": "Gradient-trained",
+      "sha256": "6a9d5e9e7112ef6e164611dfc9c6a7825a968d766d0a0a8c4b3645f6c0507abe"
+    },
+    "wsp": {
+      "label": "LoopedWSP",
+      "family": "Weight-written",
+      "sha256": "0655b9a5209c52ade6b287ce3051fa0e8de076741c5f4e7cfdd53961319c77ae"
+    },
+    "wsp128": {
+      "label": "LoopedWSP \u00b7 128 loops",
+      "family": "Weight-written",
+      "sha256": "0655b9a5209c52ade6b287ce3051fa0e8de076741c5f4e7cfdd53961319c77ae"
+    }
+  },
+  "studies": [
+    {
+      "id": "aa",
+      "title": "A/A \u00b7 Instrument calibration",
+      "flag": "calibration_route",
+      "seed": 20261129,
+      "count": 200,
+      "population": "train",
+      "control": "wsp",
+      "candidate": "wsp",
+      "hypothesis": "Identical models have equal timely verified solve rates.",
+      "result": {
+        "phase": "aa",
+        "experiment": 1,
+        "identities": 200,
+        "arms": [
+          {
+            "variant": "control",
+            "exposures": 101,
+            "conversions": 101,
+            "rescues": 0,
+            "p95_ms": 2094.0
+          },
+          {
+            "variant": "replica",
+            "exposures": 99,
+            "conversions": 99,
+            "rescues": 0,
+            "p95_ms": 2093.0
+          }
+        ],
+        "probability": 0.5,
+        "native_lift": 0.0,
+        "ci": [
+          0.0,
+          0.0
+        ],
+        "absolute_gain_pp": 0.0,
+        "as_of": "2026-11-29T10:42:00.784771Z",
+        "native_srm_p": null,
+        "split_check_p": 0.943652,
+        "excluded": 0,
+        "counts_reconciled": true,
+        "schedule_reconciled": true,
+        "guardrails_pass": true,
+        "pending_events": 0,
+        "recommendation": "calibrated",
+        "summary": "200 simulated identities. Ledger reconciliation passed. Absolute change +0.00 percentage points."
+      },
+      "decision": null,
+      "status": "Calibrated"
+    },
+    {
+      "id": "ab",
+      "title": "A/B \u00b7 Maze release",
+      "flag": "solver_route",
+      "seed": 20261129,
+      "count": 800,
+      "population": "test",
+      "control": "hrm",
+      "candidate": "wsp",
+      "hypothesis": "Weight-written inference improves timely verified solves by at least five percentage points.",
+      "result": {
+        "phase": "ab",
+        "experiment": 2,
+        "identities": 800,
+        "arms": [
+          {
+            "variant": "control",
+            "exposures": 406,
+            "conversions": 331,
+            "rescues": 75,
+            "p95_ms": 985.0
+          },
+          {
+            "variant": "weight_written",
+            "exposures": 394,
+            "conversions": 394,
+            "rescues": 0,
+            "p95_ms": 1921.0
+          }
+        ],
+        "probability": 0.9999999999999971,
+        "native_lift": 0.22658610271903332,
+        "ci": [
+          0.16972238450220908,
+          0.2834498209358575
+        ],
+        "absolute_gain_pp": 18.473,
+        "as_of": "2026-11-29T11:12:46.797561Z",
+        "native_srm_p": null,
+        "split_check_p": 0.697369,
+        "excluded": 0,
+        "counts_reconciled": true,
+        "schedule_reconciled": true,
+        "guardrails_pass": true,
+        "pending_events": 0,
+        "recommendation": "promote",
+        "summary": "800 simulated identities. Ledger reconciliation passed. Absolute change +18.47 percentage points."
+      },
+      "decision": null,
+      "status": "Released"
+    },
+    {
+      "id": "iteration-budget",
+      "title": "A/B \u00b7 Iteration budget",
+      "flag": "maze_iteration_route",
+      "seed": 2601130,
+      "count": 144,
+      "population": "generated-v1",
+      "control": "wsp",
+      "candidate": "wsp128",
+      "hypothesis": "A 128-loop cap reduces serving latency, with a loss of verified solves concentrated on longer paths.",
+      "result": {
+        "phase": "iteration-budget",
+        "experiment": 3,
+        "identities": 144,
+        "arms": [
+          {
+            "variant": "control",
+            "exposures": 69,
+            "conversions": 69,
+            "rescues": 0,
+            "p95_ms": 1797.0,
+            "adapter": "wsp",
+            "strata": {
+              "long": {
+                "exposures": 33,
+                "conversions": 33,
+                "p95_ms": 1812.0
+              },
+              "short": {
+                "exposures": 36,
+                "conversions": 36,
+                "p95_ms": 1500.0
+              }
+            }
+          },
+          {
+            "variant": "loops_128",
+            "exposures": 75,
+            "conversions": 36,
+            "rescues": 39,
+            "p95_ms": 954.0,
+            "adapter": "wsp128",
+            "strata": {
+              "long": {
+                "exposures": 39,
+                "conversions": 0,
+                "p95_ms": 954.0
+              },
+              "short": {
+                "exposures": 36,
+                "conversions": 36,
+                "p95_ms": 985.0
+              }
+            }
+          }
+        ],
+        "probability": 0.0,
+        "native_lift": -0.52,
+        "ci": [
+          -0.6338294196549816,
+          -0.4061705803450184
+        ],
+        "absolute_gain_pp": -52.0,
+        "as_of": "2026-11-30T03:19:43.976747Z",
+        "native_srm_p": null,
+        "split_check_p": 0.67707,
+        "excluded": 0,
+        "counts_reconciled": true,
+        "schedule_reconciled": true,
+        "guardrails_pass": false,
+        "pending_events": 0,
+        "recommendation": "hold",
+        "summary": "144 simulated identities. Ledger reconciliation passed. Absolute change -52.00 percentage points.",
+        "state": "horizon_reconciled",
+        "registered_count": 144,
+        "schedule_sha256": "9cb68d4ba2a0b4bea65a2afa8bee8375f6928eab583a0e7054cd44ed4b85c854",
+        "platform_action": "Serving policy unchanged"
+      },
+      "decision": {
+        "id": 3,
+        "rollout_decision": "control",
+        "status": "completed",
+        "updated_at": "2026-11-30T03:27:04.646692Z"
+      },
+      "status": "Completed"
+    },
+    {
+      "id": "wall-shift",
+      "title": "A/B \u00b7 Wall shift",
+      "flag": "maze_wall_shift_route",
+      "seed": 2601131,
+      "count": 144,
+      "population": "held-out-shift-v1",
+      "control": "hrm",
+      "candidate": "wsp",
+      "hypothesis": "LoopedWSP improves verified solves by at least five percentage points on previously unused wall-shifted inputs.",
+      "result": {
+        "phase": "wall-shift",
+        "experiment": 4,
+        "identities": 144,
+        "arms": [
+          {
+            "variant": "control",
+            "exposures": 64,
+            "conversions": 37,
+            "rescues": 27,
+            "p95_ms": 781.0,
+            "adapter": "hrm",
+            "strata": {
+              "eight_wall_openings": {
+                "exposures": 64,
+                "conversions": 37,
+                "p95_ms": 781.0
+              }
+            }
+          },
+          {
+            "variant": "weight_written",
+            "exposures": 80,
+            "conversions": 80,
+            "rescues": 0,
+            "p95_ms": 1469.0,
+            "adapter": "wsp",
+            "strata": {
+              "eight_wall_openings": {
+                "exposures": 80,
+                "conversions": 80,
+                "p95_ms": 1469.0
+              }
+            }
+          }
+        ],
+        "probability": 0.9999557039175068,
+        "native_lift": 0.7297297297297297,
+        "ci": [
+          0.3648606290370385,
+          1.094598830422421
+        ],
+        "absolute_gain_pp": 42.188,
+        "as_of": "2026-11-30T03:24:37.689151Z",
+        "native_srm_p": null,
+        "split_check_p": 0.211153,
+        "excluded": 0,
+        "counts_reconciled": true,
+        "schedule_reconciled": true,
+        "guardrails_pass": true,
+        "pending_events": 0,
+        "recommendation": "hold",
+        "summary": "144 simulated identities. Ledger reconciliation passed. Absolute change +42.19 percentage points.",
+        "state": "horizon_reconciled",
+        "registered_count": 144,
+        "schedule_sha256": "854b3578bc7aa1d8be392f9b1c448cf7a56589451a2f9906b59577e64ce48209",
+        "platform_action": "Serving policy unchanged"
+      },
+      "decision": {
+        "id": 4,
+        "rollout_decision": "control",
+        "status": "completed",
+        "updated_at": "2026-11-30T03:27:05.348182Z"
+      },
+      "status": "Completed"
+    }
+  ],
+  "replay": {
+    "grid": "  # # ### #  ## #   #### ##   #  # ###    ###     ### ## ## # ## #            ## #  #   ##    #   #   ##  #    #      # ##  # ##     #    # # # # #  #  #   #   #  # ## #   #  #    #     # #       # #  ##   #  # #   # # ##  ## #     #  # #    ##     # ##  #        #  ##    # ##    ## ##### ## #  ###  # ## ##    ### #  # # #         #  # # ## ###  # # ##  # #   #     #  #    #    # #    ## #   #  #  ## ##       # #  ## # #    ## ### ##     #   #  #######      # #   #      # #             # #     #  ## # #   #    ## # ####   ###    # ##   #### #   #      #  #       ##    # ##  ##  ### #     #  ##     ######   ##### ##### #  #           ##G  ###  #  # ###  S# #   # #  ###   ### #  # #     # #    # ##### #  # #   ######  #   #     # ###  #  ## ###    #  ##  ### #       # #          #      # # ## #  # ##     ##  ### ### ##  ##### #  ###    ##  #  #   ### ###   # ## ## # ## #    # ## # #   #  #",
+    "puzzle": "7d521fa0d36460eb",
+    "winner": "hrm",
+    "arena": [
+      {
+        "model": "hrm",
+        "reason": "verified",
+        "model_ms": 657.0,
+        "path": [
+          661,
+          631,
+          601,
+          571,
+          541,
+          540,
+          510,
+          480,
+          481,
+          482,
+          483,
+          484,
+          485,
+          486,
+          487,
+          488,
+          489,
+          490,
+          460,
+          430,
+          400,
+          399,
+          369,
+          339,
+          309,
+          308,
+          278,
+          277,
+          247,
+          246,
+          245,
+          244,
+          214,
+          184,
+          185,
+          155,
+          125,
+          95,
+          96,
+          97,
+          67,
+          68,
+          69,
+          70,
+          71,
+          72,
+          73,
+          74,
+          104,
+          134,
+          135,
+          136,
+          137,
+          167,
+          197,
+          227,
+          257,
+          258,
+          259,
+          260,
+          261,
+          262,
+          263,
+          233,
+          203,
+          173,
+          143,
+          113,
+          114,
+          115,
+          116,
+          117,
+          147,
+          177,
+          207,
+          208,
+          238,
+          239,
+          269,
+          299,
+          329,
+          328,
+          327,
+          357,
+          387,
+          386,
+          385,
+          384,
+          414,
+          444,
+          474,
+          473,
+          472,
+          471,
+          470,
+          469,
+          439,
+          438,
+          437,
+          467,
+          497,
+          527,
+          557,
+          556,
+          555,
+          554,
+          584,
+          583,
+          613,
+          643
+        ]
+      },
+      {
+        "model": "wsp",
+        "reason": "verified",
+        "model_ms": 1656.0,
+        "path": [
+          661,
+          631,
+          601,
+          571,
+          541,
+          540,
+          510,
+          480,
+          481,
+          482,
+          483,
+          484,
+          485,
+          486,
+          487,
+          488,
+          489,
+          490,
+          460,
+          430,
+          400,
+          399,
+          369,
+          339,
+          309,
+          308,
+          278,
+          277,
+          247,
+          246,
+          245,
+          244,
+          214,
+          184,
+          185,
+          155,
+          125,
+          95,
+          96,
+          97,
+          67,
+          68,
+          69,
+          70,
+          71,
+          72,
+          73,
+          74,
+          104,
+          134,
+          135,
+          136,
+          137,
+          167,
+          197,
+          227,
+          257,
+          258,
+          259,
+          260,
+          261,
+          262,
+          263,
+          233,
+          203,
+          173,
+          143,
+          113,
+          114,
+          115,
+          116,
+          117,
+          147,
+          177,
+          207,
+          208,
+          238,
+          239,
+          269,
+          299,
+          329,
+          328,
+          327,
+          357,
+          387,
+          386,
+          385,
+          384,
+          414,
+          444,
+          474,
+          473,
+          472,
+          471,
+          470,
+          469,
+          439,
+          438,
+          437,
+          467,
+          497,
+          527,
+          557,
+          556,
+          555,
+          554,
+          584,
+          583,
+          613,
+          643
+        ]
+      }
+    ]
+  },
+  "runs": [
+    {
+      "assigned": "hrm",
+      "served": "hrm",
+      "variant": "control",
+      "reason": "verified",
+      "ms": 813.0,
+      "puzzle": "7d521fa0d36460eb",
+      "profile": "Before promotion",
+      "mode": "serve"
+    },
+    {
+      "assigned": "wsp",
+      "served": "wsp",
+      "variant": "weight_written",
+      "reason": "verified",
+      "ms": 4219.0,
+      "puzzle": "7d521fa0d36460eb",
+      "profile": "After promotion",
+      "mode": "serve"
+    },
+    {
+      "assigned": "wsp",
+      "served": "wsp",
+      "reason": "verified",
+      "ms": 1359.0,
+      "puzzle": "7d521fa0d36460eb",
+      "mode": "serve",
+      "profile": "20 s SLA",
+      "variant": "weight_written"
+    },
+    {
+      "assigned": "hrm",
+      "served": "hrm",
+      "reason": "verified",
+      "ms": 750.0,
+      "puzzle": "7d521fa0d36460eb",
+      "mode": "serve",
+      "profile": "1.25 s SLA",
+      "variant": "control"
+    },
+    {
+      "assigned": "wsp",
+      "served": "wsp",
+      "reason": "verified",
+      "ms": 1343.0,
+      "puzzle": "7d521fa0d36460eb",
+      "mode": "serve",
+      "profile": "20 s SLA",
+      "variant": "weight_written"
+    },
+    {
+      "assigned": "hrm",
+      "served": "rescue",
+      "variant": "control",
+      "ms": 766.0,
+      "reason": "nonoptimal_or_disconnected",
+      "puzzle": "b0e89b73a3b7a114",
+      "mode": "serve",
+      "profile": "Verified fallback"
+    }
+  ],
+  "editions": [
+    {
+      "id": "reference-v1",
+      "title": "Reference robustness",
+      "seal": "4cda80f5b99a30b124b2d2aeca31603b8a0e89c8cb0c77d55ac878a595a77c82",
+      "seed": 74019,
+      "budget_ms": 20000,
+      "scores": [
+        {
+          "model": "wsp",
+          "verified": 12,
+          "total": 12,
+          "rank": 1
+        },
+        {
+          "model": "hrm",
+          "verified": 10,
+          "total": 12,
+          "rank": 2
+        }
+      ],
+      "paired": {
+        "held_out": {
+          "pairs": 6,
+          "verified": {
+            "hrm": 6,
+            "wsp": 6
+          },
+          "match_wins": {
+            "hrm": 6,
+            "wsp": 0
+          },
+          "tie_or_no_winner": 0,
+          "winner_reasons": {
+            "fastest_verified": 6
+          },
+          "discordant": {
+            "hrm": 0,
+            "wsp": 0
+          },
+          "exact_mcnemar_p": 1.0,
+          "joint_verified": 6,
+          "paired_latency_delta_ms": 1062.5,
+          "verified_latency_p95_ms": {
+            "hrm": 422.0,
+            "wsp": 1562.0
+          },
+          "failure_reasons": {
+            "hrm": {},
+            "wsp": {}
+          }
+        },
+        "wall_shift": {
+          "pairs": 6,
+          "verified": {
+            "hrm": 4,
+            "wsp": 6
+          },
+          "match_wins": {
+            "hrm": 4,
+            "wsp": 2
+          },
+          "tie_or_no_winner": 0,
+          "winner_reasons": {
+            "fastest_verified": 4,
+            "only_verified": 2
+          },
+          "discordant": {
+            "hrm": 0,
+            "wsp": 2
+          },
+          "exact_mcnemar_p": 0.5,
+          "joint_verified": 4,
+          "paired_latency_delta_ms": 1015.5,
+          "verified_latency_p95_ms": {
+            "hrm": 390.0,
+            "wsp": 1547.0
+          },
+          "failure_reasons": {
+            "hrm": {
+              "broken_or_branched_path": 1,
+              "nonoptimal_or_disconnected": 1
+            },
+            "wsp": {}
+          }
+        }
+      },
+      "safeguards": [
+        {
+          "case": "weighted",
+          "status": 200,
+          "reason": "weighted_terrain",
+          "pass": true
+        },
+        {
+          "case": "larger_grid",
+          "status": 200,
+          "reason": "unsupported_pair_size",
+          "pass": true
+        },
+        {
+          "case": "malformed",
+          "status": 422,
+          "reason": "Use spaces, # walls or terrain costs 1\u20139 with exactly one S and one G.",
+          "pass": true
+        },
+        {
+          "case": "unreachable",
+          "status": 422,
+          "reason": "Goal is unreachable",
+          "pass": true
+        },
+        {
+          "case": "oversized_payload",
+          "status": 413,
+          "pass": true
+        }
+      ],
+      "source": "paired-evaluation.json"
+    },
+    {
+      "id": "budget-v1",
+      "title": "Iteration budget challenge",
+      "seal": "52415d3c5d9129dc640648b2b102c7b52d404ed9942c0743dbbd6c1fbe379ab8",
+      "seed": 74019,
+      "budget_ms": 20000,
+      "scores": [
+        {
+          "model": "wsp",
+          "verified": 12,
+          "total": 12,
+          "rank": 1
+        },
+        {
+          "model": "wsp128",
+          "verified": 1,
+          "total": 12,
+          "rank": 2
+        }
+      ],
+      "paired": {
+        "held_out": {
+          "pairs": 6,
+          "verified": {
+            "wsp": 6,
+            "wsp128": 0
+          },
+          "match_wins": {
+            "wsp": 6,
+            "wsp128": 0
+          },
+          "tie_or_no_winner": 0,
+          "winner_reasons": {
+            "only_verified": 6
+          },
+          "discordant": {
+            "wsp": 6,
+            "wsp128": 0
+          },
+          "exact_mcnemar_p": 0.03125,
+          "joint_verified": 0,
+          "paired_latency_delta_ms": null,
+          "verified_latency_p95_ms": {
+            "wsp": 1750.0,
+            "wsp128": null
+          },
+          "failure_reasons": {
+            "wsp": {},
+            "wsp128": {
+              "broken_or_branched_path": 6
+            }
+          }
+        },
+        "wall_shift": {
+          "pairs": 6,
+          "verified": {
+            "wsp": 6,
+            "wsp128": 1
+          },
+          "match_wins": {
+            "wsp": 5,
+            "wsp128": 0
+          },
+          "tie_or_no_winner": 1,
+          "winner_reasons": {
+            "only_verified": 5,
+            "tie": 1
+          },
+          "discordant": {
+            "wsp": 5,
+            "wsp128": 0
+          },
+          "exact_mcnemar_p": 0.0625,
+          "joint_verified": 1,
+          "paired_latency_delta_ms": 0.0,
+          "verified_latency_p95_ms": {
+            "wsp": 1750.0,
+            "wsp128": 688.0
+          },
+          "failure_reasons": {
+            "wsp": {},
+            "wsp128": {
+              "broken_or_branched_path": 5
+            }
+          }
+        }
+      },
+      "safeguards": [
+        {
+          "case": "weighted",
+          "status": 200,
+          "reason": "weighted_terrain",
+          "pass": true
+        },
+        {
+          "case": "larger_grid",
+          "status": 200,
+          "reason": "unsupported_pair_size",
+          "pass": true
+        },
+        {
+          "case": "malformed",
+          "status": 422,
+          "reason": "Use spaces, # walls or terrain costs 1\u20139 with exactly one S and one G.",
+          "pass": true
+        },
+        {
+          "case": "unreachable",
+          "status": 422,
+          "reason": "Goal is unreachable",
+          "pass": true
+        },
+        {
+          "case": "oversized_payload",
+          "status": 413,
+          "pass": true
+        }
+      ],
+      "source": "paired-iteration.json"
+    }
+  ],
+  "tokens": 144
+}

@@ -51,7 +51,7 @@ def bootstrap():
             atomic_json(STATE/"sdk.json",{"url":origin,"key":key})
         seed()
     finally:os.umask(old_umask)
-    print("Local access, two keyed experiment drafts and PostgreSQL warehouse ready")
+    print("Local access, keyed experiment drafts and PostgreSQL warehouse ready")
 
 if __name__=="__main__":bootstrap()
 

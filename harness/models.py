@@ -13,6 +13,8 @@ from .tasks import ARTIFACTS, SYMBOLS
 
 class WeightWritten:
     """Reuse attention coefficients only when their input coordinates cannot change."""
+    loop_limit = None
+
     def __init__(self):
         runner = ARTIFACTS / "LoopedWSP/weights/run.py"
         spec = importlib.util.spec_from_file_location("wsp_reference", runner)
@@ -44,7 +46,8 @@ class WeightWritten:
             heads.append((cols, probs[rows, cols, None], starts, slice(voff, voff + dv)))
             qoff += dk
             voff += dv
-        for step in range(1, 2*n + 1):
+        limit = min(2*n, self.loop_limit) if self.loop_limit else 2*n
+        for step in range(1, limit + 1):
             if time.monotonic() >= deadline:
                 raise TimeoutError("inference_deadline")
             previous = h
@@ -57,6 +60,11 @@ class WeightWritten:
                 break
         out = (h @ self.net["W_out"] + self.net["b_out"]).argmax(axis=1)
         return "".join(SYMBOLS[i] for i in out), step
+
+
+class WeightWritten128(WeightWritten):
+    """The same verified checkpoint with a fixed maximum iteration budget."""
+    loop_limit = 128
 
 
 class TrainedHRM:

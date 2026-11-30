@@ -1,0 +1,20 @@
+{
+  "experiment": 4,
+  "task": "Retrieve native arm counts, conversions and inference for each metric",
+  "encoding": "o200k_base",
+  "scope": "serialized tool response only",
+  "source": "live Flagsmith CLI v2",
+  "unfiltered": {
+    "bytes": 1077,
+    "tokens": 364,
+    "elapsed_ms": 176
+  },
+  "projected": {
+    "bytes": 406,
+    "tokens": 143,
+    "elapsed_ms": 163
+  },
+  "saved_percent": 60.7,
+  "facts_equal": true,
+  "projection": "{as_of:.results.as_of,metrics:[.results.payload.metrics[]|{id:.metric_id,variants:(.variants|map_values({n,sum})),inference:.inference}]}"
+}

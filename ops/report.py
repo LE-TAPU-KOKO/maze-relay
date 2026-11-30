@@ -2,14 +2,12 @@
 import argparse
 import json
 import csv
-import hashlib
 import math
 import sqlite3
-import statistics
 from pathlib import Path
 from .platform import Platform, atomic_json
-from .traffic import schedule_for
 from harness.tasks import STATE, ROOT
+from harness.studies import STUDIES, LEGACY, schedule_for, schedule_digest
 
 def summarize(phase,publish=True):
     ctl=Platform()
@@ -26,7 +24,7 @@ def summarize(phase,publish=True):
     with sqlite3.connect(STATE/"runs.sqlite3") as db:
         records=[json.loads(x[0]) for x in db.execute("SELECT receipt FROM runs WHERE json_extract(receipt,'$.experiment')=?",(exp,))]
         pending=db.execute("SELECT count(*) FROM outbox WHERE sent!=1 AND run IN (SELECT id FROM runs WHERE json_extract(receipt,'$.experiment')=?)",(exp,)).fetchone()[0]
-    expected={"control","replica" if phase=="aa" else "weight_written"}
+    expected={"control",STUDIES[phase].variant}
     if set(primary["variants"])!=expected or set(rescue["variants"])!=expected:
         raise RuntimeError("Native scorecard does not yet contain both expected variants")
     native_counts={v:0 for v in expected}
@@ -54,7 +52,7 @@ def summarize(phase,publish=True):
     schedule=schedule_for(phase,study["count"],study["seed"])
     expected_schedule={("sim-"+i["identity"],i["puzzle"]) for i in schedule}
     schedule_ok=(expected_schedule=={(r["identity"],r["puzzle"]) for r in records} and
-                 study["schedule_sha256"]==hashlib.sha256(json.dumps(schedule,sort_keys=True).encode()).hexdigest())
+                 study["schedule_sha256"]==schedule_digest(schedule))
     counts_ok=bool(schedule_ok and matches and not pending and all(r["status"]=="complete" and r["mode"]=="serve" for r in records) and len(records)==n==study["count"] and len({r["identity"] for r in records})==n and len({r["puzzle"] for r in records})==n)
     healthy=counts_ok and excluded==0 and split_p>.001 and (data.get("srm_p_value") is None or data["srm_p_value"]>.001)
     diff=candidate["conversions"]/candidate["exposures"]-control["conversions"]/control["exposures"]
@@ -70,25 +68,46 @@ def summarize(phase,publish=True):
              "counts_reconciled":counts_ok,"schedule_reconciled":schedule_ok,"guardrails_pass":guard,"pending_events":pending,
              "recommendation":("calibrated" if cal_ok else "investigate") if phase=="aa" else "promote" if promote else "hold",
              "summary":f"{n} simulated identities. Ledger reconciliation {'passed' if counts_ok else 'pending'}. Absolute change {100*diff:+.2f} percentage points."}
+    if phase not in LEGACY:
+        by_identity={"sim-"+item["identity"]:item["stratum"] for item in schedule}
+        for arm in arms:
+            arm["adapter"]=STUDIES[phase].control if arm["variant"]=="control" else STUDIES[phase].candidate
+            arm["strata"]={}
+            for stratum in sorted(set(by_identity.values())):
+                subset=[r for r in records if r["variant"]==arm["variant"] and by_identity.get(r["identity"])==stratum]
+                durations=sorted(r["ms"] for r in subset if r.get("ms") is not None)
+                arm["strata"][stratum]={"exposures":len(subset),"conversions":sum(r["converted"] for r in subset),
+                    "p95_ms":round(durations[math.ceil(.95*len(durations))-1],1) if durations else None}
+        summary["state"]="horizon_reconciled" if counts_ok else "reconciling"
+        summary["registered_count"]=study["count"]
+        summary["schedule_sha256"]=study["schedule_sha256"]
+        summary["platform_action"]="Serving policy unchanged"
     if publish:
         directory=Path(__import__("os").getenv("EVIDENCE_DIR",ROOT/"evidence"))
         directory.mkdir(parents=True,exist_ok=True)
         rows_by_identity={r["identity"]:r for r in records}
         with (directory/f"{phase}-receipts.csv").open("w",newline="",encoding="utf-8") as out:
             writer=csv.writer(out)
-            writer.writerow(["synthetic_identity","dataset_row","puzzle_sha256_prefix","variant","assigned","served","timely_verified","reason","request_ms","model_ms","iterations"])
+            columns=["synthetic_identity","dataset_row","puzzle_sha256_prefix","variant","assigned","served",
+                     "timely_verified","reason","request_ms","model_ms","iterations"]
+            writer.writerow(columns+(["stratum"] if phase not in LEGACY else []))
             for item in schedule:
                 r=rows_by_identity.get("sim-"+item["identity"])
                 if r:writer.writerow([item["identity"],item["row"],r["puzzle"],r["variant"],r["assigned"],r["served"],
-                                      int(r["converted"]),r["reason"],r.get("ms"),r.get("model_ms"),r["iterations"]])
+                                      int(r["converted"]),r["reason"],r.get("ms"),r.get("model_ms"),r["iterations"]]+([item["stratum"]] if phase not in LEGACY else []))
         if phase=="aa":atomic_json(STATE/"aa-gate.json",{"pass":cal_ok,"experiment":exp,"as_of":raw["as_of"]})
-        atomic_json(STATE/"public-report.json",summary)
+        if phase in LEGACY:
+            if phase=="ab" or not (STATE/"public-report.json").exists():
+                atomic_json(STATE/"public-report.json",summary)
+        else:
+            (STATE/"research").mkdir(exist_ok=True)
+            atomic_json(STATE/"research"/(phase+".json"),summary)
         for name,obj in [("native-results",raw),("native-exposures",exposure),("summary",summary),("study",study)]:
             atomic_json(directory/f"{phase}-{name}.json",obj)
     return summary
 
 if __name__=="__main__":
-    p=argparse.ArgumentParser();p.add_argument("phase",choices=["aa","ab"]);p.add_argument("--refresh",action="store_true");args=p.parse_args()
+    p=argparse.ArgumentParser();p.add_argument("phase",choices=sorted(STUDIES));p.add_argument("--refresh",action="store_true");args=p.parse_args()
     if args.refresh:
         ctl=Platform();spec=json.loads((STATE/"platform.json").read_text())["phases"][args.phase]
         for kind in ["results","exposures"]:

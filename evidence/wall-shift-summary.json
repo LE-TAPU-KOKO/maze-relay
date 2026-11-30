@@ -1,0 +1,58 @@
+{
+  "phase": "wall-shift",
+  "experiment": 4,
+  "identities": 144,
+  "arms": [
+    {
+      "variant": "control",
+      "exposures": 64,
+      "conversions": 37,
+      "rescues": 27,
+      "p95_ms": 781.0,
+      "adapter": "hrm",
+      "strata": {
+        "eight_wall_openings": {
+          "exposures": 64,
+          "conversions": 37,
+          "p95_ms": 781.0
+        }
+      }
+    },
+    {
+      "variant": "weight_written",
+      "exposures": 80,
+      "conversions": 80,
+      "rescues": 0,
+      "p95_ms": 1469.0,
+      "adapter": "wsp",
+      "strata": {
+        "eight_wall_openings": {
+          "exposures": 80,
+          "conversions": 80,
+          "p95_ms": 1469.0
+        }
+      }
+    }
+  ],
+  "probability": 0.9999557039175068,
+  "native_lift": 0.7297297297297297,
+  "ci": [
+    0.3648606290370385,
+    1.094598830422421
+  ],
+  "absolute_gain_pp": 42.188,
+  "as_of": "2026-11-30T03:24:37.689151Z",
+  "native_srm_p": null,
+  "split_check_p": 0.211153,
+  "excluded": 0,
+  "counts_reconciled": true,
+  "schedule_reconciled": true,
+  "guardrails_pass": true,
+  "pending_events": 0,
+  "recommendation": "hold",
+  "summary": "144 simulated identities. Ledger reconciliation passed. Absolute change +42.19 percentage points.",
+  "state": "horizon_reconciled",
+  "registered_count": 144,
+  "schedule_sha256": "854b3578bc7aa1d8be392f9b1c448cf7a56589451a2f9906b59577e64ce48209",
+  "platform_action": "Serving policy unchanged"
+}

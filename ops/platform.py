@@ -7,6 +7,8 @@ from pathlib import Path
 from urllib.parse import urlparse
 
 from harness.tasks import STATE
+from harness.arena import DEFAULT_RULE
+from harness.studies import STUDIES, LEGACY
 
 
 def atomic_json(path, value):
@@ -134,20 +136,24 @@ def seed():
                                                               "definition":{"version":1,"event":event}})
         metric_ids[event] = metric["id"]
     phases = {}
-    for phase, name, flag, base_model, treatment in [
-            ("aa","A/A · Instrument calibration","calibration_route","wsp","wsp"),
-            ("ab","A/B · Maze release","solver_route","hrm","wsp")]:
+    feature(ctl,"arena_rules",json.dumps(DEFAULT_RULE,separators=(",",":")),True)
+    for phase, spec in STUDIES.items():
+        name,flag,base_model = spec.title,spec.flag,spec.control
+        audience = standard
+        if phase not in LEGACY:
+            audience = rules_segment(ctl,"Research · "+phase,{"type":"ALL","conditions":[
+                {"operator":"EQUAL","property":"member","value":"yes"},
+                {"operator":"EQUAL","property":"study","value":phase}],"rules":[]})
         f = feature(ctl,flag,base_model,True)
-        v = option(ctl,flag,"replica" if phase=="aa" else "weight_written",treatment)
+        v = option(ctl,flag,spec.variant,spec.candidate)
         rollout = {"enabled":True,"rollout_percentage":0,"feature_state_value":{"type":"string","value":base_model},
                    "multivariate_feature_state_values":[{"multivariate_feature_option":v["id"],"percentage_allocation":50}],
-                   "audience":{"match":"any","segment_ids":[standard["id"]]}}
+                   "audience":{"match":"any","segment_ids":[audience["id"]]}}
         existing = items(ctl.api("experiments/"))
         exp = next((e for e in existing if e["name"]==name),None)
         if exp is None:
             exp = ctl.api("experiments/","POST",{"feature":f["id"],"name":name,
-                    "hypothesis":"Identical models have equal timely verified solve rates." if phase=="aa" else
-                                 "Weight-written inference improves timely verified solves by at least five percentage points.",
+                    "hypothesis":spec.hypothesis,
                     "metrics":[{"metric":mid,"expected_direction":"increase" if ev=="maze_verified_in_budget" else "not_increase"}
                                for ev,mid in metric_ids.items()],"experiment_rollout":rollout})
         phases[phase] = {"id":exp["id"],"flag":flag,"rollout":rollout,"variant_id":v["id"]}

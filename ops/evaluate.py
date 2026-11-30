@@ -10,6 +10,8 @@ import uuid
 
 import httpx
 
+from harness.arena import DEFAULT_MODELS
+from harness.benchmarks import edition_from_report
 from harness.evaluation import paired_summary, perturb
 from harness.runtime import settings
 from harness.tasks import STATE, grid_id, puzzles, shortest
@@ -31,11 +33,13 @@ def cases(seed, count):
         yield {"family":"wall_shift","row":row,"grid":perturb(grid,seed+position)}
 
 
-def request(client, base_receipt, id, *, grid, mode, traffic="clean", budget=None):
+def request(client, base_receipt, id, *, grid, mode, traffic="clean", budget=None, models=None):
     payload={"grid":grid,"request_id":str(id),"mode":mode,"intent":"evaluate",
              "simulated_user":base_receipt,"traffic":traffic}
     if budget is not None:
         payload["arena_budget_ms"]=budget
+    if models is not None:
+        payload["arena_models"]=models
     for attempt in range(4):
         try:
             result=client.post("/api/solve",json=payload)
@@ -89,7 +93,7 @@ def safety_cases(client, run_id):
     return results
 
 
-def run(base, seed, count, budget_ms, run_id):
+def run(base, seed, count, budget_ms, run_id, models=DEFAULT_MODELS):
     manifest=list(cases(seed,count))
     evidence_dir=STATE/"evaluation"
     headers={"Authorization":"Bearer "+settings()["sim_token"]}
@@ -97,12 +101,11 @@ def run(base, seed, count, budget_ms, run_id):
         health=client.get("/api/health")
         health.raise_for_status()
         service=health.json()
-        models=tuple(service["adapters"])
-        if len(models)!=2:
-            raise RuntimeError("Paired evaluation needs exactly two registered adapters")
+        if any(k not in service["adapters"] for k in models):
+            raise RuntimeError("Paired evaluation needs both reference adapters")
         sealed={
             "run":str(run_id),"seed":seed,"samples_per_family":count,"budget_ms":budget_ms,
-            "boot":service["boot"],"adapters":service["adapters"],
+            "boot":service["boot"],"adapters":{k:service["adapters"][k] for k in models},
             "cases":[{**{k:v for k,v in item.items() if k!="grid"},"puzzle":grid_id(item["grid"])} for item in manifest],
         }
         fingerprint=hashlib.sha256(json.dumps(sealed,sort_keys=True,separators=(",",":")).encode()).hexdigest()
@@ -111,7 +114,7 @@ def run(base, seed, count, budget_ms, run_id):
             raise ValueError("Evaluation run ID already bound to a different manifest or boot")
         atomic_json(seal,sealed)
         warm=request(client,"eval-"+run_id.hex[:10]+"-warmup",uuid.uuid5(run_id,"warmup"),
-                     grid=puzzles("train")[0]["question"],mode="arena",budget=90000)
+                     grid=puzzles("train")[0]["question"],mode="arena",budget=90000,models=models)
         warm.raise_for_status()
         if warm.json().get("enrolled"):
             raise RuntimeError("An evaluation warmup unexpectedly entered an experiment")
@@ -121,7 +124,7 @@ def run(base, seed, count, budget_ms, run_id):
         for number,item in enumerate(manifest):
             recv=request(client,f"eval-{run_id.hex[:10]}-{number}",uuid.uuid5(run_id,f"pair-{number}"),
                          grid=item["grid"],mode="arena",traffic="shifted" if item["family"]=="wall_shift" else "clean",
-                         budget=budget_ms)
+                         budget=budget_ms,models=models)
             case={**sealed["cases"][number],"request":str(uuid.uuid5(run_id,f"pair-{number}"))}
             if recv.status_code==409:
                 skipped.append({**case,"reason":recv.json()["detail"]})
@@ -140,7 +143,7 @@ def run(base, seed, count, budget_ms, run_id):
         if final.json()["boot"]!=service["boot"]:
             raise RuntimeError("The serving process changed during the suite")
     return {"status":"complete","manifest_sha256":fingerprint,"run":sealed["run"],"seed":seed,
-            "boot":service["boot"],"adapters":service["adapters"],"budget_ms":budget_ms,
+            "boot":service["boot"],"adapters":sealed["adapters"],"budget_ms":budget_ms,
             "enrolled":0,"scheduled_pairs":len(manifest),"paired":{k:paired_summary(v,models) for k,v in grouped.items()},
             "receipts":played,"skipped":skipped,"safety":safeguards,
             "pass":not skipped and all(check["pass"] for check in safeguards)}
@@ -160,12 +163,25 @@ if __name__=="__main__":
     parser.add_argument("--seed",type=int,default=74019)
     parser.add_argument("--budget-ms",type=parse_budget,metavar="200..90000",default=20000)
     parser.add_argument("--run-id",type=uuid.UUID,default=None)
+    parser.add_argument("--models",nargs=2,default=DEFAULT_MODELS,metavar=("CONTROL","CHALLENGER"))
     parser.add_argument("--output",type=Path)
+    parser.add_argument("--title",default="Local paired benchmark")
     args=parser.parse_args()
-    report=run(args.base,args.seed,args.count,args.budget_ms,args.run_id or uuid.uuid4())
+    if args.models[0]==args.models[1]:
+        parser.error("choose two different adapters")
+    if not 1 <= len(args.title.strip()) <= 96:
+        parser.error("title must be 1-96 characters")
+    report=run(args.base,args.seed,args.count,args.budget_ms,args.run_id or uuid.uuid4(),tuple(args.models))
     atomic_json(STATE/"evaluation"/"latest.json",report)
     if args.output:
         atomic_json(args.output,report)
     print(json.dumps({k:v for k,v in report.items() if k not in {"receipts"}},indent=2))
     if not report["pass"]:
         raise SystemExit(1)
+    seal=report["manifest_sha256"]
+    edition=edition_from_report(seal,args.title.strip(),report)
+    editions=STATE/"evaluation"/"editions"
+    editions.mkdir(exist_ok=True)
+    target=editions/(seal+".json")
+    if not target.exists():
+        atomic_json(target,edition)

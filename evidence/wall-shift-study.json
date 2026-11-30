@@ -1,0 +1,19 @@
+{
+  "phase": "wall-shift",
+  "count": 144,
+  "seed": 2601131,
+  "split": "held-out-shift-v1",
+  "deadline_s": 20.0,
+  "schedule_sha256": "854b3578bc7aa1d8be392f9b1c448cf7a56589451a2f9906b59577e64ce48209",
+  "adapters": {
+    "hrm": {
+      "label": "Sapient HRM",
+      "sha256": "6a9d5e9e7112ef6e164611dfc9c6a7825a968d766d0a0a8c4b3645f6c0507abe"
+    },
+    "wsp": {
+      "label": "LoopedWSP",
+      "sha256": "0655b9a5209c52ade6b287ce3051fa0e8de076741c5f4e7cfdd53961319c77ae"
+    }
+  },
+  "boot": "f7fe572c7659"
+}

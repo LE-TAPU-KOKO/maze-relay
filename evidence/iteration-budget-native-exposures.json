@@ -1,0 +1,21 @@
+{
+  "as_of": "2026-11-30T03:19:44.399419Z",
+  "last_error_at": null,
+  "refresh_requested_at": "2026-11-30T03:19:44.084030Z",
+  "payload": {
+    "timeseries": {
+      "points": [
+        {
+          "bucket": "2026-11-30T03:00:00+00:00",
+          "new_identities": {
+            "control": 69,
+            "loops_128": 75
+          }
+        }
+      ],
+      "granularity": "hour"
+    },
+    "excluded_identities": 0
+  },
+  "is_final": false
+}

@@ -7,6 +7,7 @@ import time
 
 from .platform import Platform, atomic_json
 from harness.tasks import STATE
+from harness.studies import STUDIES, LEGACY, schedule_for, schedule_digest
 
 ACTIONS = ("start","control","promote","quarantine","release","kill","resume","rollback")
 
@@ -38,7 +39,7 @@ def plan(action,phase,ctl=None):
         options=ctl.cli("feature","variant","list",flag)
         if not options or any(not option.get("key") for option in options):
             raise ValueError("Every variation needs a stable key")
-        if phase=="ab":
+        if phase!="aa":
             gate=STATE/"aa-gate.json"
             result=json.loads(gate.read_text()) if gate.exists() else {}
             aa=manifest["phases"]["aa"]["id"]
@@ -46,15 +47,21 @@ def plan(action,phase,ctl=None):
                 raise ValueError("A/A reconciliation required")
             calibration=ctl.api(f"experiments/{aa}/",projection="{status,rollout_decision}")
             if calibration!={"status":"completed","rollout_decision":"control"}:
-                raise ValueError("Complete the calibrated A/A at control before starting A/B")
+                raise ValueError("Complete the calibrated A/A at control before starting a comparative experiment")
         payload={**spec["rollout"],"rollout_percentage":100}
         payload.pop("audience",None)
         after="100% of the configured audience, split 50/50"
         proof={"native_rollout":digest(rollout),"keyed_options":digest(options)}
+        if phase not in LEGACY:
+            study=STUDIES[phase]
+            proof["workload"]={"count":study.count,"seed":study.seed,"population":study.population,
+                               "sha256":schedule_digest(schedule_for(phase,study.count,study.seed))}
     elif action in {"control","promote"}:
         if before!="running":
             raise ValueError("Experiment is not running")
         if action=="promote":
+            if phase!="ab":
+                raise ValueError("Research decisions do not change the serving flag")
             report=json.loads((STATE/"public-report.json").read_text())
             if report.get("recommendation")!="promote" or report.get("experiment")!=spec["id"]:
                 raise ValueError("Evidence does not support promotion")
@@ -63,6 +70,14 @@ def plan(action,phase,ctl=None):
             payload={"rollout_decision":"variant","rollout_variant":spec["variant_id"]}
         else:
             proof={}
+            if phase not in LEGACY:
+                report_path=STATE/"research"/(phase+".json")
+                if not report_path.exists():
+                    raise ValueError("Publish a reconciled research report before completion")
+                report=json.loads(report_path.read_text())
+                if not report.get("counts_reconciled") or report.get("experiment")!=spec["id"]:
+                    raise ValueError("Research evidence is incomplete")
+                proof={"report":digest(report)}
             after="complete at control"
             payload={"rollout_decision":"control"}
     elif action=="rollback":
@@ -145,7 +160,7 @@ def apply(action,phase,approval):
 if __name__=="__main__":
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument("action",choices=ACTIONS)
-    parser.add_argument("--phase",choices=["aa","ab"],default="ab")
+    parser.add_argument("--phase",choices=sorted(STUDIES),default="ab")
     parser.add_argument("--approve")
     args=parser.parse_args()
     print(json.dumps(apply(args.action,args.phase,args.approve) if args.approve else plan(args.action,args.phase),indent=2))

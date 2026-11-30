@@ -11,6 +11,7 @@ import httpx
 
 from harness.runtime import settings
 from harness.tasks import STATE
+from harness.studies import STUDIES, LEGACY
 from .platform import Platform, atomic_json
 
 PROJECTION = "{as_of:.results.as_of,metrics:[.results.payload.metrics[]|{id:.metric_id,variants:(.variants|map_values({n,sum})),inference:.inference}]}"
@@ -23,15 +24,16 @@ def inspect(phase):
     start=time.perf_counter()
     observed=ctl.api(f"experiments/{exp['id']}/",projection="{id,status,rollout:.experiment_rollout.rollout_percentage,rollout_decision}")
     warehouse=ctl.api("warehouse-connections/",projection="[.[] | {status,warehouse_type}]")
-    file=STATE/"public-report.json"
+    file=STATE/f"research/{phase}.json" if phase not in LEGACY else STATE/"public-report.json"
     report=json.loads(file.read_text()) if file.exists() else {}
     relevant=report.get("experiment")==exp["id"]
     if not any(w["status"]=="connected" for w in warehouse):next_step="restore_warehouse"
     elif observed["status"]=="created":next_step="review_start"
-    elif observed["status"]=="completed":next_step="verify_serving"
+    elif observed["status"]=="completed":next_step="read_archive" if phase not in LEGACY else "verify_serving"
     elif not relevant or not report["counts_reconciled"]:next_step="collect_and_reconcile"
     elif report["recommendation"]=="promote":next_step="request_promotion_approval"
     elif report["recommendation"]=="calibrated":next_step="review_calibration_completion"
+    elif phase not in LEGACY:next_step="review_research_close"
     else:next_step="hold"
     return {"feature":exp["flag"],"experiment":observed,"warehouse":warehouse,"next":next_step,
             "environment_hash":hashlib.sha256(ctl.sdk["key"].encode()).hexdigest()[:12],
@@ -84,13 +86,13 @@ def footprint(phase, archive=None):
             "facts_equal":True,"projection":PROJECTION}
 
 
-async def routing_probes(base):
+async def routing_probes(base, phase="ab"):
     profiles=(("standard","clean",20000),("strict","clean",1250),
               ("boundary","clean",1500),("shifted","shifted",20000))
     auth={"Authorization":"Bearer "+settings()["sim_token"]}
     async with httpx.AsyncClient(base_url=base,headers=auth,timeout=8,trust_env=False) as client:
         async def probe(name,traffic,sla):
-            response=await client.get("/api/operator/routing",params={"traffic":traffic,"sla_ms":sla})
+            response=await client.get("/api/operator/routing",params={"traffic":traffic,"sla_ms":sla,"phase":phase})
             response.raise_for_status()
             return {"profile":name,**response.json()}
         return await asyncio.gather(*(probe(*profile) for profile in profiles))
@@ -107,7 +109,7 @@ def operator_telemetry(base):
 def diagnose(phase, base):
     start=time.perf_counter()
     native=inspect(phase)
-    probes=asyncio.run(routing_probes(base))
+    probes=asyncio.run(routing_probes(base,phase))
     boot_ids={probe["boot"] for probe in probes}
     handled={"flagsmith_route","segment_override","emergency_stop"}
     late_or_unknown=[probe["profile"] for probe in probes if probe["reason"] not in handled]
@@ -133,15 +135,18 @@ def diagnose(phase, base):
 
 if __name__=="__main__":
     p=argparse.ArgumentParser(description=__doc__)
-    p.add_argument("action",choices=["inspect","footprint","diagnose","telemetry"])
-    p.add_argument("--phase",choices=["aa","ab"],default="ab")
+    p.add_argument("action",choices=["catalog","inspect","footprint","diagnose","telemetry"])
+    p.add_argument("--phase",choices=sorted(STUDIES),default="ab")
     p.add_argument("--base",default=os.getenv("RELAY_URL","http://127.0.0.1:8787"))
     p.add_argument("--archive",type=Path,help="Native results JSON from a preserved study")
     p.add_argument("--output",type=Path)
     args=p.parse_args()
     if args.archive and args.action!="footprint":
         p.error("--archive applies to footprint")
-    if args.action=="inspect":
+    if args.action=="catalog":
+        record={phase:{"flag":study.flag,"models":[study.control,study.candidate],
+                       "count":study.count,"population":study.population} for phase,study in STUDIES.items()}
+    elif args.action=="inspect":
         record=inspect(args.phase)
     elif args.action=="telemetry":
         record=operator_telemetry(args.base)

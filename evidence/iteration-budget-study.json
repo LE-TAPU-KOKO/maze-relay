@@ -1,0 +1,22 @@
+{
+  "phase": "iteration-budget",
+  "count": 144,
+  "seed": 2601130,
+  "split": "generated-v1",
+  "deadline_s": 20.0,
+  "schedule_sha256": "9cb68d4ba2a0b4bea65a2afa8bee8375f6928eab583a0e7054cd44ed4b85c854",
+  "adapters": {
+    "wsp": {
+      "label": "LoopedWSP",
+      "sha256": "0655b9a5209c52ade6b287ce3051fa0e8de076741c5f4e7cfdd53961319c77ae"
+    },
+    "wsp128": {
+      "label": "LoopedWSP \u00c2\u00b7 128 loops",
+      "sha256": "0655b9a5209c52ade6b287ce3051fa0e8de076741c5f4e7cfdd53961319c77ae",
+      "inference": {
+        "max_loops": 128
+      }
+    }
+  },
+  "boot": "f7fe572c7659"
+}

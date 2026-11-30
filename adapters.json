@@ -10,5 +10,14 @@
     "entry": "harness.models:WeightWritten",
     "family": "Weight-written",
     "sha256": "0655b9a5209c52ade6b287ce3051fa0e8de076741c5f4e7cfdd53961319c77ae"
+  },
+  "wsp128": {
+    "label": "LoopedWSP · 128 loops",
+    "entry": "harness.models:WeightWritten128",
+    "family": "Weight-written",
+    "sha256": "0655b9a5209c52ade6b287ce3051fa0e8de076741c5f4e7cfdd53961319c77ae",
+    "inference": {
+      "max_loops": 128
+    }
   }
 }

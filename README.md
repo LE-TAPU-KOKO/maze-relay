@@ -1,6 +1,8 @@
 # Maze Relay
 
-Maze Relay is a self-hosted Flagsmith release harness for model inference. A participant submits a maze. Flagsmith assigns a model, the model runs, and a verifier checks the returned path against an independent shortest-path calculation. The operator can see whether a model release helped users, who needed a fallback, and how much latency the change cost.
+Maze Relay is a model faceoff and release lab built on Flagsmith. Compare two deployed runtimes on the same input, rank complete benchmark editions, then run a randomized rollout with verified outcomes and per-segment safety policies. The independent verifier checks the returned path against an optimal solution.
+
+[Open the public lab](https://maze-relay.vercel.app/) · [Research lab guide](docs/research-lab.md) · [Operator runbook](docs/operations.md) · [Agent Skill](skills/flagsmith-model-rollout/SKILL.md)
 
 **On 800 held-out mazes, LoopedWSP solved 394 of 394 requests within 20 seconds. Sapient HRM solved 331 of 406.** The observed gain was 18.47 percentage points. The trade-off was higher p95 request latency, 1.92 seconds versus 0.99 seconds. With operator approval, Experiment 2 completed at `weight_written` (`LoopedWSP`), rolling it out to 100% of standard traffic without a server restart. Post-promotion, a Flagsmith segment override (`sla_ms < 1500`) routes strict-latency traffic back to Sapient HRM (`750 ms`, verified) while standard requests use LoopedWSP (`1.34–1.36 s`, verified). [Native results](evidence/ab-native-results.json) · [Reconciled report](evidence/ab-summary.json) · [Promotion receipt](evidence/promotion.json) · [SLA routing proof](evidence/sla-routing.json) · [Protocol](evidence/protocol.json)
 
@@ -15,9 +17,10 @@ The film reconstructs the request paths, Bayesian scorecard and routing changes 
 | I want to | Where to start |
 |---|---|
 | Review this Toggle Wars entry | Play the 2:38 film, then use the evidence map below. |
-| Run a local demo | Follow **Start the lab**. Open the console and play an arena match. |
+| Explore the judge-facing demo | Open the public lab, scrub the recorded 1v1 match, or compare all four native scorecards. |
+| Run new inference | Follow **Start the lab**. Join the participant segment, then dispatch a serving request or start an Arena match. |
 | Reproduce a model comparison | Use **Reproduce a release** for native A/A and A/B. |
-| Evaluate two models on the same inputs | Run the paired suite and open **Evaluation** to replay matches. |
+| Evaluate two models on the same inputs | Run the paired suite and open **Benchmarks** to inspect the sealed edition. |
 | Operate and contain an incident | Use the read-only diagnosis and the approval-bound controls in the operator runbook. |
 | Add an adapter, task or CI check | Start with the adapter contract and the CI template. |
 | Give a coding agent the workflow | Install the packaged skill and run its reproducible context check. |
@@ -42,7 +45,12 @@ flowchart LR
   FS --> Warehouse[PostgreSQL experimentation warehouse]
   Agent[Operator CLI v2 and Agent Skill] --> FS
   Agent --> API
-  Ledger --> Console[Run monitor and arena replay]
+  Ledger --> Monitor[Run Monitor SSE]
+  SDK --> Arena[Allowed Arena roster and match budget]
+  Arena --> Pair[Isolated paired workers]
+  Pair --> Benchmark[Sealed editions]
+  Warehouse --> Public[Verified public catalog on Vercel]
+  Benchmark --> Public
 ```
 
 Eligibility and safety are evaluated at request time. The same service can host an assigned worker and a shadow model. Arena execution gives both models one input and a common deadline in a separate worker pool. Runtime receipts retain the native assignment, actual serving result, verification verdict, duration and process boot.
@@ -56,7 +64,9 @@ docker compose up -d --build
 docker compose ps
 ```
 
-Open the [inference console](http://localhost:8787), select **Next maze**, choose an **Execution mode** and **Latency policy** (`Standard · 20 s` or `Strict · 1.25 s`), then click **Run maze**. The console displays the identity, traits, variant, serving model, steps and elapsed time. Select **1v1 arena** to compare the models on the same board. A fresh lab seeds two draft experiments at **0%** (restricted to `Standard experiment participants` with `sla_ms >= 1500`), a `Strict latency · under 1500 ms` segment override on `solver_route` pointing to `hrm`, and serves the baseline until an operator starts a study. The Experiments screen fills in after collection and the native report refresh.
+Open the [local research lab](http://localhost:8787). In **Run monitor**, join the local session, select a fixture and latency budget, then dispatch inference. Select a request to inspect its Flagsmith identity, traits, assignment and serving outcome. In **1v1 arena**, choose two adapters and a deterministic board seed, start the match, then scrub the verified results.
+
+A fresh lab seeds four native experiment drafts at **0%**. The original studies use the standard audience (`sla_ms >= 1500`). The two research studies also require their registered study trait. `solver_route` has the strict-latency override pointing to HRM. Use the [research lab guide](docs/research-lab.md) to reproduce the new studies.
 
 The [Flagsmith dashboard](http://localhost:8000) runs on the same machine. The setup container creates a private local operator account, participant, experiment and safety segments, keyed variations, occurrence metrics and a connected PostgreSQL warehouse. To sign into your own dashboard, retrieve your local credentials privately with `docker compose run --rm --no-deps --entrypoint cat operator /operator/login.json`. The relay container has no access to that volume. For nondefault ports, set `FLAGS_PORT` and `RELAY_PORT` before starting. To stop the stack and keep the data, run `docker compose stop`.
 
@@ -110,13 +120,22 @@ Separately from the sealed Bayesian study, a post-experiment Flagsmith segment r
 
 Those live requests demonstrate policy routing after promotion. In this probe, budgets below 1,500 ms selected GPU HRM and budgets at or above the boundary selected LoopedWSP. [SLA probe](evidence/sla-routing.json) · [Segment override UI](evidence/media/sla-feature-dashboard.png) · [Live SLA capture](evidence/media/sla-routing.png)
 
+## New experiments after submission
+
+| Native study | Control | Candidate | What the result changes |
+| --- | --- | --- | --- |
+| Iteration budget | Full LoopedWSP, 69/69 | 128-loop cap, 36/75 | Lower p95 (1,797 → 954 ms) came with 0/39 verified on long paths. Retained the full inference budget. |
+| Wall shift | HRM, 37/64 | LoopedWSP, 80/80 | LoopedWSP gained 42.19 percentage points on 144 unused rows with seeded wall openings. The result informs robustness without writing the serving flag. |
+
+Both studies completed in native Flagsmith at control with fully reconciled outcomes. [Iteration scorecard](evidence/iteration-budget-native-results.json) · [Wall-shift scorecard](evidence/wall-shift-native-results.json) · [Completion readbacks](evidence/research-decisions.json) · [Run the new studies](docs/research-lab.md)
+
 ## Paired robustness and replay
 
 ```sh
 docker compose run --rm operator ops.evaluate --count 6 --seed 74019 --budget-ms 20000
 ```
 
-The suite reserves unused test rows, generates seeded wall shifts, warms both workers, and sends each pair through the deployed route. It also checks weighted terrain, a 40 × 40 maze, malformed input, an unreachable goal, and the 16 KB ingress cap. Open **Evaluation** to review the scores and replay a receipt. Model digests, budget, case hashes, boot ID, and winner reasons travel with the report.
+The suite reserves unused test rows, generates seeded wall shifts, warms both workers, and sends each pair through the deployed route. It also checks weighted terrain, a 40 × 40 maze, malformed input, an unreachable goal, and the 16 KB ingress cap. Open **Benchmarks** to review the ranked edition and paired breakdown. Open **1v1 arena** for path replay. Model digests, budget, case hashes, boot ID, and winner reasons travel with the report.
 
 | Recorded family | HRM verified | LoopedWSP verified | Notes |
 |---|---:|---:|---|
@@ -145,7 +164,7 @@ For a new maze solver, implement `infer(input, deadline)`, add its Python entry 
 
 For a different task, embed the same asynchronous `harness.release.serve` function with your validator, proof, verifier, rescue policy and chosen Flagsmith feature. Configure occurrence names on `Ledger` and in the corresponding native metrics. The spelling example and regression test exercise a second task with the same routing code and subprocess interface. [Release function](harness/release.py) · [Adapter](examples/custom-adapter/reverse_spelling.py) · [Tests](tests/test_release.py)
 
-The HTTP surface is documented in [local OpenAPI](http://localhost:8787/api/docs). `POST /api/join` creates a session. `POST /api/solve` accepts `grid`, `request_id` (UUID) and `mode` (`serve`, `shadow` or `arena`). The same ID and input returns the receipt. Conflicting reuse returns 409. `GET /api/stream` streams updates and accepts `Last-Event-ID`; `GET /api/runs/{id}` retrieves an authorized receipt. Simulated runs are visible to participants, and private runs are scoped to their owner. The participant-gated `GET /api/evaluation` returns the latest paired report. `GET /api/operator/routing` and `GET /api/operator/telemetry` require the simulator bearer token.
+The HTTP surface is documented in [local OpenAPI](http://localhost:8787/api/docs). `POST /api/join` creates a session. `POST /api/solve` accepts `grid`, `request_id` (UUID) and `mode` (`serve`, `shadow` or `arena`). The same ID and input returns the receipt. Conflicting reuse returns 409. `GET /api/stream` streams updates and accepts `Last-Event-ID`; `GET /api/runs/{id}` retrieves an authorized receipt. Synthetic serving receipts from the primary release are visible to participants. Participant runs stay scoped to their owner, and paired or research requests stay outside the serving feed. The participant-gated `GET /api/evaluation` returns the latest paired report. `GET /api/operator/routing` and `GET /api/operator/telemetry` require the simulator bearer token.
 
 ## Operate with a coding agent
 

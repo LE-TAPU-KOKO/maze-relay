@@ -1,0 +1,68 @@
+{
+  "phase": "iteration-budget",
+  "experiment": 3,
+  "identities": 144,
+  "arms": [
+    {
+      "variant": "control",
+      "exposures": 69,
+      "conversions": 69,
+      "rescues": 0,
+      "p95_ms": 1797.0,
+      "adapter": "wsp",
+      "strata": {
+        "long": {
+          "exposures": 33,
+          "conversions": 33,
+          "p95_ms": 1812.0
+        },
+        "short": {
+          "exposures": 36,
+          "conversions": 36,
+          "p95_ms": 1500.0
+        }
+      }
+    },
+    {
+      "variant": "loops_128",
+      "exposures": 75,
+      "conversions": 36,
+      "rescues": 39,
+      "p95_ms": 954.0,
+      "adapter": "wsp128",
+      "strata": {
+        "long": {
+          "exposures": 39,
+          "conversions": 0,
+          "p95_ms": 954.0
+        },
+        "short": {
+          "exposures": 36,
+          "conversions": 36,
+          "p95_ms": 985.0
+        }
+      }
+    }
+  ],
+  "probability": 0.0,
+  "native_lift": -0.52,
+  "ci": [
+    -0.6338294196549816,
+    -0.4061705803450184
+  ],
+  "absolute_gain_pp": -52.0,
+  "as_of": "2026-11-30T03:19:43.976747Z",
+  "native_srm_p": null,
+  "split_check_p": 0.67707,
+  "excluded": 0,
+  "counts_reconciled": true,
+  "schedule_reconciled": true,
+  "guardrails_pass": false,
+  "pending_events": 0,
+  "recommendation": "hold",
+  "summary": "144 simulated identities. Ledger reconciliation passed. Absolute change -52.00 percentage points.",
+  "state": "horizon_reconciled",
+  "registered_count": 144,
+  "schedule_sha256": "9cb68d4ba2a0b4bea65a2afa8bee8375f6928eab583a0e7054cd44ed4b85c854",
+  "platform_action": "Serving policy unchanged"
+}

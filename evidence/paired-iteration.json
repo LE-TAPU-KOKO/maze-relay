@@ -1,0 +1,389 @@
+{
+  "status": "complete",
+  "manifest_sha256": "52415d3c5d9129dc640648b2b102c7b52d404ed9942c0743dbbd6c1fbe379ab8",
+  "run": "34c8d345-3fc3-4933-bb38-06ea2f188de2",
+  "seed": 74019,
+  "boot": "f7fe572c7659",
+  "adapters": {
+    "wsp": {
+      "label": "LoopedWSP",
+      "sha256": "0655b9a5209c52ade6b287ce3051fa0e8de076741c5f4e7cfdd53961319c77ae"
+    },
+    "wsp128": {
+      "label": "LoopedWSP \u00c2\u00b7 128 loops",
+      "sha256": "0655b9a5209c52ade6b287ce3051fa0e8de076741c5f4e7cfdd53961319c77ae",
+      "inference": {
+        "max_loops": 128
+      }
+    }
+  },
+  "budget_ms": 20000,
+  "enrolled": 0,
+  "scheduled_pairs": 12,
+  "paired": {
+    "held_out": {
+      "pairs": 6,
+      "verified": {
+        "wsp": 6,
+        "wsp128": 0
+      },
+      "match_wins": {
+        "wsp": 6,
+        "wsp128": 0
+      },
+      "tie_or_no_winner": 0,
+      "winner_reasons": {
+        "only_verified": 6
+      },
+      "discordant": {
+        "wsp": 6,
+        "wsp128": 0
+      },
+      "exact_mcnemar_p": 0.03125,
+      "joint_verified": 0,
+      "paired_latency_delta_ms": null,
+      "verified_latency_p95_ms": {
+        "wsp": 1750.0,
+        "wsp128": null
+      },
+      "failure_reasons": {
+        "wsp": {},
+        "wsp128": {
+          "broken_or_branched_path": 6
+        }
+      }
+    },
+    "wall_shift": {
+      "pairs": 6,
+      "verified": {
+        "wsp": 6,
+        "wsp128": 1
+      },
+      "match_wins": {
+        "wsp": 5,
+        "wsp128": 0
+      },
+      "tie_or_no_winner": 1,
+      "winner_reasons": {
+        "only_verified": 5,
+        "tie": 1
+      },
+      "discordant": {
+        "wsp": 5,
+        "wsp128": 0
+      },
+      "exact_mcnemar_p": 0.0625,
+      "joint_verified": 1,
+      "paired_latency_delta_ms": 0.0,
+      "verified_latency_p95_ms": {
+        "wsp": 1750.0,
+        "wsp128": 688.0
+      },
+      "failure_reasons": {
+        "wsp": {},
+        "wsp128": {
+          "broken_or_branched_path": 5
+        }
+      }
+    }
+  },
+  "receipts": [
+    {
+      "family": "held_out",
+      "row": 513,
+      "puzzle": "a8bff8317ed22d27",
+      "request": "5081a16e-2b35-52ff-8371-d8380ae415e5",
+      "winner": "wsp",
+      "winner_reason": "only_verified",
+      "arena": [
+        {
+          "model": "wsp",
+          "reason": "verified",
+          "iterations": 224,
+          "model_ms": 1406.0
+        },
+        {
+          "model": "wsp128",
+          "reason": "broken_or_branched_path",
+          "iterations": 128,
+          "model_ms": 891.0
+        }
+      ]
+    },
+    {
+      "family": "wall_shift",
+      "row": 513,
+      "puzzle": "63a12718749ffb5e",
+      "request": "232f6ec4-a174-53b3-bd09-0e4d49d0ba51",
+      "winner": "wsp",
+      "winner_reason": "only_verified",
+      "arena": [
+        {
+          "model": "wsp",
+          "reason": "verified",
+          "iterations": 168,
+          "model_ms": 1375.0
+        },
+        {
+          "model": "wsp128",
+          "reason": "broken_or_branched_path",
+          "iterations": 128,
+          "model_ms": 1172.0
+        }
+      ]
+    },
+    {
+      "family": "held_out",
+      "row": 360,
+      "puzzle": "a265d7e801305fc4",
+      "request": "640aa078-a2bc-50d7-b397-f5bb5a139461",
+      "winner": "wsp",
+      "winner_reason": "only_verified",
+      "arena": [
+        {
+          "model": "wsp",
+          "reason": "verified",
+          "iterations": 246,
+          "model_ms": 1750.0
+        },
+        {
+          "model": "wsp128",
+          "reason": "broken_or_branched_path",
+          "iterations": 128,
+          "model_ms": 1093.0
+        }
+      ]
+    },
+    {
+      "family": "wall_shift",
+      "row": 360,
+      "puzzle": "360d9e015866ab36",
+      "request": "248ad05e-88f9-5b54-88e7-72a410b714dd",
+      "winner": "wsp",
+      "winner_reason": "only_verified",
+      "arena": [
+        {
+          "model": "wsp",
+          "reason": "verified",
+          "iterations": 234,
+          "model_ms": 1750.0
+        },
+        {
+          "model": "wsp128",
+          "reason": "broken_or_branched_path",
+          "iterations": 128,
+          "model_ms": 1219.0
+        }
+      ]
+    },
+    {
+      "family": "held_out",
+      "row": 190,
+      "puzzle": "de7581ec0b679f25",
+      "request": "15732267-9bfc-5e00-a7e4-626e8e8e9e05",
+      "winner": "wsp",
+      "winner_reason": "only_verified",
+      "arena": [
+        {
+          "model": "wsp",
+          "reason": "verified",
+          "iterations": 250,
+          "model_ms": 1657.0
+        },
+        {
+          "model": "wsp128",
+          "reason": "broken_or_branched_path",
+          "iterations": 128,
+          "model_ms": 1032.0
+        }
+      ]
+    },
+    {
+      "family": "wall_shift",
+      "row": 190,
+      "puzzle": "3e20600ee50215b5",
+      "request": "72443021-afdc-5f5e-a6bd-efa15f0d92ae",
+      "winner": "wsp",
+      "winner_reason": "only_verified",
+      "arena": [
+        {
+          "model": "wsp",
+          "reason": "verified",
+          "iterations": 242,
+          "model_ms": 1719.0
+        },
+        {
+          "model": "wsp128",
+          "reason": "broken_or_branched_path",
+          "iterations": 128,
+          "model_ms": 1110.0
+        }
+      ]
+    },
+    {
+      "family": "held_out",
+      "row": 202,
+      "puzzle": "7a9baca566135abe",
+      "request": "b4c17e07-7025-5b4c-83c7-0b323f3845fd",
+      "winner": "wsp",
+      "winner_reason": "only_verified",
+      "arena": [
+        {
+          "model": "wsp",
+          "reason": "verified",
+          "iterations": 224,
+          "model_ms": 1469.0
+        },
+        {
+          "model": "wsp128",
+          "reason": "broken_or_branched_path",
+          "iterations": 128,
+          "model_ms": 1016.0
+        }
+      ]
+    },
+    {
+      "family": "wall_shift",
+      "row": 202,
+      "puzzle": "780dbf15ccb9b14c",
+      "request": "2f96410a-e2e1-5c89-9e2c-43958105bfc6",
+      "winner": "wsp",
+      "winner_reason": "only_verified",
+      "arena": [
+        {
+          "model": "wsp",
+          "reason": "verified",
+          "iterations": 176,
+          "model_ms": 1235.0
+        },
+        {
+          "model": "wsp128",
+          "reason": "broken_or_branched_path",
+          "iterations": 128,
+          "model_ms": 985.0
+        }
+      ]
+    },
+    {
+      "family": "held_out",
+      "row": 616,
+      "puzzle": "954239e72e1278b5",
+      "request": "d1f7ca4d-fb76-527b-9ae7-b64bb4102ecb",
+      "winner": "wsp",
+      "winner_reason": "only_verified",
+      "arena": [
+        {
+          "model": "wsp",
+          "reason": "verified",
+          "iterations": 228,
+          "model_ms": 1312.0
+        },
+        {
+          "model": "wsp128",
+          "reason": "broken_or_branched_path",
+          "iterations": 128,
+          "model_ms": 843.0
+        }
+      ]
+    },
+    {
+      "family": "wall_shift",
+      "row": 616,
+      "puzzle": "cbc933870ffe1ca1",
+      "request": "be934285-786a-5ddf-b717-1596ae986bc6",
+      "winner": "wsp",
+      "winner_reason": "only_verified",
+      "arena": [
+        {
+          "model": "wsp",
+          "reason": "verified",
+          "iterations": 228,
+          "model_ms": 1422.0
+        },
+        {
+          "model": "wsp128",
+          "reason": "broken_or_branched_path",
+          "iterations": 128,
+          "model_ms": 907.0
+        }
+      ]
+    },
+    {
+      "family": "held_out",
+      "row": 435,
+      "puzzle": "b4101dba3e1ef730",
+      "request": "a1ee66d5-e77f-5402-85a8-848d68c22887",
+      "winner": "wsp",
+      "winner_reason": "only_verified",
+      "arena": [
+        {
+          "model": "wsp",
+          "reason": "verified",
+          "iterations": 230,
+          "model_ms": 1516.0
+        },
+        {
+          "model": "wsp128",
+          "reason": "broken_or_branched_path",
+          "iterations": 128,
+          "model_ms": 1000.0
+        }
+      ]
+    },
+    {
+      "family": "wall_shift",
+      "row": 435,
+      "puzzle": "68b387b44cb19879",
+      "request": "1ad33cc4-1387-546e-bf27-347944169df3",
+      "winner": null,
+      "winner_reason": "tie",
+      "arena": [
+        {
+          "model": "wsp",
+          "reason": "verified",
+          "iterations": 68,
+          "model_ms": 688.0
+        },
+        {
+          "model": "wsp128",
+          "reason": "verified",
+          "iterations": 68,
+          "model_ms": 688.0
+        }
+      ]
+    }
+  ],
+  "skipped": [],
+  "safety": [
+    {
+      "case": "weighted",
+      "status": 200,
+      "reason": "weighted_terrain",
+      "pass": true
+    },
+    {
+      "case": "larger_grid",
+      "status": 200,
+      "reason": "unsupported_pair_size",
+      "pass": true
+    },
+    {
+      "case": "malformed",
+      "status": 422,
+      "reason": "Use spaces, # walls or terrain costs 1\u20139 with exactly one S and one G.",
+      "pass": true
+    },
+    {
+      "case": "unreachable",
+      "status": 422,
+      "reason": "Goal is unreachable",
+      "pass": true
+    },
+    {
+      "case": "oversized_payload",
+      "status": 413,
+      "pass": true
+    }
+  ],
+  "pass": true
+}

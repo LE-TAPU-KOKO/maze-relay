@@ -1,155 +1,562 @@
-"use strict";
-const $=id=>document.getElementById(id);
-let grid="", fixture=0, who="", page="monitor", selected=null, stream=null, paused=false, pinned=false, receipts=[];
-const names={hrm:"Sapient HRM",wsp:"LoopedWSP",rescue:"Verified rescue"};
-const captions={monitor:["Run monitor","Inspect model assignments and verified paths as requests arrive."],experiments:["Experiments","Native Bayesian results and release evidence from Flagsmith."],arena:["1v1 arena","Run both models on the same board. Match outcomes stay outside the experiment."],evaluation:["Evaluation","Replay held-out and shifted mazes, inspect verified outcomes, and review the safety checks."],history:["Run history","Open a request to inspect its assignment, path and verification receipt."]};
-function text(id,value){$(id).textContent=value??"—"}
-function signal(message,up=false){text("conn",message);$("liveDot").classList.toggle("up",up)}
-function notice(message=""){text("notice",message)}
-async function api(path,options={}){
-  const res=await fetch(path,{...options,headers:{"Content-Type":"application/json",...(options.headers||{})}});
-  const data=await res.json();
-  if(!res.ok)throw Error(typeof data.detail==="string"?data.detail:"Request rejected ("+res.status+")");
+import { drawBoard } from './board.js';
+
+const view = document.querySelector('#view');
+const notice = document.querySelector('#notice');
+const dialog = document.querySelector('#dialog');
+const body = document.querySelector('#dialog-body');
+const repo = 'https://github.com/LE-TAPU-KOKO/maze-relay/blob/main/evidence/';
+const colors = ['#b5aafa', '#d5fa6d'];
+const $ = (selector, root = document) => root.querySelector(selector);
+const escapeHTML = value => String(value ?? '—').replace(/[&<>"']/g, char =>
+  ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[char]);
+const safe = escapeHTML;
+const number = (value, digits = 0) => Number.isFinite(value)
+  ? value.toLocaleString('en-US', { maximumFractionDigits: digits }) : '—';
+const pct = (value, digits = 1) => Number.isFinite(value) ? number(100 * value, digits) + '%' : '—';
+const ms = value => Number.isFinite(value) ? number(value) + ' ms' : '—';
+const human = value => safe(String(value ?? 'unassigned').replaceAll('_', ' '));
+const state = {
+  page: 'overview', data: null, live: false, user: null, runs: [], follow: true, filter: 'all',
+  phase: 'ab', edition: 'reference-v1', arena: null, frame: 0, playing: false
+};
+
+const name = key => safe(state.data?.models?.[key]?.label ?? (key === 'rescue' ? 'Verified rescue' : '—'));
+const badge = (label, color = '') => `<span class="badge ${color}"><i></i>${safe(label)}</span>`;
+const title = (heading, subtitle, extra = '') => `<header class="headline"><div><h1>${heading}</h1><p>${subtitle}</p></div>${extra}</header>`;
+const stat = (value, label) => `<article class="card stat"><b>${value}</b><p>${label}</p></article>`;
+const summary = slug => state.data.studies.find(study => study.id === slug).result;
+let feed;
+let animation;
+
+async function api(path, payload) {
+  const result = await fetch(path, {
+    headers: payload ? { 'Content-Type': 'application/json' } : {},
+    method: payload ? 'POST' : 'GET',
+    body: payload ? JSON.stringify(payload) : undefined,
+    signal: AbortSignal.timeout(payload && path === '/api/solve' ? 95_000 : 6_000)
+  });
+  if (!result.headers.get('content-type')?.includes('application/json')) {
+    throw new Error('The relay API is unavailable.');
+  }
+  const data = await result.json();
+  if (!result.ok) {
+    const detail = data.detail;
+    throw new Error(typeof detail === 'string' ? detail : detail?.[0]?.msg ?? 'The request did not complete.');
+  }
   return data;
 }
-function draw(path=[],other=[]){
-  if(!grid)return;
-  const n=Math.sqrt(grid.length), cell=24, split=Boolean(selected && ["arena","shadow"].includes(selected.mode) && (selected.assigned || selected.arena));
-  $("stage").classList.toggle("split",split);$("rival").hidden=!split;
-  const left=selected?.arena?.[0]?.model || selected?.served || selected?.assigned;
-  const right=selected?.arena?.[1]?.model || selected?.shadow?.model;
-  text("leftLabel",split?(names[left]||"Assigned model"):"");
-  text("rightLabel",names[right]||(selected?.status==="running"?"Comparison pending":"Shadow worker"));
-  function paint(c,cells,ink){
-  const ctx=c.getContext("2d");
-  c.width=c.height=n*cell;
-  ctx.fillStyle="#29331f";ctx.fillRect(0,0,c.width,c.height);
-  for(let i=0;i<grid.length;i++){
-    const x=(i%n)*cell,y=Math.floor(i/n)*cell;
-    ctx.fillStyle=grid[i]==="#"?"#444e3a":"#151c12";ctx.fillRect(x,y,cell,cell);
-    if(/[1-9]/.test(grid[i])){ctx.fillStyle="#986842";ctx.font="15px monospace";ctx.fillText(grid[i],x+7,y+17)}
-    if(grid[i]==="#"){ctx.fillStyle="#4c5741";ctx.fillRect(x,y,cell,1);ctx.fillStyle="#394330";ctx.fillRect(x,y+cell-1,cell,1)}
+
+function message(text = '') {
+  notice.textContent = text;
+  notice.hidden = !text;
+}
+
+function pop(markup) {
+  body.innerHTML = markup;
+  if (!dialog.open) dialog.showModal();
+}
+
+function openPage() {
+  if (!state.data || location.hash === '#content') return;
+  const [hash, selection] = location.hash.slice(1).split('/');
+  const page = hash === 'history' ? 'monitor' : hash;
+  state.page = (['overview', 'monitor', 'arena', 'experiments', 'evaluation'].includes(page) ? page : 'overview');
+  if (state.page === 'experiments' && state.data.studies.some(study => study.id === selection)) state.phase = selection;
+  if (state.page === 'evaluation' && state.data.editions.some(edition => edition.id === selection)) state.edition = selection;
+  document.querySelectorAll('nav a').forEach(link => {
+    if (link.hash === '#' + state.page) link.setAttribute('aria-current', 'page');
+    else link.removeAttribute('aria-current');
+  });
+  if (state.page !== 'arena') halt();
+  message();
+  render();
+}
+
+function overview() {
+  const result = summary('ab');
+  const calibrated = summary('aa');
+  return `<section class="card hero">
+    <div class="hero-copy"><h1>Put model releases<br> <span class="word">to the test.</span></h1>
+      <p>Run head-to-head matches, benchmark both models on sealed inputs, and release the winner through Flagsmith with verified outcomes and per-segment safety rules.</p>
+      <div class="actions"><a class="button primary" href="#arena">Enter the Arena →</a><a class="button" href="#experiments/ab">View release results</a></div>
+    </div>
+    <div class="hero-diagram"><canvas id="hero-maze" width="660" height="660" aria-label="A verified model path on the archived faceoff board"></canvas>${badge('30 × 30 · verified replay')}</div>
+  </section>
+  <div class="stats">
+    ${stat(number(result.identities), 'Release study exposures')}
+    ${stat('+' + pct(result.native_lift, 2), 'Flagsmith estimated relative lift')}
+    ${stat(number(calibrated.identities), 'Calibration exposures')}
+    ${stat(number(state.data.tokens), 'Tokens for a projected agent read')}
+  </div>
+  <div class="section-title"><h2>Workspace</h2></div>
+  <div class="feature-grid">
+    ${feature('monitor','Run monitor','Inspect what Flagsmith assigned, what actually served, and how a request reached fallback.')}
+    ${feature('arena','1v1 arena','Run two models on the same puzzle or replay a verified match step by step.')}
+    ${feature('experiments','Native experiments','Follow enrollment, scorecards, Bayesian inference, and release decisions for each study.')}
+    ${feature('evaluation','Benchmark editions','Rank pinned adapters on matched evaluation workloads and inspect verified results by difficulty.')}
+  </div>`;
+}
+
+const feature = (key, label, copy) => `<a class="card feature" href="#${key}" aria-label="${label}"><h3>${label}</h3><p>${copy}</p><span class="link positive" aria-hidden="true">↗</span></a>`;
+
+function monitor() {
+  const local = state.live && state.user;
+  return title('Run monitor', 'Follow serving decisions from Flagsmith assignment through model verification and fallback.',
+      local ? `<button id="follow" class="button">${state.follow ? 'Pause stream' : 'Resume stream'}</button>` : badge('Archived serving receipts')) +
+    `<div class="two-col"><div class="stack"><article class="card">
+      <div class="card-header"><div><h2>Serving activity</h2><p>${local ? 'Server-sent request receipts · most recent first' : 'Selected receipts from the recorded release'}</p></div></div>
+      <div id="monitor-stats" class="metrics-line"></div>
+      <div class="filters" aria-label="Filter request receipts">
+        ${[['all','All requests'],['hrm','HRM'],['wsp','LoopedWSP'],['rescue','Fallback']].map(([id,label]) =>
+          `<button data-filter="${id}" aria-pressed="${state.filter === id}">${label}</button>`).join('')}
+      </div>
+      <div class="scroll"><table><thead><tr><th>Request</th><th>Assigned</th><th>Served</th><th>Latency</th><th>Result</th></tr></thead><tbody id="run-rows"></tbody></table></div>
+      <p id="no-runs" class="empty" hidden>No receipts match this filter.</p>
+    </article></div><div class="stack">
+      <article class="card"><div class="card-header"><h2>Release policy archive</h2>${badge('Flagsmith', 'good')}</div><dl class="rule-list">
+        <div><dt>Standard traffic</dt><dd>LoopedWSP · 100% after release</dd></div>
+        <div><dt>Strict latency · below 1.5 s</dt><dd>Sapient HRM · segment override</dd></div>
+        <div><dt>Failure or emergency stop</dt><dd>Verified solver · excluded from primary conversions</dd></div>
+      </dl></article>
+      ${local ? `<article class="card"><div class="card-header"><h2>Dispatch request</h2></div>
+        <form id="dispatch" class="settings">
+          <label>Fixture<select name="fixture"><option value="1">Training maze 01</option><option value="2">Training maze 02</option><option value="weighted">Weighted terrain · safety probe</option><option value="custom">Custom maze</option></select></label>
+          <label>Requested SLA<select name="sla"><option value="20000">Standard · 20 s</option><option value="1250">Strict · 1.25 s</option><option value="1499">Threshold · 1,499 ms</option><option value="1500">Threshold · 1,500 ms</option></select></label>
+          <label>Execution<select name="mode"><option value="serve">One serving assignment</option><option value="shadow">Serve + isolated shadow</option></select></label>
+          <button class="primary" type="submit">Send inference →</button>
+        </form></article>` : state.live
+          ? '<button data-join class="button primary">Join local session to dispatch</button>'
+          : '<p class="hint">This deployment shows the release archive. The Docker relay provides live dispatch and an event stream backed by your Flagsmith environment.</p>'}
+    </div></div>`;
+}
+
+function updateMonitor() {
+  const rows = $('#run-rows');
+  if (!rows) return;
+  const records = (state.live && state.user ? state.runs : state.data.runs).filter(run => run.mode !== 'arena');
+  const visible = records.filter(run => state.filter === 'all' || run.served === state.filter);
+  rows.innerHTML = visible.map((run, i) =>
+    `<tr><td><button class="table-button" data-receipt="${i}">${safe(run.profile ?? run.id?.slice(0, 10))}</button><small>${safe(run.puzzle)}</small></td>
+    <td>${name(run.assigned)}<small>${safe(run.variant)}</small></td><td>${name(run.served)}</td>
+    <td>${ms(run.ms)}</td><td class="${run.served === 'rescue' ? 'warn-text' : 'positive'}">${human(run.reason ?? run.status)}</td></tr>`).join('');
+  $('#no-runs').hidden = visible.length > 0;
+  const rescues = records.filter(run => run.served === 'rescue').length;
+  const timings = records.filter(run => Number.isFinite(run.ms)).map(run => run.ms).sort((a, b) => a - b);
+  $('#monitor-stats').innerHTML = `<div><b>${records.length}</b><span>Visible receipts</span></div>
+    <div><b>${rescues}</b><span>Fallbacks in sample</span></div><div><b>${ms(timings[Math.ceil(timings.length * .95) - 1])}</b><span>Sample p95</span></div>`;
+  rows.querySelectorAll('[data-receipt]').forEach(button => button.onclick = () => inspectReceipt(visible[Number(button.dataset.receipt)]));
+}
+
+function inspectReceipt(run) {
+  const details = [
+    ['Flagsmith identity', run.identity], ['Traits', run.traits && JSON.stringify(run.traits)],
+    ['Experiment', run.experiment], ['Assigned', state.data.models[run.assigned]?.label],
+    ['Variant key', run.variant], ['Served', state.data.models[run.served]?.label ?? run.served],
+    ['Latency', ms(run.ms)], ['Process boot', run.boot], ['Verifier', run.reason],
+    ['Shadow verifier', run.shadow?.reason], ['Shadow latency', run.shadow && ms(run.shadow.model_ms)]
+  ].filter(([, value]) => value != null);
+  pop(`<h2>Request receipt</h2><div class="dialog-stack">
+    <dl class="rule-list card">${details.map(([key, value]) => `<div><dt>${key}</dt><dd class="code-wrap">${safe(value)}</dd></div>`).join('')}</dl>
+    ${run.grid ? '<canvas id="receipt-maze" width="600" height="600" aria-label="Verified serving path"></canvas>' : ''}</div>`);
+  if (run.grid) drawBoard($('#receipt-maze'), run.grid, run.path, run.served === 'rescue' ? '#ffc787' : colors[1]);
+}
+
+function join() {
+  pop(`<h2>Join the local lab</h2><form id="join" class="dialog-stack">
+    <p>A lab invitation activates the Flagsmith participant segment.</p>
+    <label>Invitation code<input name="invite" aria-label="Invitation code" type="password" autocomplete="off"></label>
+    <button type="submit" class="primary">Join lab</button><p id="join-result" aria-live="polite"></p>
+  </form>`);
+  $('#join').onsubmit = async event => {
+    event.preventDefault();
+    const form = event.currentTarget;
+    try {
+      state.user = await api('/api/join', { invite: new FormData(form).get('invite') });
+      dialog.close();
+      await Promise.all([listen(), updateRules(), updateEditions()]);
+      render();
+    } catch (error) {
+      $('#join-result').textContent = error.message;
+    }
+  };
+}
+
+function remember(run) {
+  state.runs = [run, ...state.runs.filter(item => item.id !== run.id)].slice(0, 40);
+  if (state.page === 'monitor') updateMonitor();
+}
+
+async function listen() {
+  feed?.close();
+  if (!state.user) return;
+  try {
+    state.runs = await api('/api/runs');
+    if (state.page === 'monitor') updateMonitor();
+  } catch (error) {
+    message(error.message);
   }
-  function route(cells,color,offset){if(cells.length<2)return;ctx.beginPath();ctx.strokeStyle=color;ctx.lineWidth=4;ctx.lineJoin=ctx.lineCap="round";cells.forEach((i,j)=>{const x=(i%n+.5)*cell+offset,y=(Math.floor(i/n)+.5)*cell+offset;j?ctx.lineTo(x,y):ctx.moveTo(x,y)});ctx.stroke()}
-  route(cells,ink,0);
-  for(const [ch,color] of [["S","#c5f972"],["G","#ffc178"]]){
-    const i=grid.indexOf(ch);if(i<0)continue;const x=(i%n+.5)*cell,y=(Math.floor(i/n)+.5)*cell;
-    ctx.save();ctx.translate(x,y);ctx.fillStyle=color;ctx.fillRect(-10,-10,20,20);ctx.fillStyle="#15200e";ctx.font="bold 15px monospace";ctx.textAlign="center";ctx.textBaseline="middle";ctx.fillText(ch,0,1);ctx.restore();
+  $('#connection').innerHTML = '<i></i> Relay connected';
+  $('#connection').classList.add('good');
+  if (!state.follow) return;
+  feed = new EventSource('/api/stream');
+  feed.onmessage = event => remember(JSON.parse(event.data));
+  feed.onerror = () => { $('#connection').textContent = 'Stream reconnecting'; };
+  feed.onopen = () => { $('#connection').innerHTML = '<i></i> Relay connected'; };
+}
+
+async function infer(payload) {
+  const request_id = crypto.randomUUID();
+  for (let attempt = 0; attempt < 10; attempt++) {
+    const result = await api('/api/solve', { ...payload, request_id });
+    if (result.status !== 'running') return result;
+    await new Promise(resolve => setTimeout(resolve, 750));
   }
+  throw new Error('The request is still running. Inspect the activity stream.');
+}
+
+async function dispatch(values, customGrid) {
+  const fixture = values.fixture;
+  const grid = customGrid ?? (fixture === 'weighted' ? 'S9G   ###' : (await api('/api/puzzle/' + fixture)).grid);
+  const run = await infer({ grid, mode: values.mode, sla_ms: Number(values.sla) });
+  remember(run);
+  if (state.page === 'monitor') inspectReceipt(run);
+}
+
+function arena() {
+  const match = state.arena ?? state.data.replay;
+  const roster = state.rules?.models ?? [];
+  const options = (side) => roster.map(model =>
+    `<option value="${safe(model.id)}" ${state.choices?.[side] === model.id ? 'selected' : ''}>${safe(model.label)}</option>`).join('');
+  const stage = match.arena.length ? match.arena : state.choices.map(model => ({ model, path: [] }));
+  return title('1v1 arena', 'One puzzle. Two model runtimes. The verifier determines which paths count.',
+    state.user ? `<button id="archived-match" class="button">Load recorded match</button>` : badge('Recorded model runs', 'good')) +
+    `<div class="stack">
+      ${state.live && !state.user ? '<button data-join class="button primary">Join local session to run a match</button>' : ''}
+      ${state.user && state.rules?.enabled ? `<form id="match-form" class="card arena-controls">
+        <label>Left model<select name="left">${options(0)}</select></label>
+        <label>Right model<select name="right">${options(1)}</select></label>
+        <label>Board profile<select name="profile"><option value="long" ${state.profile === 'long' ? 'selected' : ''}>Long paths</option><option value="short" ${state.profile === 'short' ? 'selected' : ''}>Short paths</option></select></label>
+        <label>Maze seed<input name="seed" type="number" required min="0" max="2147483647" value="${safe(state.seed)}"></label>
+        <button type="submit" class="primary">${state.running ? 'Running…' : 'Start faceoff →'}</button>
+      </form>` : state.user ? '<p class="hint">Flagsmith has disabled the local Arena or its policy could not be read.</p>' : ''}
+      <div class="arena-grid">${stage.map((outcome, i) => `<article class="card competitor">
+        <header><h3><i class="model-mark ${i ? 'right' : ''}"></i>${name(outcome.model)}</h3>
+          ${outcome.reason ? badge(human(outcome.reason), outcome.reason === 'verified' ? 'good' : 'warn') : badge('Awaiting result')}</header>
+        <canvas id="board-${i}" width="690" height="690" aria-label="${name(outcome.model)} paths on the same maze"></canvas>
+        <div class="scores"><div><label>Model runtime</label><b>${ms(outcome.model_ms)}</b></div>
+          <div><label>Verified moves</label><b>${outcome.path.length ? outcome.path.length - 1 : '—'}</b></div>
+          <div><label>Model iterations</label><b>${number(outcome.iterations)}</b></div></div>
+      </article>`).join('')}</div>
+      <section class="card">
+        <div class="playbar"><button id="play" aria-label="${state.playing ? 'Pause paths' : 'Play paths'}">${state.playing ? 'Pause' : 'Play paths'}</button>
+          <input id="scrubber" type="range" min="0" max="${maxFrame(match)}" value="${state.frame}" aria-label="Path step">
+          <span id="step" class="mono">0 / ${maxFrame(match)}</span>
+        </div>
+        <div class="arena-bottom"><div class="winner">${match.winner ? `Winner · <strong>${name(match.winner)}</strong> <span class="muted">${human(match.winner_reason ?? 'fastest verified')}</span>` :
+          match.arena.length ? 'No winner' : 'Inference in progress'}</div>
+          <code>Board ${safe(match.puzzle)} · ${match.mode === 'arena' ? 'Flagsmith-managed match' : 'verified archive'}</code></div>
+      </section>
+      <p class="muted small">Path playback traces the verified output. The winner uses measured model runtime when both models solve. Arena matches are isolated from experiment exposure and serving metrics.</p>
+    </div>`;
+}
+
+function maxFrame(match) {
+  return Math.max(0, ...match.arena.map(outcome => outcome.path.length - 1));
+}
+
+function drawArena() {
+  const match = state.arena ?? state.data.replay;
+  const outcomes = match.arena.length ? match.arena : state.choices.map(model => ({ model, path: [] }));
+  for (let i = 0; i < outcomes.length; i++) {
+    drawBoard($('#board-' + i), match.grid, outcomes[i].path.slice(0, state.frame + 1), colors[i]);
   }
-  paint($("maze"),path,"#c5f972");if(split)paint($("rivalMaze"),other,"#79b5fe");
-  text("dim",n+" × "+n);text("endpoint",String(n-1).padStart(2,"0"));text("midpoint",Math.floor(n/2))
+  $('#scrubber').value = state.frame;
+  $('#step').textContent = state.frame + ' / ' + maxFrame(match);
 }
-let replayFrame=0;
-function inspect(r){
-  cancelAnimationFrame(replayFrame);
-  selected=r;grid=r.grid;
-  text("who",r.identity);text("traits","member · "+r.traffic+(r.traits?.sla_ms?" · "+r.traits.sla_ms+" ms":""));text("variant",r.variant||"Bypassed");text("served",names[r.served]||r.served||"—");
-  text("status",r.status);text("latency",r.ms==null?"—":Math.round(r.ms).toLocaleString()+" ms");text("steps",r.path?.length? r.path.length-1:"—");
-  text("verdict",r.reason?.replaceAll("_"," ")||"Inference in progress");
-  text("boardstate",(r.mode==="arena"?"Arena match":r.enrolled?"Enrolled request":"Request")+" / "+r.id.slice(0,8));
-  text("fixture",r.puzzle);$("racePanel").hidden=!(r.shadow||r.arena);
-  text("raceHeading",r.arena?(r.winner?"Match winner · "+(names[r.winner]||r.winner):r.winner_reason==="tie"?"Tie · equally fast verified paths":"No verified finisher"):"Shadow comparison");
-  const outcomes=r.arena||(r.shadow?[{model:r.assigned,model_ms:r.model_ms,reason:r.reason,path:r.served===r.assigned?r.path:[]},r.shadow]:[]);
-  $("raceRows").replaceChildren(...outcomes.map(o=>{const row=document.createElement("div");row.className="match";const a=document.createElement("strong"),b=document.createElement("code");a.textContent=names[o.model]||o.model;b.textContent=(o.reason||"pending")+" · "+(o.model_ms==null?"—":Math.round(o.model_ms)+" ms")+(o.path?.length?" · "+(o.path.length-1)+" steps":"");row.append(a,b);return row}));
-  draw(r.arena?.[0]?.path||r.path||[],r.arena?.[1]?.path||r.shadow?.path||[])
+
+function halt() {
+  cancelAnimationFrame(animation);
+  state.playing = false;
+  if ($('#play')) {
+    $('#play').textContent = 'Play paths';
+    $('#play').setAttribute('aria-label', 'Play paths');
+  }
 }
-function upsert(r){
-  const i=receipts.findIndex(x=>x.id===r.id);if(i>=0)receipts[i]=r;else receipts.unshift(r);
-  receipts.sort((a,b)=>b.created-a.created);receipts=receipts.slice(0,100);
-  if(!paused){if((!pinned&&page==="monitor")||selected?.id===r.id)inspect(r);showRows()}
+
+function play() {
+  const match = state.arena ?? state.data.replay;
+  if (state.playing) { halt(); return; }
+  const total = maxFrame(match);
+  if (!total) return;
+  if (state.frame >= total) state.frame = 0;
+  const initial = state.frame;
+  const start = performance.now();
+  state.playing = true;
+  $('#play').textContent = 'Pause';
+  $('#play').setAttribute('aria-label', 'Pause paths');
+  const tick = now => {
+    if (state.page !== 'arena' || !state.playing) return;
+    state.frame = Math.min(total, initial + Math.floor((now - start) * total / 3800));
+    drawArena();
+    if (state.frame < total) animation = requestAnimationFrame(tick);
+    else halt();
+  };
+  animation = requestAnimationFrame(tick);
 }
-function showRows(){
-  const list=receipts.slice(0,page==="history"?100:6);$("empty").hidden=Boolean(list.length);
-  $("rows").replaceChildren(...list.map(r=>{const row=document.createElement("tr");row.tabIndex=0;
-    [r.id.slice(0,8),r.mode==="arena"?"Arena":r.enrolled?r.phase.toUpperCase().split("").join("/"):"Serving",r.variant||"—",r.ms==null?"—":Math.round(r.ms)+" ms",r.reason?.replaceAll("_"," ")||r.status].forEach((v,i)=>{const td=document.createElement("td");td.textContent=v;if(i===4)td.className=r.reason==="verified"?"ok":"warn";row.append(td)});
-    const open=()=>{setPage(r.mode==="arena"?"arena":"monitor");pinned=true;inspect(r)};row.onclick=open;row.onkeydown=e=>{if(e.key==="Enter")open()};return row}))
+
+async function updateRules() {
+  state.rules = await api('/api/arena/rules');
+  if (state.rules.enabled) {
+    const roster = state.rules.models.map(model => model.id);
+    if (!state.choices?.every(model => roster.includes(model))) state.choices = roster.slice(0, 2);
+  }
 }
-async function newPuzzle(next=false){if(next)fixture=(fixture+1)%1000;const q=await api("/api/puzzle/"+fixture);grid=q.grid;selected=null;pinned=true;draw();text("fixture","Maze-Hard / train "+String(fixture).padStart(4,"0"));text("boardstate","Training fixture");text("who",who||"Guest");text("traits",who?"member · clean":"—");for(const id of ["variant","served","latency","steps"])text(id,"—");text("status","Ready");text("verdict","Waiting for a completed run.");$("racePanel").hidden=true}
-async function evidence(){
- const data=await api("/api/evidence"),box=$("evidence");box.replaceChildren();
- const title=document.createElement("h2");title.textContent=data.experiment?"Experiment "+data.experiment+" · "+(data.phase||"ab").toUpperCase().split("").join("/"):"Awaiting native results";box.append(title);
- const section=document.createElement("div");section.className="evgrid";
- for(const [k,v] of [["Identities",data.identities],["Chance to beat control",data.probability==null?null:(100*data.probability).toFixed(1)+"%"],["Recommendation",data.recommendation],["Operator decision",data.release?.decision==="variant"?"Promoted":data.release?.decision||"Awaiting decision"],["95% lift interval",data.ci?.every(Number.isFinite)?data.ci.map(x=>(100*x).toFixed(1)+"%").join(" to "):null],["Guardrails",data.guardrails_pass==null?null:data.guardrails_pass?"Passed":"Review"],["Excluded",data.excluded]]){
- const d=document.createElement("div"),l=document.createElement("small"),n=document.createElement("b");l.textContent=k;n.textContent=v??"—";d.append(l,n);section.append(d)}
- box.append(section);const note=document.createElement("p");note.textContent=data.summary||"The result appears after the operator refreshes the native scorecard.";box.append(note);
- for(const arm of data.arms||[]){const line=document.createElement("p");line.textContent=arm.variant+" · "+arm.exposures+" exposed · "+arm.conversions+" verified in budget · p95 "+(arm.p95_ms??"—")+" ms · "+arm.rescues+" rescues";box.append(line)}
- if(data.as_of){const t=document.createElement("small");t.textContent="Native result as of "+data.as_of;box.append(t)}
+
+async function playMatch(values) {
+  if (values.left === values.right) throw new Error('Pick two different models.');
+  state.choices = [values.left, values.right];
+  state.profile = values.profile;
+  state.seed = values.seed;
+  await updateRules();
+  if (!state.rules.enabled) throw new Error('The Arena has been disabled in Flagsmith.');
+  halt();
+  const board = await api('/api/arena/board?' + new URLSearchParams({ seed: values.seed, profile: values.profile }));
+  state.arena = { ...board, arena: [], mode: 'arena' };
+  state.frame = 0;
+  if (state.page === 'arena') render();
+  const result = await infer({ grid: board.grid, mode: 'arena', arena_models: [values.left, values.right] });
+  state.arena = result;
+  if (state.page === 'arena') render();
+  if (state.page === 'arena' && !matchMedia('(prefers-reduced-motion: reduce)').matches) play();
 }
-function node(tag,label,className=""){
- const element=document.createElement(tag);element.className=className;element.textContent=label;return element;
+
+function experiment() {
+  const study = state.data.studies.find(record => record.id === state.phase);
+  const result = study.result;
+  const rca = {
+    aa: 'Calibration used the same LoopedWSP runtime in both arms.',
+    ab: 'The local rollout sent standard traffic to LoopedWSP. Strict-latency requests continued to use HRM.',
+    'iteration-budget': 'The cap evaluated inference compute on the same checkpoint. Short and long generated paths were recorded separately.',
+    'wall-shift': 'Each held-out input received eight seeded wall openings before native allocation.'
+  };
+  const interpretation = {
+    aa: 'Calibrated at control',
+    ab: 'Released to standard traffic',
+    'iteration-budget': 'Kept the original iteration policy',
+    'wall-shift': 'Research evidence only'
+  };
+  return title('Experiments', 'Study outcomes come from native Flagsmith scorecards and independently reconciled request receipts.', badge('Flagsmith Bayesian engine', 'good')) +
+    `<div class="experiment-layout"><div class="study-select" aria-label="Select a study">${state.data.studies.map(record =>
+      `<button data-phase="${record.id}" aria-pressed="${record.id === study.id}">${safe(record.title)}<small>${safe(record.flag)}</small><small>${record.count} identities · ${safe(record.status)}</small></button>`).join('')}</div>
+      <div class="stack"><section class="card study-summary"><h2>${safe(study.title)}</h2>
+        <p>${safe(study.hypothesis)}</p><p>${rca[study.id]}</p>
+        <div class="study-side">${badge(study.status, result ? 'good' : '')}${badge(study.population)}${badge('seed ' + study.seed)}</div>
+      </section>${result ? scorecard(study, result, interpretation[study.id]) : '<p class="hint">This study has a registered horizon. The scorecard appears after measurements and Flagsmith counts reconcile.</p>'}</div>
+    </div>`;
 }
-async function loadEvaluation(){
- const view=$("evalContents");
- if(!who){view.replaceChildren(node("p","Join the local event to view evaluation receipts."));return}
- const report=await api("/api/evaluation");
- if(report.status==="empty"){
-   view.replaceChildren(node("p","Run python -m ops.evaluate from the operator environment to publish a report."));return;
- }
- const head=node("div","","evgrid");
- for(const [label,value] of [["Published pairs",report.receipts.length],["Experiment enrollments",report.enrolled],
-     ["Model deadline",report.budget_ms+" ms"],["Safety cases",report.safety.filter(c=>c.pass).length+"/"+report.safety.length]]){
-   const cell=node("div","");cell.append(node("small",label),node("b",value));head.append(cell);
- }
- const cards=node("div","","paired-grid");
- const families={held_out:"Unused held-out rows",wall_shift:"Seeded wall shift"};
- for(const [family,result] of Object.entries(report.paired)){
-   const group=node("article","","paired-card");
-   group.append(node("h3",families[family]||family));
-   for(const [model,number] of Object.entries(result.verified)){
-     group.append(node("p",(names[model]||model)+" · "+number+"/"+result.pairs+" verified · "+result.match_wins[model]+" match wins"));
-   }
-   group.append(node("small",result.joint_verified+" jointly verified · paired latency change "+
-     (result.paired_latency_delta_ms??"unavailable")+" ms"));
-   cards.append(group);
- }
- const list=node("div","","eval-matches");
- list.append(node("h3","Replay a recorded pair"));
- report.receipts.forEach(match=>{
-   const item=node("button",(families[match.family]||match.family)+" / row "+match.row+" · "+
-      (names[match.winner]||match.winner||match.winner_reason),"eval-match");
-   item.onclick=async()=>{
-     try{const run=await api("/api/runs/"+match.request);setPage("arena");pinned=true;inspect(run)}
-     catch(error){notice(error.message)}
-   };
-   list.append(item);
- });
- const safeguards=node("div","","eval-guards");
- safeguards.append(node("h3","Safety checks"));
- report.safety.forEach(check=>safeguards.append(node("p",check.case.replaceAll("_"," ")+" · HTTP "+check.status+
-   " · "+(check.pass?"Passed":"Review"),check.pass?"ok":"warn")));
- view.replaceChildren(head,cards,safeguards,list);
+
+function scorecard(study, result, decision) {
+  const strata = Object.keys(result.arms[0].strata ?? {});
+  return `<article class="card">
+    <div class="card-header"><div><h2>Verified solves within budget</h2><p>${result.identities} simulated identities · experiment #${result.experiment}</p></div>${badge(result.counts_reconciled ? 'Counts reconciled' : 'Counts pending', result.counts_reconciled ? 'good' : 'warn')}</div>
+    <div class="verification">${result.arms.map(arm => `<div class="arm">
+      <small>${arm.variant === 'control' ? 'Control' : 'Candidate'}</small>
+      <h3>${name(arm.adapter ?? (arm.variant === 'control' ? study.control : study.candidate))}</h3>
+      <b>${pct(arm.conversions / arm.exposures)}</b>
+      <meter class="bar" min="0" max="${arm.exposures}" value="${arm.conversions}" aria-label="Verified solves"></meter>
+      <p class="small">${arm.conversions} / ${arm.exposures} · p95 ${ms(arm.p95_ms)}<br>${arm.rescues} fallbacks</p>
+    </div>`).join('')}</div>
+    <div class="metrics-line"><div><b>${pct(result.native_lift, 2)}</b><span>Native relative lift</span></div>
+      <div><b>${pct(result.probability, 2)}</b><span>Chance candidate wins</span></div>
+      <div><b>${number(result.absolute_gain_pp, 2)} pp</b><span>Observed change</span></div></div>
+    <dl class="rule-list"><div><dt>Native relative-lift credible interval</dt><dd>${result.ci.map(v => pct(v, 2)).join(' to ')}</dd></div>
+      <div><dt>Decision</dt><dd>${decision}</dd></div></dl>
+    ${strata.length ? `<div class="scroll"><table><thead><tr><th>Input cohort</th>${result.arms.map(arm => `<th>${name(arm.adapter)}</th>`).join('')}</tr></thead><tbody>
+      ${strata.map(group => `<tr><td>${human(group)}</td>${result.arms.map(arm => `<td>${arm.strata[group].conversions} / ${arm.strata[group].exposures} verified<small>p95 ${ms(arm.strata[group].p95_ms)}</small></td>`).join('')}</tr>`).join('')}</tbody></table></div>` : ''}
+    <details><summary>Evidence and reconciliation</summary><div class="dialog-stack"><p>${safe(result.summary)}</p>
+      <p>Schedule: ${result.schedule_reconciled ? 'reconciled' : 'pending'} · excluded identities: ${result.excluded} · split check p = ${number(result.split_check_p, 4)}.</p>
+      <div class="actions"><a class="button" href="${repo}${study.id}-native-results.json">Native scorecard ↗</a>
+      <a class="button" href="${repo}${study.id}-receipts.csv">Inference receipts ↗</a></div></div></details>
+  </article>`;
 }
-$("refreshEval").onclick=()=>loadEvaluation().catch(e=>notice(e.message));
-function setPage(key){page=key;history.replaceState(null,"","#"+key);document.querySelectorAll(".nav").forEach(n=>n.classList.toggle("active",n.dataset.page===key));text("title",captions[key][0]);text("breadcrumb",captions[key][0]);text("sub",captions[key][1]);$("monitorPage").hidden=!["monitor","arena"].includes(key);$("experimentPage").hidden=key!=="experiments";$("evaluationPage").hidden=key!=="evaluation";$("activity").hidden=["experiments","evaluation"].includes(key);$("run").hidden=!["monitor","arena"].includes(key);$("mode").value=key==="arena"?"arena":"shadow";budgetView();text("activityTitle",key==="history"?"All recent requests":"Recent activity");$("run").lastChild.textContent=key==="arena"?" Start match":" Run maze";if(key==="experiments")evidence().catch(e=>notice(e.message));if(key==="evaluation")loadEvaluation().catch(e=>notice(e.message));showRows()}
-function modal(title,content){text("modalTitle",title);$("modalBody").replaceChildren(...content);$("modal").showModal()}
-function btn(name,fn){const b=document.createElement("button");b.className="primary";b.textContent=name;b.onclick=fn;return b}
-async function connect(invite=""){
- const q=await api("/api/join",{method:"POST",body:JSON.stringify({invite})});who=q.identity;text("who",who);
- stream?.close();stream=new EventSource("/api/stream");stream.onopen=()=>signal("Stream live",true);stream.onerror=()=>signal("Reconnecting");
- stream.onmessage=e=>upsert(JSON.parse(e.data));
- receipts=await api("/api/runs");showRows();if(receipts.length&&!pinned)inspect(receipts[0]);if(page==="evaluation")await loadEvaluation();notice();
+
+function evaluation() {
+  const edition = state.data.editions.find(item => item.id === state.edition);
+  const models = edition.scores.map(score => score.model);
+  return title('Benchmarks', 'Compare models on identical inputs under a sealed evaluation contract. The ranks use verified solves across the full edition.',
+    badge('Paired evaluation', 'good')) +
+    `<div class="stack"><div class="tabs" aria-label="Select a benchmark edition">${state.data.editions.map(item =>
+      `<button class="tab" aria-pressed="${item.id === edition.id}" data-edition="${safe(item.id)}">${safe(item.title)}</button>`).join('')}</div>
+    <div class="two-col"><article class="card"><div class="card-header"><div><h2>${safe(edition.title)}</h2>
+        <p>${edition.scores[0].total} paired cases · ${ms(edition.budget_ms)} per match</p></div></div>
+      <div class="scroll"><table><thead><tr><th>Rank</th><th>Model</th><th>Verified solves</th>${Object.keys(edition.paired).map(key => `<th>${human(key)} p95*</th>`).join('')}</tr></thead>
+      <tbody>${edition.scores.map(score => `<tr><td class="rank">${score.rank}</td><td>${name(score.model)}</td>
+      <td><strong>${score.verified} / ${score.total}</strong></td>${Object.values(edition.paired).map(group => `<td>${ms(group.verified_latency_p95_ms[score.model])}</td>`).join('')}</tr>`).join('')}</tbody></table></div>
+      <p class="card-pad small">* Model runtime for paths verified on that family. Failed paths never reduce the measured latency.</p>
+    </article><article class="card"><div class="card-header"><h2>Edition contract</h2></div><dl class="rule-list">
+      <div><dt>Reproducible seed</dt><dd>${edition.seed}</dd></div><div><dt>Manifest SHA-256</dt><dd class="code-wrap"><code>${safe(edition.seal)}</code></dd></div>
+      <div><dt>Release impact</dt><dd>Benchmark runs produce zero experiment exposures.</dd></div></dl>
+    </article></div>
+    <article class="card"><div class="card-header"><div><h2>Paired breakdown</h2><p>Discordant cases record only one verified model. These small editions are diagnostic.</p></div></div>
+      <div class="scroll"><table><thead><tr><th>Workload</th><th>Pairs</th>${models.map(model => `<th>${name(model)}</th>`).join('')}<th>Exact McNemar p</th></tr></thead><tbody>
+      ${Object.entries(edition.paired).map(([key, group]) => `<tr><td>${human(key)}</td><td>${group.pairs}</td>
+        ${models.map(model => `<td>${group.verified[model]} verified<small>${group.discordant[model]} sole solves</small></td>`).join('')}
+        <td>${number(group.exact_mcnemar_p, 4)}</td></tr>`).join('')}</tbody></table></div>
+      <details><summary>Runtime safety probes</summary><div class="safeguards">${edition.safeguards.map(item => badge(item.case.replaceAll('_', ' '), item.pass ? 'good' : 'warn')).join('')}</div></details>
+    </article><div>${edition.source ? `<a class="button" href="${repo}${safe(edition.source)}">Download benchmark evidence ↗</a>` : ''}</div></div>`;
 }
-function credentials(){const p=document.createElement("p");p.textContent=who?"This browser is registered as "+who+".":"Enter the invitation issued by the event operator.";const input=document.createElement("input");input.placeholder="Event invitation";input.type="password";modal("Participant access",who?[p]:[p,input,btn("Join event",async()=>{try{await connect(input.value);$("modal").close()}catch(e){notice(e.message)}})])}
-$("replayPath").onclick=()=>{
-  const r=selected;if(!r)return;
-  cancelAnimationFrame(replayFrame);
-  const a=r.arena?.[0]?.path||r.path||[],b=r.arena?.[1]?.path||r.shadow?.path||[];
-  const start=performance.now(),duration=window.matchMedia("(prefers-reduced-motion: reduce)").matches?0:2400;
-  const frame=now=>{if(selected!==r)return;const fraction=duration?Math.min(1,(now-start)/duration):1;
-    draw(a.slice(0,Math.ceil(a.length*fraction)),b.slice(0,Math.ceil(b.length*fraction)));
-    if(fraction<1)replayFrame=requestAnimationFrame(frame)};
-  replayFrame=requestAnimationFrame(frame);
-};
-function budgetView(){const arena=$("mode").value==="arena";$("sla").disabled=arena;text("budget",arena?"90 s / model":Number($("sla").value)/1000+" s")}
-$("mode").onchange=budgetView;$("sla").onchange=budgetView;
-$("account").onclick=credentials;
-$("run").onclick=async()=>{if(!who){credentials();return}const b=$("run");b.disabled=true;pinned=true;notice("Running "+($("mode").value==="arena"?"both competitors":"assigned inference")+"…");try{
- const q=await api("/api/solve",{method:"POST",body:JSON.stringify({request_id:crypto.randomUUID(),grid,mode:$("mode").value,sla_ms:Number($("sla").value)})});inspect(q);upsert(q);notice()
- }catch(e){notice(e.message)}finally{b.disabled=false}};
-$("newBoard").onclick=()=>newPuzzle(true).catch(e=>notice(e.message));
-$("follow").onclick=()=>{paused=!paused;text("follow",paused?"Resume feed":"Pause feed");if(!paused){pinned=false;showRows();if(receipts[0])inspect(receipts[0])}};
-$("expand").onclick=()=>document.querySelector(".board").classList.toggle("fullscreen");document.addEventListener("keydown",e=>{if(e.key==="Escape")document.querySelector(".board").classList.remove("fullscreen")});
-$("edit").onclick=()=>{const p=document.createElement("p");p.textContent="Use # walls, spaces, one S and one G. Terrain costs 1–9 use the least-cost fallback. The models accept 30 × 30 unweighted grids.";const a=document.createElement("textarea");a.spellcheck=false;const n=Math.sqrt(grid.length);a.value=grid.match(new RegExp(".{"+n+"}","g")).join("\n");modal("Custom maze",[p,a,btn("Use this maze",()=>{const rows=a.value.replace(/\r/g,"").replace(/\n$/,"").split("\n");if(rows.length<3||rows.length>40||rows.some(x=>x.length!==rows.length)||/[^# SG1-9]/.test(rows.join(""))||rows.join("").split("S").length!==2||rows.join("").split("G").length!==2){p.textContent="Enter a valid square grid (3–40) with one S and one G.";return}grid=rows.join("");pinned=true;selected=null;draw();text("boardstate","Custom input");text("fixture","Participant grid");$("modal").close()})])};
-document.querySelectorAll(".nav").forEach(n=>n.onclick=()=>setPage(n.dataset.page));
-(async()=>{try{const health=await api("/api/health");text("budget",health.deadline_s+" s");if(health.dashboard_url)$("flaglink").href=health.dashboard_url;await newPuzzle();pinned=false;setPage(captions[location.hash.slice(1)]?location.hash.slice(1):"monitor");await connect()}catch(e){signal("Access required");notice(e.message)}})();
+
+function activateMonitor() {
+  updateMonitor();
+  document.querySelectorAll('[data-filter]').forEach(button => button.onclick = () => {
+    state.filter = button.dataset.filter;
+    document.querySelectorAll('[data-filter]').forEach(target =>
+      target.setAttribute('aria-pressed', String(target === button)));
+    updateMonitor();
+  });
+  if ($('#follow')) $('#follow').onclick = async () => {
+    state.follow = !state.follow;
+    await listen();
+    render();
+  };
+  if (!$('#dispatch')) return;
+  $('#dispatch').onsubmit = async event => {
+    event.preventDefault();
+    const form = event.currentTarget;
+    const values = Object.fromEntries(new FormData(form));
+    const send = async grid => {
+      const button = $('button[type="submit"]', form);
+      button.disabled = true;
+      message();
+      try {
+        await dispatch(values, grid);
+      } catch (error) {
+        message(error.message);
+      } finally {
+        button.disabled = false;
+      }
+    };
+    if (values.fixture !== 'custom') { await send(); return; }
+    pop(`<h2>Custom maze</h2><form id="custom" class="dialog-stack">
+      <p>Paste a 3–40 square grid using # walls, blank cells, one start S and one goal G. Digits 1–9 are weighted terrain.</p>
+      <textarea name="grid" rows="14" spellcheck="false" maxlength="1800" aria-label="Maze grid" required></textarea>
+      <button type="submit" class="primary">Dispatch custom maze</button></form>`);
+    $('#custom').onsubmit = async custom => {
+      custom.preventDefault();
+      const grid = new FormData(custom.currentTarget).get('grid');
+      dialog.close();
+      await send(grid);
+    };
+  };
+}
+
+function activateArena() {
+  const match = state.arena ?? state.data.replay;
+  drawArena();
+  $('#play').disabled = maxFrame(match) === 0;
+  $('#play').onclick = play;
+  $('#scrubber').oninput = event => {
+    halt();
+    state.frame = Number(event.target.value);
+    drawArena();
+  };
+  if ($('#archived-match')) $('#archived-match').onclick = () => {
+    halt();
+    state.arena = null;
+    state.frame = 0;
+    render();
+  };
+  if (!$('#match-form')) return;
+  const button = $('#match-form button');
+  button.disabled = state.running ?? false;
+  if ($('#archived-match')) $('#archived-match').disabled = state.running ?? false;
+  $('#match-form').onsubmit = async event => {
+    event.preventDefault();
+    const values = Object.fromEntries(new FormData(event.currentTarget));
+    const previous = state.arena;
+    state.running = true;
+    button.disabled = true;
+    message();
+    try {
+      await playMatch(values);
+    } catch (error) {
+      state.arena = previous;
+      if (state.page === 'arena') message(error.message);
+    } finally {
+      state.running = false;
+      if (state.page === 'arena') render();
+    }
+  };
+}
+
+function render() {
+  if (!state.data) return;
+  view.innerHTML = { overview, monitor, arena, experiments: experiment, evaluation }[state.page]();
+  view.setAttribute('aria-busy', 'false');
+  for (const button of view.querySelectorAll('[data-join]')) button.onclick = join;
+  for (const button of view.querySelectorAll('[data-phase]')) button.onclick = () => { location.hash = 'experiments/' + button.dataset.phase; };
+  for (const button of view.querySelectorAll('[data-edition]')) button.onclick = () => { location.hash = 'evaluation/' + button.dataset.edition; };
+  if (state.page === 'overview') {
+    const demo = state.data.replay;
+    drawBoard($('#hero-maze'), demo.grid, demo.arena[1].path);
+  }
+  if (state.page === 'arena') activateArena();
+  if (state.page === 'monitor') activateMonitor();
+}
+
+async function updateEditions() {
+  try {
+    const published = new Set(state.data.editions.map(edition => edition.seal));
+    const local = await api('/api/benchmarks');
+    state.data.editions.push(...local.filter(edition => !published.has(edition.seal)));
+  } catch { /* The published benchmark editions remain available. */ }
+}
+
+async function sync() {
+  let hasSession = false;
+  try {
+    const config = await api('/runtime.json');
+    if (config.execution !== 'relay') return;
+    hasSession = config.session_present;
+    const health = await api('/api/health');
+    if (!health.ready) return;
+    state.live = true;
+    $('#connection').innerHTML = '<i></i> Local relay';
+    if (health.dashboard_url && /^https?:\/\//.test(health.dashboard_url)) $('#dashboard').href = health.dashboard_url;
+  } catch { return; }
+  try {
+    if (hasSession) state.user = await api('/api/session');
+    if (state.user) await Promise.all([listen(), updateRules(), updateEditions()]);
+  } catch { /* The session join control handles access. */ }
+  for (const study of state.data.studies.filter(item => ['iteration-budget', 'wall-shift'].includes(item.id))) {
+    try {
+      const report = await api('/api/research/' + study.id);
+      if (report.counts_reconciled && (!study.result || report.as_of > study.result.as_of)) {
+        study.result = report;
+        study.status = 'Reported';
+      }
+    } catch { /* Use the last published evidence. */ }
+  }
+  openPage();
+}
+
+async function boot() {
+  try {
+    const response = await fetch('/data/lab.json');
+    if (!response.ok) throw new Error('The public research catalog did not load. Reload to retry.');
+    const data = await response.json();
+    if (data.schema !== 1) throw new Error('The research catalog uses an unsupported schema.');
+    state.data = data;
+    state.seed = 2601130;
+    state.profile = 'long';
+    openPage();
+    await sync();
+  } catch (error) {
+    view.setAttribute('aria-busy', 'false');
+    view.textContent = error.message;
+  }
+}
+
+window.addEventListener('hashchange', openPage);
+window.addEventListener('pagehide', () => feed?.close());
+void boot();

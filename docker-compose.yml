@@ -18,6 +18,7 @@ x-harness: &harness
     MODEL_ASSETS: /assets
     SOLVE_DEADLINE: ${SOLVE_DEADLINE:-20}
     LOCAL_EVENT: ${LOCAL_EVENT:-1}
+    PYTHONDONTWRITEBYTECODE: "1"
     SCORED_TRAFFIC: ${SCORED_TRAFFIC:-scheduled}
     MAX_INFLIGHT: ${MAX_INFLIGHT:-8}
     ADAPTER_REGISTRY: ${ADAPTER_REGISTRY:-/app/adapters.json}
@@ -49,11 +50,13 @@ services:
     healthcheck: {disable: true}
   flagsmith:
     <<: *platform
+    restart: unless-stopped
     command: ["serve"]
     ports: ["127.0.0.1:${FLAGS_PORT:-8000}:8000"]
     depends_on: {migrate: {condition: service_completed_successfully}}
   processor:
     <<: *platform
+    restart: unless-stopped
     command: ["run-task-processor"]
     depends_on: {migrate: {condition: service_completed_successfully}}
   setup:
@@ -64,6 +67,11 @@ services:
     command: ["/bin/sh","-ec","python -m ops.assets && python -m ops.bootstrap"]
   relay:
     <<: *harness
+    read_only: true
+    tmpfs: ["/tmp:size=64m,mode=1777"]
+    init: true
+    security_opt: ["no-new-privileges:true"]
+    restart: unless-stopped
     volumes: [appstate:/state,assets:/assets:ro]
     ports: ["127.0.0.1:${RELAY_PORT:-8787}:8787"]
     depends_on: {setup: {condition: service_completed_successfully}}

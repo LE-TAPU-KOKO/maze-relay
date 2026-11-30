@@ -6,6 +6,10 @@ import time
 from contextlib import contextmanager
 from .tasks import STATE
 
+def participant_scope(column):
+    return f"(who=? OR (who GLOB 'sim-*' AND COALESCE(json_extract({column},'$.phase'),'ab')='ab' AND COALESCE(json_extract({column},'$.intent'),'study')='study'))"
+
+
 class Ledger:
     def __init__(self, path=None, success_event="maze_verified_in_budget", rescue_event="solver_rescue_used"):
         self.success_event, self.rescue_event = success_event, rescue_event
@@ -98,10 +102,10 @@ class Ledger:
 
     def recent(self,who,limit=32):
         with self.db() as c:
-            rows=c.execute("SELECT receipt FROM runs WHERE who=? OR who GLOB 'sim-*' ORDER BY rowid DESC LIMIT ?",(who,limit)).fetchall()
+            rows=c.execute(f"SELECT receipt FROM runs WHERE {participant_scope('receipt')} ORDER BY rowid DESC LIMIT ?",(who,limit)).fetchall()
         return [json.loads(r[0]) for r in rows]
 
     def events(self,after,who):
         with self.db() as c:
-            rows=c.execute("SELECT seq,payload FROM feed WHERE seq>? AND (who=? OR who GLOB 'sim-*') ORDER BY seq LIMIT 80",(after,who)).fetchall()
+            rows=c.execute(f"SELECT seq,payload FROM feed WHERE seq>? AND {participant_scope('payload')} ORDER BY seq LIMIT 80",(after,who)).fetchall()
         return rows

@@ -7,11 +7,12 @@ Maze Relay separates the server SDK key from management access. The relay accept
 ```sh
 docker compose ps
 docker compose logs setup
+docker compose run --rm operator ops.agent catalog
 docker compose run --rm operator ops.agent inspect --phase aa
 docker compose run --rm operator ops.agent diagnose --phase ab
 ```
 
-A fresh lab has a connected PostgreSQL warehouse, keyed variants and two draft experiments at zero. The diagnosis reads the experiment and warehouse, then evaluates four synthetic profiles on the runtime. It returns the effective route, matched guard reason if one applies, same-boot readback, and the next operator action. The completed local release diagnosis used two CLI reads and four SDK probes in about one second, with zero writes. [Measured diagnosis](../evidence/operator-diagnosis.json)
+A fresh lab has a connected PostgreSQL warehouse, keyed variants and four draft experiments at zero. The diagnosis reads the experiment and warehouse, then evaluates four synthetic profiles on the runtime. It returns the effective route, matched guard reason if one applies, same-boot readback, and the next operator action. The completed local release diagnosis used two CLI reads and four SDK probes in about one second, with zero writes. [Measured diagnosis](../evidence/operator-diagnosis.json)
 
 ## Setup reference
 
@@ -49,3 +50,5 @@ For serving availability, `GET /api/health` provides the process boot, configure
 - **Model unavailable**. Check artifact digests and worker imports, then inspect the response reason. The default service goes to a verified fallback when it cannot make or complete a safe model dispatch.
 - **Replay conflicts**. Use the same identity, request ID and unchanged input for a retry. A different input needs a fresh ID. Continue a sealed paired evaluation on the same boot.
 - **External deployment**. Configure authenticated ingress, durable shared state and worker supervision before scaling beyond the local reference host. [Architecture and original protocol](plans/2026-11-29-ml-rollout-plan.md)
+
+For the sealed research workload, fixed cohort flags and paired edition publishing, use the [research lab guide](research-lab.md).

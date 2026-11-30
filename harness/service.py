@@ -21,10 +21,12 @@ from starlette.background import BackgroundTask
 
 from .tasks import ROOT, STATE, grid_id, normalize, puzzles, shortest, verify
 from .runtime import Worker, settings
-from .store import Ledger
+from .store import Ledger, participant_scope
 from .release import Task, serve
 from .evaluation import pick_winner
 from .policy import guard_reason
+from .studies import STUDIES, LEGACY, generated_maze, enrolled_cases
+from .arena import arena_policy, DEFAULT_MODELS
 
 MAZE=Task(verify=verify,fallback=lambda grid, optimum: optimum)
 
@@ -59,7 +61,7 @@ async def lifespan(app):
     app.sdk=Flagsmith(environment_key=app.cfg["key"],api_url=app.cfg["url"]+"/api/v1/",
                       request_timeout_seconds=3,enable_events=True,
                       event_processor_config=EventProcessorConfig(events_api_url=app.cfg["url"]+"/api/",flush_interval_seconds=1))
-    app.specs=json.loads(Path(os.getenv("ADAPTER_REGISTRY",ROOT/"adapters.json")).read_text())
+    app.specs=json.loads(Path(os.getenv("ADAPTER_REGISTRY",ROOT/"adapters.json")).read_text(encoding="utf-8"))
     app.workers={key:Worker(key,spec) for key,spec in app.specs.items()}
     app.shadow={key:Worker(key,spec) for key,spec in app.specs.items()}
     app.jobs=set()
@@ -116,10 +118,11 @@ def identity(request,sim=None):
     return "pilot-"+raw
 
 
-async def access(who,traffic=None,sla_ms=None):
+async def access(who,traffic=None,sla_ms=None,study=None):
     traits={"member":"yes"}
     if traffic is not None:traits["traffic"]=traffic
     if sla_ms is not None:traits["sla_ms"]=sla_ms
+    if study is not None:traits["study"]=study
     try:
         flags=await asyncio.to_thread(app.sdk.get_identity_flags,who,traits)
         if not flags.is_feature_enabled("race_access"): raise HTTPException(403,"Participant segment is disabled")
@@ -128,11 +131,11 @@ async def access(who,traffic=None,sla_ms=None):
     except Exception as exc: raise HTTPException(503,"Flagsmith is unavailable") from exc
 
 
-async def resolve_policy(who, traffic, sla_ms, deadline, *, weighted=False, size=30):
+async def resolve_policy(who, traffic, sla_ms, deadline, *, weighted=False, size=30,study=None):
     try:
         async with asyncio.timeout(max(0,deadline-time.monotonic())):
             identity_result,global_flags=await asyncio.gather(
-                access(who,traffic,sla_ms),asyncio.to_thread(app.sdk.get_environment_flags),
+                access(who,traffic,sla_ms,study),asyncio.to_thread(app.sdk.get_environment_flags),
                 return_exceptions=True)
         if isinstance(identity_result,Exception):
             raise identity_result
@@ -171,11 +174,22 @@ async def join(request:Request, data:Join):
     return response
 
 
+@app.get("/runtime.json")
+def runtime_config(request:Request):
+    try:
+        identity(request)
+        session_present=True
+    except HTTPException:
+        session_present=False
+    return JSONResponse({"execution":"relay","session_present":session_present},
+                        headers={"Cache-Control":"private, no-store"})
+
+
 @app.get("/api/health")
 def health():
     return {"ready":True,"boot":app.boot,"outbox_error":app.outbox_error,"deadline_s":app.limit,
             "dashboard_url":os.getenv("DASHBOARD_URL","http://localhost:8000"),
-            "adapters":{key:{"sha256":spec.get("sha256")} for key,spec in app.specs.items()}}
+            "adapters":{key:{k:spec[k] for k in ("label","sha256","inference") if k in spec} for key,spec in app.specs.items()}}
 
 
 @app.get("/api/operator/telemetry")
@@ -187,17 +201,17 @@ def operator_telemetry(request:Request):
 
 
 @app.get("/api/operator/routing")
-async def explain_routing(request:Request,traffic:Literal["clean","shifted"]="clean",sla_ms:int=20000):
+async def explain_routing(request:Request,traffic:Literal["clean","shifted"]="clean",sla_ms:int=20000,phase:Literal[tuple(STUDIES)]="ab"):
     if not is_operator(request):
         raise HTTPException(403,"Operator authentication required")
     if not 100<=sla_ms<=120000:
         raise HTTPException(422,"SLA must be 100–120000 milliseconds")
-    who=f"ops-policy-{traffic}-{sla_ms}"
-    flags,traits,reason=await resolve_policy(who,traffic,sla_ms,time.monotonic()+3)
+    who=f"ops-policy-{phase}-{traffic}-{sla_ms}"
+    flags,traits,reason=await resolve_policy(who,traffic,sla_ms,time.monotonic()+3,study=None if phase in LEGACY else phase)
     if reason:
         return {"boot":app.boot,"route":"rescue","reason":reason,"traffic":traffic,"sla_ms":sla_ms}
     try:
-        flag=flags.get_flag("solver_route")
+        flag=flags.get_flag(STUDIES[phase].flag)
         route=flag.value if flag.enabled and flag.value in app.workers else None
         variant=getattr(flag,"variant",None)
     except Exception:
@@ -213,6 +227,46 @@ async def evaluation_report(request:Request):
     await access(who)
     path=STATE/"evaluation"/"latest.json"
     return json.loads(path.read_text(encoding="utf-8")) if path.exists() else {"status":"empty"}
+
+
+@app.get("/api/benchmarks")
+async def benchmark_editions(request:Request):
+    who=identity(request)
+    await access(who)
+    directory=STATE/"evaluation"/"editions"
+    paths=sorted(directory.glob("*.json"),key=lambda path:path.stat().st_mtime,reverse=True)[:16]
+    return [json.loads(path.read_text(encoding="utf-8")) for path in paths]
+
+
+@app.get("/api/arena/rules")
+async def rules(request:Request):
+    who=identity(request)
+    flags,_,bypass=await resolve_policy(who,"clean",20000,time.monotonic()+3)
+    policy=arena_policy(flags,app.shadow) if not bypass else None
+    if policy is None:
+        return {"enabled":False,"reason":bypass or "arena_disabled"}
+    return {"enabled":True,"budget_ms":policy["budget_ms"],
+            "models":[{"id":k,"label":app.specs[k]["label"]} for k in policy["models"]]}
+
+
+@app.get("/api/arena/board")
+async def arena_board(request:Request,seed:int,profile:Literal["short","long"]="long"):
+    who=identity(request)
+    flags,_,bypass=await resolve_policy(who,"clean",20000,time.monotonic()+3)
+    if bypass or arena_policy(flags,app.shadow) is None:
+        raise HTTPException(403,"Arena is disabled in Flagsmith")
+    if not 0<=seed<2**31:
+        raise HTTPException(422,"Seed must fit in a signed 32-bit integer")
+    grid=generated_maze(seed,profile=="long")
+    return {"grid":grid,"seed":seed,"profile":profile,"puzzle":grid_id(grid)}
+
+
+@app.get("/api/research/{study}")
+def research_report(study:str):
+    if study not in STUDIES or study in LEGACY:
+        raise HTTPException(404,"Unknown research study")
+    path=STATE/"research"/(study+".json")
+    return json.loads(path.read_text(encoding="utf-8")) if path.exists() else {"status":"awaiting_report"}
 
 
 @app.get("/api/puzzle/{index}")
@@ -232,12 +286,13 @@ class Job(BaseModel):
     grid:str=Field(min_length=9,max_length=1800)
     request_id:uuid.UUID
     mode:Literal["serve","shadow","arena"]="serve"
-    phase:Literal["aa","ab"]="ab"
+    phase:Literal[tuple(STUDIES)]="ab"
     simulated_user:str|None=Field(default=None,pattern=r"^[a-zA-Z0-9_-]{1,80}$")
     traffic:Literal["clean","shifted"]="clean"
     sla_ms:int|None=Field(default=None,ge=100,le=120000)
     intent:Literal["study","evaluate"]="study"
     arena_budget_ms:int|None=Field(default=None,ge=200,le=90000)
+    arena_models:tuple[str,str]|None=None
 
 
 @app.post("/api/solve")
@@ -245,12 +300,23 @@ class Job(BaseModel):
 async def solve(request:Request,job:Job):
     who=identity(request,job.simulated_user)
     operator=is_operator(request)
-    if (job.phase=="aa" or job.intent=="evaluate") and not operator:
+    if (job.phase!="ab" or job.intent=="evaluate") and not operator:
         raise HTTPException(403,"Calibration and evaluation intents are operator-only")
     if job.arena_budget_ms is not None and (job.intent!="evaluate" or job.mode!="arena"):
         raise HTTPException(422,"Arena budgets apply to operator evaluation matches")
+    if job.arena_models is not None and job.mode!="arena":
+        raise HTTPException(422,"Choose models only for an arena match")
+    if job.phase not in LEGACY and (job.mode!="serve" or job.intent!="study" or job.simulated_user is None):
+        raise HTTPException(422,"Research uses scheduled operator scoring requests")
     try: grid=normalize(job.grid)
     except ValueError as e: raise HTTPException(422,str(e)) from e
+    research=job.phase if job.phase not in LEGACY else None
+    if research:
+        cases=await asyncio.to_thread(enrolled_cases,research)
+        enrolled_input=cases.get(job.simulated_user)
+        expected_traffic="shifted" if research=="wall-shift" else "clean"
+        if enrolled_input!=grid_id(grid) or job.traffic!=expected_traffic or job.sla_ms is not None:
+            raise HTTPException(422,"Request does not match the sealed research workload")
     optimum=shortest(grid)
     if not optimum: raise HTTPException(422,"Goal is unreachable")
     size=math.isqrt(len(grid))
@@ -262,13 +328,13 @@ async def solve(request:Request,job:Job):
     sla_ms=job.sla_ms if job.sla_ms is not None else int(app.limit*1000)
     deadline=start+budget
     if budget<1.5:deadline-=min(.08,budget*.1)
-    flags,traits,bypass=await resolve_policy(who,traffic,sla_ms,deadline,weighted=weighted,size=size)
+    flags,traits,bypass=await resolve_policy(who,traffic,sla_ms,deadline,weighted=weighted,size=size,study=research)
     if flags is None and job.mode!="serve":
         raise HTTPException(503,bypass)
     run=str(job.request_id)
     with app.ledger.db() as c:
         cached=c.execute("SELECT who,fingerprint,receipt FROM runs WHERE id=?",(run,)).fetchone()
-    finger=hashlib.sha256(json.dumps([grid,job.mode,job.phase,traffic]+([job.sla_ms] if job.sla_ms is not None else [])+([job.intent,job.arena_budget_ms] if job.intent!="study" else [])).encode()).hexdigest()
+    finger=hashlib.sha256(json.dumps([grid,job.mode,job.phase,traffic]+([job.sla_ms] if job.sla_ms is not None else [])+([job.intent,job.arena_budget_ms] if job.intent!="study" else [])+([job.arena_models] if job.arena_models else [])).encode()).hexdigest()
     if cached:
         if (who,finger)!=cached[:2]: raise HTTPException(409,"Request ID already used")
         previous=json.loads(cached[2])
@@ -280,30 +346,41 @@ async def solve(request:Request,job:Job):
                             background=BackgroundTask(app.ledger.delivered,previous) if previous["status"]=="complete" else None)
     if who in app.active or len(app.active)>=int(os.getenv("MAX_INFLIGHT","8")):
         raise HTTPException(429,"Inference capacity reached",headers={"Retry-After":"1"})
-    if job.mode=="arena" and (app.arena_busy or any(worker.lock.locked() for worker in app.shadow.values())):
-        raise HTTPException(429,"Arena workers are busy",headers={"Retry-After":"1"})
+    pair=None
+    arena_budget=None
+    if job.mode=="arena" and bypass is None:
+        policy=arena_policy(flags,app.shadow)
+        if policy is None:
+            raise HTTPException(403,"Arena is disabled in Flagsmith")
+        pair=job.arena_models or DEFAULT_MODELS
+        if pair[0]==pair[1] or any(k not in policy["models"] for k in pair):
+            raise HTTPException(422,"Pick two different models allowed by Flagsmith")
+        if app.arena_busy or any(app.shadow[key].lock.locked() for key in pair):
+            raise HTTPException(429,"Arena workers are busy",headers={"Retry-After":"1"})
+        arena_budget=(job.arena_budget_ms or policy["budget_ms"])/1000
     r={"id":run,"identity":who,"grid":grid,"puzzle":grid_id(grid),"size":size,"mode":job.mode,
        "phase":job.phase,"intent":job.intent,"traffic":traffic,"traits":{"member":"yes","traffic":traffic,"sla_ms":sla_ms},"budget_ms":round(budget*1000),
        "status":"running","created":time.time(),"boot":app.boot,"variant":None,"assigned":None,"served":None,
        "experiment":None,"enrolled":False,"converted":False,"iterations":0,"path":[],"reason":None}
+    if research:
+        r["traits"]["study"]=research
     app.active.add(who)
     if job.mode=="arena":app.arena_busy=True
     try:
         app.ledger.begin(r,finger)
-        flag_name="calibration_route" if job.phase=="aa" else "solver_route"
+        flag_name=STUDIES[job.phase].flag
         if bypass:
             if job.mode=="arena":raise HTTPException(409,bypass)
             r.update(status="complete",served="rescue",reason=bypass,path=optimum)
         elif job.mode=="arena":
             app.ledger.save(r)
-            arena_budget=(job.arena_budget_ms/1000 if job.arena_budget_ms is not None else max(90,app.limit))
             finish=time.monotonic()+arena_budget
             async def race(key,worker):
                 result=await worker.infer(grid,finish)
                 path,reason=verify(grid,result.get("prediction",""),optimum)
                 return {"model":key,"path":path,"reason":result.get("error",reason),
                         "iterations":result.get("iterations",0),"model_ms":result.get("model_ms")}
-            outcomes=await asyncio.gather(*(race(k,w) for k,w in app.shadow.items()))
+            outcomes=await asyncio.gather(*(race(k,app.shadow[k]) for k in pair))
             winner,winner_reason=pick_winner(outcomes)
             r.update(status="complete",arena=outcomes,reason="arena_complete",
                      winner=winner,winner_reason=winner_reason,arena_budget_ms=round(arena_budget*1000))
@@ -317,7 +394,7 @@ async def solve(request:Request,job:Job):
             r.update(converted=False,reason="client_disconnected")
         app.ledger.save(r,final=True)
         if job.mode=="shadow" and not app.arena_busy and r["assigned"] in app.shadow:
-            other=next((k for k in app.shadow if k!=r["assigned"]),None)
+            other=next((k for k in DEFAULT_MODELS if k in app.shadow and k!=r["assigned"]),None)
             if other and not app.shadow[other].lock.locked():
                 task=asyncio.create_task(shadow(run,other,grid,optimum))
                 app.jobs.add(task);task.add_done_callback(app.jobs.discard)
@@ -352,7 +429,7 @@ async def receipt(request:Request,run_id:uuid.UUID):
     who=identity(request)
     await access(who)
     with app.ledger.db() as c:
-        row=c.execute("SELECT receipt FROM runs WHERE id=? AND (who=? OR who GLOB 'sim-*')",
+        row=c.execute(f"SELECT receipt FROM runs WHERE id=? AND {participant_scope('receipt')}",
                       (str(run_id),who)).fetchone()
     if not row:raise HTTPException(404,"Run not found")
     return json.loads(row[0])
