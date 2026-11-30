@@ -1,0 +1,1795 @@
+{
+  "registration_sha256": "5d1f6092ccedbaea4f95dc6f8aeb52c448df964c3b0cb9fe9aa443d9aa5f9fe3",
+  "native": {
+    "id": 6,
+    "study": "cpu-floor-aa",
+    "task": "maze",
+    "horizon": 144,
+    "arms": {
+      "control": {
+        "exposures": 65,
+        "verified": 62,
+        "fallback": 3,
+        "p95_ms": 6360.97
+      },
+      "candidate": {
+        "exposures": 79,
+        "verified": 76,
+        "fallback": 3,
+        "p95_ms": 6300.35
+      }
+    },
+    "counts_reconciled": true,
+    "absolute_gain_pp": 0.82,
+    "bayesian": {
+      "lift": 0.008574928542262113,
+      "ci_low": -0.06165250551109495,
+      "ci_high": 0.07880236259561918,
+      "chance_to_win": 0.594569734018753
+    },
+    "calibrated": true,
+    "as_of": "2026-11-30T15:16:35.620252Z",
+    "pending_events": 0,
+    "split_check_p": 0.27861454634422106,
+    "native_srm_p": null
+  },
+  "decision": {
+    "decision": "control",
+    "status": "completed"
+  },
+  "strata": {
+    "clean-long": {
+      "control": {
+        "requests": 18,
+        "verified": 18,
+        "rescues": 0,
+        "p95_ms": 7270.71
+      },
+      "candidate": {
+        "requests": 18,
+        "verified": 18,
+        "rescues": 0,
+        "p95_ms": 7548.26
+      }
+    },
+    "clean-short": {
+      "control": {
+        "requests": 17,
+        "verified": 17,
+        "rescues": 0,
+        "p95_ms": 6254.54
+      },
+      "candidate": {
+        "requests": 19,
+        "verified": 19,
+        "rescues": 0,
+        "p95_ms": 6040.2
+      }
+    },
+    "shifted-long": {
+      "control": {
+        "requests": 13,
+        "verified": 12,
+        "rescues": 1,
+        "p95_ms": 6466.42
+      },
+      "candidate": {
+        "requests": 23,
+        "verified": 20,
+        "rescues": 3,
+        "p95_ms": 6300.35
+      }
+    },
+    "shifted-short": {
+      "control": {
+        "requests": 17,
+        "verified": 15,
+        "rescues": 2,
+        "p95_ms": 7490.98
+      },
+      "candidate": {
+        "requests": 19,
+        "verified": 19,
+        "rescues": 0,
+        "p95_ms": 6143.62
+      }
+    }
+  },
+  "receipts": [
+    {
+      "case": "train-0000",
+      "group": "clean-short",
+      "assigned": "hrm",
+      "served": "hrm",
+      "variant": "control",
+      "duration_ms": 5813.35,
+      "reason": "verified",
+      "verified": true,
+      "converted": true
+    },
+    {
+      "case": "train-0003",
+      "group": "shifted-long",
+      "assigned": "hrm",
+      "served": "hrm",
+      "variant": "control",
+      "duration_ms": 4336.59,
+      "reason": "verified",
+      "verified": true,
+      "converted": true
+    },
+    {
+      "case": "train-0007",
+      "group": "shifted-short",
+      "assigned": "hrm",
+      "served": "hrm",
+      "variant": "candidate",
+      "duration_ms": 5427.75,
+      "reason": "verified",
+      "verified": true,
+      "converted": true
+    },
+    {
+      "case": "train-0024",
+      "group": "shifted-short",
+      "assigned": "hrm",
+      "served": "hrm",
+      "variant": "control",
+      "duration_ms": 4347.38,
+      "reason": "verified",
+      "verified": true,
+      "converted": true
+    },
+    {
+      "case": "train-0030",
+      "group": "clean-long",
+      "assigned": "hrm",
+      "served": "hrm",
+      "variant": "candidate",
+      "duration_ms": 4579.38,
+      "reason": "verified",
+      "verified": true,
+      "converted": true
+    },
+    {
+      "case": "train-0046",
+      "group": "shifted-short",
+      "assigned": "hrm",
+      "served": "hrm",
+      "variant": "control",
+      "duration_ms": 7490.98,
+      "reason": "verified",
+      "verified": true,
+      "converted": true
+    },
+    {
+      "case": "train-0053",
+      "group": "clean-long",
+      "assigned": "hrm",
+      "served": "hrm",
+      "variant": "control",
+      "duration_ms": 4461.66,
+      "reason": "verified",
+      "verified": true,
+      "converted": true
+    },
+    {
+      "case": "train-0069",
+      "group": "clean-short",
+      "assigned": "hrm",
+      "served": "hrm",
+      "variant": "candidate",
+      "duration_ms": 4371.59,
+      "reason": "verified",
+      "verified": true,
+      "converted": true
+    },
+    {
+      "case": "train-0075",
+      "group": "clean-short",
+      "assigned": "hrm",
+      "served": "hrm",
+      "variant": "candidate",
+      "duration_ms": 4280.22,
+      "reason": "verified",
+      "verified": true,
+      "converted": true
+    },
+    {
+      "case": "train-0080",
+      "group": "shifted-short",
+      "assigned": "hrm",
+      "served": "hrm",
+      "variant": "control",
+      "duration_ms": 4363.54,
+      "reason": "verified",
+      "verified": true,
+      "converted": true
+    },
+    {
+      "case": "train-0085",
+      "group": "shifted-long",
+      "assigned": "hrm",
+      "served": "hrm",
+      "variant": "control",
+      "duration_ms": 4239.85,
+      "reason": "verified",
+      "verified": true,
+      "converted": true
+    },
+    {
+      "case": "train-0089",
+      "group": "clean-short",
+      "assigned": "hrm",
+      "served": "hrm",
+      "variant": "control",
+      "duration_ms": 5471.2,
+      "reason": "verified",
+      "verified": true,
+      "converted": true
+    },
+    {
+      "case": "train-0100",
+      "group": "clean-long",
+      "assigned": "hrm",
+      "served": "hrm",
+      "variant": "control",
+      "duration_ms": 4250.58,
+      "reason": "verified",
+      "verified": true,
+      "converted": true
+    },
+    {
+      "case": "train-0104",
+      "group": "clean-short",
+      "assigned": "hrm",
+      "served": "hrm",
+      "variant": "control",
+      "duration_ms": 4233.53,
+      "reason": "verified",
+      "verified": true,
+      "converted": true
+    },
+    {
+      "case": "train-0108",
+      "group": "shifted-short",
+      "assigned": "hrm",
+      "served": "hrm",
+      "variant": "control",
+      "duration_ms": 4415.54,
+      "reason": "verified",
+      "verified": true,
+      "converted": true
+    },
+    {
+      "case": "train-0111",
+      "group": "clean-short",
+      "assigned": "hrm",
+      "served": "hrm",
+      "variant": "control",
+      "duration_ms": 4353.74,
+      "reason": "verified",
+      "verified": true,
+      "converted": true
+    },
+    {
+      "case": "train-0115",
+      "group": "shifted-long",
+      "assigned": "hrm",
+      "served": "hrm",
+      "variant": "candidate",
+      "duration_ms": 4588.47,
+      "reason": "verified",
+      "verified": true,
+      "converted": true
+    },
+    {
+      "case": "train-0133",
+      "group": "shifted-long",
+      "assigned": "hrm",
+      "served": "hrm",
+      "variant": "candidate",
+      "duration_ms": 4405.49,
+      "reason": "verified",
+      "verified": true,
+      "converted": true
+    },
+    {
+      "case": "train-0135",
+      "group": "clean-long",
+      "assigned": "hrm",
+      "served": "hrm",
+      "variant": "candidate",
+      "duration_ms": 4210.04,
+      "reason": "verified",
+      "verified": true,
+      "converted": true
+    },
+    {
+      "case": "train-0139",
+      "group": "clean-short",
+      "assigned": "hrm",
+      "served": "hrm",
+      "variant": "candidate",
+      "duration_ms": 4150.55,
+      "reason": "verified",
+      "verified": true,
+      "converted": true
+    },
+    {
+      "case": "train-0140",
+      "group": "clean-long",
+      "assigned": "hrm",
+      "served": "hrm",
+      "variant": "candidate",
+      "duration_ms": 7548.26,
+      "reason": "verified",
+      "verified": true,
+      "converted": true
+    },
+    {
+      "case": "train-0143",
+      "group": "clean-long",
+      "assigned": "hrm",
+      "served": "hrm",
+      "variant": "control",
+      "duration_ms": 4639.04,
+      "reason": "verified",
+      "verified": true,
+      "converted": true
+    },
+    {
+      "case": "train-0151",
+      "group": "shifted-long",
+      "assigned": "hrm",
+      "served": "hrm",
+      "variant": "candidate",
+      "duration_ms": 4355.27,
+      "reason": "verified",
+      "verified": true,
+      "converted": true
+    },
+    {
+      "case": "train-0154",
+      "group": "clean-short",
+      "assigned": "hrm",
+      "served": "hrm",
+      "variant": "control",
+      "duration_ms": 4323.43,
+      "reason": "verified",
+      "verified": true,
+      "converted": true
+    },
+    {
+      "case": "train-0161",
+      "group": "shifted-long",
+      "assigned": "hrm",
+      "served": "hrm",
+      "variant": "control",
+      "duration_ms": 4212.2,
+      "reason": "verified",
+      "verified": true,
+      "converted": true
+    },
+    {
+      "case": "train-0163",
+      "group": "clean-long",
+      "assigned": "hrm",
+      "served": "hrm",
+      "variant": "candidate",
+      "duration_ms": 4308.76,
+      "reason": "verified",
+      "verified": true,
+      "converted": true
+    },
+    {
+      "case": "train-0168",
+      "group": "shifted-short",
+      "assigned": "hrm",
+      "served": "hrm",
+      "variant": "candidate",
+      "duration_ms": 4430.1,
+      "reason": "verified",
+      "verified": true,
+      "converted": true
+    },
+    {
+      "case": "train-0174",
+      "group": "clean-long",
+      "assigned": "hrm",
+      "served": "hrm",
+      "variant": "candidate",
+      "duration_ms": 5849.2,
+      "reason": "verified",
+      "verified": true,
+      "converted": true
+    },
+    {
+      "case": "train-0180",
+      "group": "clean-long",
+      "assigned": "hrm",
+      "served": "hrm",
+      "variant": "control",
+      "duration_ms": 7270.71,
+      "reason": "verified",
+      "verified": true,
+      "converted": true
+    },
+    {
+      "case": "train-0188",
+      "group": "clean-long",
+      "assigned": "hrm",
+      "served": "hrm",
+      "variant": "candidate",
+      "duration_ms": 5779.28,
+      "reason": "verified",
+      "verified": true,
+      "converted": true
+    },
+    {
+      "case": "train-0198",
+      "group": "shifted-short",
+      "assigned": "hrm",
+      "served": "hrm",
+      "variant": "candidate",
+      "duration_ms": 4523.65,
+      "reason": "verified",
+      "verified": true,
+      "converted": true
+    },
+    {
+      "case": "train-0203",
+      "group": "shifted-short",
+      "assigned": "hrm",
+      "served": "hrm",
+      "variant": "control",
+      "duration_ms": 5861.75,
+      "reason": "verified",
+      "verified": true,
+      "converted": true
+    },
+    {
+      "case": "train-0205",
+      "group": "clean-short",
+      "assigned": "hrm",
+      "served": "hrm",
+      "variant": "control",
+      "duration_ms": 5850.21,
+      "reason": "verified",
+      "verified": true,
+      "converted": true
+    },
+    {
+      "case": "train-0208",
+      "group": "shifted-long",
+      "assigned": "hrm",
+      "served": "hrm",
+      "variant": "control",
+      "duration_ms": 4366.44,
+      "reason": "verified",
+      "verified": true,
+      "converted": true
+    },
+    {
+      "case": "train-0220",
+      "group": "clean-long",
+      "assigned": "hrm",
+      "served": "hrm",
+      "variant": "candidate",
+      "duration_ms": 4433.46,
+      "reason": "verified",
+      "verified": true,
+      "converted": true
+    },
+    {
+      "case": "train-0224",
+      "group": "shifted-short",
+      "assigned": "hrm",
+      "served": "hrm",
+      "variant": "candidate",
+      "duration_ms": 5766.1,
+      "reason": "verified",
+      "verified": true,
+      "converted": true
+    },
+    {
+      "case": "train-0228",
+      "group": "shifted-short",
+      "assigned": "hrm",
+      "served": "hrm",
+      "variant": "candidate",
+      "duration_ms": 4407.99,
+      "reason": "verified",
+      "verified": true,
+      "converted": true
+    },
+    {
+      "case": "train-0234",
+      "group": "shifted-short",
+      "assigned": "hrm",
+      "served": "hrm",
+      "variant": "candidate",
+      "duration_ms": 4371.31,
+      "reason": "verified",
+      "verified": true,
+      "converted": true
+    },
+    {
+      "case": "train-0235",
+      "group": "clean-short",
+      "assigned": "hrm",
+      "served": "hrm",
+      "variant": "candidate",
+      "duration_ms": 4356.37,
+      "reason": "verified",
+      "verified": true,
+      "converted": true
+    },
+    {
+      "case": "train-0236",
+      "group": "clean-long",
+      "assigned": "hrm",
+      "served": "hrm",
+      "variant": "control",
+      "duration_ms": 4436.39,
+      "reason": "verified",
+      "verified": true,
+      "converted": true
+    },
+    {
+      "case": "train-0238",
+      "group": "clean-short",
+      "assigned": "hrm",
+      "served": "hrm",
+      "variant": "candidate",
+      "duration_ms": 4389.6,
+      "reason": "verified",
+      "verified": true,
+      "converted": true
+    },
+    {
+      "case": "train-0241",
+      "group": "shifted-long",
+      "assigned": "hrm",
+      "served": "hrm",
+      "variant": "candidate",
+      "duration_ms": 4416.67,
+      "reason": "verified",
+      "verified": true,
+      "converted": true
+    },
+    {
+      "case": "train-0242",
+      "group": "shifted-long",
+      "assigned": "hrm",
+      "served": "hrm",
+      "variant": "control",
+      "duration_ms": 4284.37,
+      "reason": "verified",
+      "verified": true,
+      "converted": true
+    },
+    {
+      "case": "train-0243",
+      "group": "clean-short",
+      "assigned": "hrm",
+      "served": "hrm",
+      "variant": "candidate",
+      "duration_ms": 4082.22,
+      "reason": "verified",
+      "verified": true,
+      "converted": true
+    },
+    {
+      "case": "train-0244",
+      "group": "shifted-long",
+      "assigned": "hrm",
+      "served": "rescue",
+      "variant": "control",
+      "duration_ms": 4299.8,
+      "reason": "broken-or-branched-path",
+      "verified": false,
+      "converted": false
+    },
+    {
+      "case": "train-0247",
+      "group": "clean-short",
+      "assigned": "hrm",
+      "served": "hrm",
+      "variant": "candidate",
+      "duration_ms": 4296.63,
+      "reason": "verified",
+      "verified": true,
+      "converted": true
+    },
+    {
+      "case": "train-0250",
+      "group": "clean-short",
+      "assigned": "hrm",
+      "served": "hrm",
+      "variant": "candidate",
+      "duration_ms": 4851.25,
+      "reason": "verified",
+      "verified": true,
+      "converted": true
+    },
+    {
+      "case": "train-0254",
+      "group": "clean-short",
+      "assigned": "hrm",
+      "served": "hrm",
+      "variant": "control",
+      "duration_ms": 4204.65,
+      "reason": "verified",
+      "verified": true,
+      "converted": true
+    },
+    {
+      "case": "train-0272",
+      "group": "shifted-short",
+      "assigned": "hrm",
+      "served": "hrm",
+      "variant": "candidate",
+      "duration_ms": 4335.28,
+      "reason": "verified",
+      "verified": true,
+      "converted": true
+    },
+    {
+      "case": "train-0281",
+      "group": "shifted-short",
+      "assigned": "hrm",
+      "served": "hrm",
+      "variant": "control",
+      "duration_ms": 6360.97,
+      "reason": "verified",
+      "verified": true,
+      "converted": true
+    },
+    {
+      "case": "train-0282",
+      "group": "clean-long",
+      "assigned": "hrm",
+      "served": "hrm",
+      "variant": "candidate",
+      "duration_ms": 4664.66,
+      "reason": "verified",
+      "verified": true,
+      "converted": true
+    },
+    {
+      "case": "train-0283",
+      "group": "shifted-long",
+      "assigned": "hrm",
+      "served": "hrm",
+      "variant": "candidate",
+      "duration_ms": 4284.05,
+      "reason": "verified",
+      "verified": true,
+      "converted": true
+    },
+    {
+      "case": "train-0285",
+      "group": "shifted-short",
+      "assigned": "hrm",
+      "served": "hrm",
+      "variant": "control",
+      "duration_ms": 4437.29,
+      "reason": "verified",
+      "verified": true,
+      "converted": true
+    },
+    {
+      "case": "train-0290",
+      "group": "shifted-long",
+      "assigned": "hrm",
+      "served": "hrm",
+      "variant": "candidate",
+      "duration_ms": 5918.71,
+      "reason": "verified",
+      "verified": true,
+      "converted": true
+    },
+    {
+      "case": "train-0295",
+      "group": "shifted-short",
+      "assigned": "hrm",
+      "served": "hrm",
+      "variant": "control",
+      "duration_ms": 5935.16,
+      "reason": "verified",
+      "verified": true,
+      "converted": true
+    },
+    {
+      "case": "train-0299",
+      "group": "clean-long",
+      "assigned": "hrm",
+      "served": "hrm",
+      "variant": "control",
+      "duration_ms": 4226.03,
+      "reason": "verified",
+      "verified": true,
+      "converted": true
+    },
+    {
+      "case": "train-0300",
+      "group": "clean-long",
+      "assigned": "hrm",
+      "served": "hrm",
+      "variant": "control",
+      "duration_ms": 4252.93,
+      "reason": "verified",
+      "verified": true,
+      "converted": true
+    },
+    {
+      "case": "train-0301",
+      "group": "shifted-short",
+      "assigned": "hrm",
+      "served": "hrm",
+      "variant": "candidate",
+      "duration_ms": 4345.1,
+      "reason": "verified",
+      "verified": true,
+      "converted": true
+    },
+    {
+      "case": "train-0302",
+      "group": "shifted-short",
+      "assigned": "hrm",
+      "served": "hrm",
+      "variant": "candidate",
+      "duration_ms": 4180.06,
+      "reason": "verified",
+      "verified": true,
+      "converted": true
+    },
+    {
+      "case": "train-0306",
+      "group": "shifted-long",
+      "assigned": "hrm",
+      "served": "hrm",
+      "variant": "candidate",
+      "duration_ms": 5572.03,
+      "reason": "verified",
+      "verified": true,
+      "converted": true
+    },
+    {
+      "case": "train-0313",
+      "group": "clean-long",
+      "assigned": "hrm",
+      "served": "hrm",
+      "variant": "candidate",
+      "duration_ms": 5547.51,
+      "reason": "verified",
+      "verified": true,
+      "converted": true
+    },
+    {
+      "case": "train-0315",
+      "group": "clean-short",
+      "assigned": "hrm",
+      "served": "hrm",
+      "variant": "candidate",
+      "duration_ms": 5668.05,
+      "reason": "verified",
+      "verified": true,
+      "converted": true
+    },
+    {
+      "case": "train-0322",
+      "group": "shifted-long",
+      "assigned": "hrm",
+      "served": "hrm",
+      "variant": "control",
+      "duration_ms": 6466.42,
+      "reason": "verified",
+      "verified": true,
+      "converted": true
+    },
+    {
+      "case": "train-0327",
+      "group": "clean-long",
+      "assigned": "hrm",
+      "served": "hrm",
+      "variant": "candidate",
+      "duration_ms": 4297.59,
+      "reason": "verified",
+      "verified": true,
+      "converted": true
+    },
+    {
+      "case": "train-0333",
+      "group": "clean-long",
+      "assigned": "hrm",
+      "served": "hrm",
+      "variant": "control",
+      "duration_ms": 4184.67,
+      "reason": "verified",
+      "verified": true,
+      "converted": true
+    },
+    {
+      "case": "train-0365",
+      "group": "clean-short",
+      "assigned": "hrm",
+      "served": "hrm",
+      "variant": "candidate",
+      "duration_ms": 4529.41,
+      "reason": "verified",
+      "verified": true,
+      "converted": true
+    },
+    {
+      "case": "train-0367",
+      "group": "shifted-long",
+      "assigned": "hrm",
+      "served": "hrm",
+      "variant": "control",
+      "duration_ms": 4360.95,
+      "reason": "verified",
+      "verified": true,
+      "converted": true
+    },
+    {
+      "case": "train-0374",
+      "group": "clean-short",
+      "assigned": "hrm",
+      "served": "hrm",
+      "variant": "candidate",
+      "duration_ms": 4151.45,
+      "reason": "verified",
+      "verified": true,
+      "converted": true
+    },
+    {
+      "case": "train-0379",
+      "group": "clean-long",
+      "assigned": "hrm",
+      "served": "hrm",
+      "variant": "control",
+      "duration_ms": 4351.42,
+      "reason": "verified",
+      "verified": true,
+      "converted": true
+    },
+    {
+      "case": "train-0393",
+      "group": "clean-long",
+      "assigned": "hrm",
+      "served": "hrm",
+      "variant": "candidate",
+      "duration_ms": 4623.55,
+      "reason": "verified",
+      "verified": true,
+      "converted": true
+    },
+    {
+      "case": "train-0396",
+      "group": "shifted-short",
+      "assigned": "hrm",
+      "served": "hrm",
+      "variant": "candidate",
+      "duration_ms": 4397.08,
+      "reason": "verified",
+      "verified": true,
+      "converted": true
+    },
+    {
+      "case": "train-0400",
+      "group": "shifted-short",
+      "assigned": "hrm",
+      "served": "hrm",
+      "variant": "candidate",
+      "duration_ms": 4350.65,
+      "reason": "verified",
+      "verified": true,
+      "converted": true
+    },
+    {
+      "case": "train-0419",
+      "group": "shifted-long",
+      "assigned": "hrm",
+      "served": "hrm",
+      "variant": "candidate",
+      "duration_ms": 6300.35,
+      "reason": "verified",
+      "verified": true,
+      "converted": true
+    },
+    {
+      "case": "train-0421",
+      "group": "shifted-long",
+      "assigned": "hrm",
+      "served": "hrm",
+      "variant": "candidate",
+      "duration_ms": 4421.15,
+      "reason": "verified",
+      "verified": true,
+      "converted": true
+    },
+    {
+      "case": "train-0422",
+      "group": "clean-short",
+      "assigned": "hrm",
+      "served": "hrm",
+      "variant": "candidate",
+      "duration_ms": 6040.2,
+      "reason": "verified",
+      "verified": true,
+      "converted": true
+    },
+    {
+      "case": "train-0430",
+      "group": "shifted-long",
+      "assigned": "hrm",
+      "served": "rescue",
+      "variant": "candidate",
+      "duration_ms": 4374.72,
+      "reason": "broken-or-branched-path",
+      "verified": false,
+      "converted": false
+    },
+    {
+      "case": "train-0447",
+      "group": "shifted-long",
+      "assigned": "hrm",
+      "served": "hrm",
+      "variant": "candidate",
+      "duration_ms": 5630.1,
+      "reason": "verified",
+      "verified": true,
+      "converted": true
+    },
+    {
+      "case": "train-0453",
+      "group": "clean-short",
+      "assigned": "hrm",
+      "served": "hrm",
+      "variant": "control",
+      "duration_ms": 4424.74,
+      "reason": "verified",
+      "verified": true,
+      "converted": true
+    },
+    {
+      "case": "train-0457",
+      "group": "shifted-short",
+      "assigned": "hrm",
+      "served": "rescue",
+      "variant": "control",
+      "duration_ms": 4361.29,
+      "reason": "nonoptimal-or-disconnected",
+      "verified": false,
+      "converted": false
+    },
+    {
+      "case": "train-0465",
+      "group": "clean-long",
+      "assigned": "hrm",
+      "served": "hrm",
+      "variant": "candidate",
+      "duration_ms": 5089.55,
+      "reason": "verified",
+      "verified": true,
+      "converted": true
+    },
+    {
+      "case": "train-0472",
+      "group": "clean-short",
+      "assigned": "hrm",
+      "served": "hrm",
+      "variant": "control",
+      "duration_ms": 4484.74,
+      "reason": "verified",
+      "verified": true,
+      "converted": true
+    },
+    {
+      "case": "train-0487",
+      "group": "shifted-long",
+      "assigned": "hrm",
+      "served": "rescue",
+      "variant": "candidate",
+      "duration_ms": 4326.78,
+      "reason": "nonoptimal-or-disconnected",
+      "verified": false,
+      "converted": false
+    },
+    {
+      "case": "train-0489",
+      "group": "clean-short",
+      "assigned": "hrm",
+      "served": "hrm",
+      "variant": "control",
+      "duration_ms": 4334.17,
+      "reason": "verified",
+      "verified": true,
+      "converted": true
+    },
+    {
+      "case": "train-0504",
+      "group": "shifted-long",
+      "assigned": "hrm",
+      "served": "hrm",
+      "variant": "candidate",
+      "duration_ms": 4249.09,
+      "reason": "verified",
+      "verified": true,
+      "converted": true
+    },
+    {
+      "case": "train-0516",
+      "group": "shifted-short",
+      "assigned": "hrm",
+      "served": "hrm",
+      "variant": "candidate",
+      "duration_ms": 4239.8,
+      "reason": "verified",
+      "verified": true,
+      "converted": true
+    },
+    {
+      "case": "train-0531",
+      "group": "clean-long",
+      "assigned": "hrm",
+      "served": "hrm",
+      "variant": "control",
+      "duration_ms": 4409.15,
+      "reason": "verified",
+      "verified": true,
+      "converted": true
+    },
+    {
+      "case": "train-0533",
+      "group": "clean-short",
+      "assigned": "hrm",
+      "served": "hrm",
+      "variant": "candidate",
+      "duration_ms": 4361.75,
+      "reason": "verified",
+      "verified": true,
+      "converted": true
+    },
+    {
+      "case": "train-0573",
+      "group": "clean-short",
+      "assigned": "hrm",
+      "served": "hrm",
+      "variant": "candidate",
+      "duration_ms": 4229.16,
+      "reason": "verified",
+      "verified": true,
+      "converted": true
+    },
+    {
+      "case": "train-0582",
+      "group": "shifted-short",
+      "assigned": "hrm",
+      "served": "hrm",
+      "variant": "control",
+      "duration_ms": 6342.62,
+      "reason": "verified",
+      "verified": true,
+      "converted": true
+    },
+    {
+      "case": "train-0599",
+      "group": "shifted-short",
+      "assigned": "hrm",
+      "served": "hrm",
+      "variant": "control",
+      "duration_ms": 4398.9,
+      "reason": "verified",
+      "verified": true,
+      "converted": true
+    },
+    {
+      "case": "train-0608",
+      "group": "clean-long",
+      "assigned": "hrm",
+      "served": "hrm",
+      "variant": "candidate",
+      "duration_ms": 4245.1,
+      "reason": "verified",
+      "verified": true,
+      "converted": true
+    },
+    {
+      "case": "train-0609",
+      "group": "clean-long",
+      "assigned": "hrm",
+      "served": "hrm",
+      "variant": "control",
+      "duration_ms": 4381.69,
+      "reason": "verified",
+      "verified": true,
+      "converted": true
+    },
+    {
+      "case": "train-0617",
+      "group": "shifted-short",
+      "assigned": "hrm",
+      "served": "hrm",
+      "variant": "candidate",
+      "duration_ms": 6143.62,
+      "reason": "verified",
+      "verified": true,
+      "converted": true
+    },
+    {
+      "case": "train-0622",
+      "group": "shifted-short",
+      "assigned": "hrm",
+      "served": "hrm",
+      "variant": "control",
+      "duration_ms": 4381.56,
+      "reason": "verified",
+      "verified": true,
+      "converted": true
+    },
+    {
+      "case": "train-0625",
+      "group": "clean-short",
+      "assigned": "hrm",
+      "served": "hrm",
+      "variant": "candidate",
+      "duration_ms": 4319.99,
+      "reason": "verified",
+      "verified": true,
+      "converted": true
+    },
+    {
+      "case": "train-0627",
+      "group": "shifted-long",
+      "assigned": "hrm",
+      "served": "hrm",
+      "variant": "control",
+      "duration_ms": 6196.25,
+      "reason": "verified",
+      "verified": true,
+      "converted": true
+    },
+    {
+      "case": "train-0628",
+      "group": "clean-short",
+      "assigned": "hrm",
+      "served": "hrm",
+      "variant": "control",
+      "duration_ms": 6254.54,
+      "reason": "verified",
+      "verified": true,
+      "converted": true
+    },
+    {
+      "case": "train-0629",
+      "group": "shifted-long",
+      "assigned": "hrm",
+      "served": "rescue",
+      "variant": "candidate",
+      "duration_ms": 4609.57,
+      "reason": "nonoptimal-or-disconnected",
+      "verified": false,
+      "converted": false
+    },
+    {
+      "case": "train-0633",
+      "group": "clean-short",
+      "assigned": "hrm",
+      "served": "hrm",
+      "variant": "control",
+      "duration_ms": 4424.35,
+      "reason": "verified",
+      "verified": true,
+      "converted": true
+    },
+    {
+      "case": "train-0635",
+      "group": "clean-long",
+      "assigned": "hrm",
+      "served": "hrm",
+      "variant": "candidate",
+      "duration_ms": 4484.7,
+      "reason": "verified",
+      "verified": true,
+      "converted": true
+    },
+    {
+      "case": "train-0636",
+      "group": "shifted-long",
+      "assigned": "hrm",
+      "served": "hrm",
+      "variant": "candidate",
+      "duration_ms": 4453.99,
+      "reason": "verified",
+      "verified": true,
+      "converted": true
+    },
+    {
+      "case": "train-0637",
+      "group": "shifted-long",
+      "assigned": "hrm",
+      "served": "hrm",
+      "variant": "candidate",
+      "duration_ms": 4392.68,
+      "reason": "verified",
+      "verified": true,
+      "converted": true
+    },
+    {
+      "case": "train-0645",
+      "group": "shifted-short",
+      "assigned": "hrm",
+      "served": "hrm",
+      "variant": "control",
+      "duration_ms": 5576.45,
+      "reason": "verified",
+      "verified": true,
+      "converted": true
+    },
+    {
+      "case": "train-0646",
+      "group": "clean-short",
+      "assigned": "hrm",
+      "served": "hrm",
+      "variant": "control",
+      "duration_ms": 6229.48,
+      "reason": "verified",
+      "verified": true,
+      "converted": true
+    },
+    {
+      "case": "train-0650",
+      "group": "clean-long",
+      "assigned": "hrm",
+      "served": "hrm",
+      "variant": "control",
+      "duration_ms": 4423.42,
+      "reason": "verified",
+      "verified": true,
+      "converted": true
+    },
+    {
+      "case": "train-0657",
+      "group": "shifted-long",
+      "assigned": "hrm",
+      "served": "hrm",
+      "variant": "candidate",
+      "duration_ms": 6304.57,
+      "reason": "verified",
+      "verified": true,
+      "converted": true
+    },
+    {
+      "case": "train-0666",
+      "group": "clean-short",
+      "assigned": "hrm",
+      "served": "hrm",
+      "variant": "candidate",
+      "duration_ms": 4323.0,
+      "reason": "verified",
+      "verified": true,
+      "converted": true
+    },
+    {
+      "case": "train-0672",
+      "group": "shifted-short",
+      "assigned": "hrm",
+      "served": "hrm",
+      "variant": "candidate",
+      "duration_ms": 4252.71,
+      "reason": "verified",
+      "verified": true,
+      "converted": true
+    },
+    {
+      "case": "train-0673",
+      "group": "shifted-long",
+      "assigned": "hrm",
+      "served": "hrm",
+      "variant": "control",
+      "duration_ms": 4169.88,
+      "reason": "verified",
+      "verified": true,
+      "converted": true
+    },
+    {
+      "case": "train-0681",
+      "group": "shifted-short",
+      "assigned": "hrm",
+      "served": "hrm",
+      "variant": "control",
+      "duration_ms": 4132.37,
+      "reason": "verified",
+      "verified": true,
+      "converted": true
+    },
+    {
+      "case": "train-0707",
+      "group": "shifted-long",
+      "assigned": "hrm",
+      "served": "hrm",
+      "variant": "candidate",
+      "duration_ms": 4462.7,
+      "reason": "verified",
+      "verified": true,
+      "converted": true
+    },
+    {
+      "case": "train-0714",
+      "group": "shifted-long",
+      "assigned": "hrm",
+      "served": "hrm",
+      "variant": "candidate",
+      "duration_ms": 5237.28,
+      "reason": "verified",
+      "verified": true,
+      "converted": true
+    },
+    {
+      "case": "train-0717",
+      "group": "shifted-long",
+      "assigned": "hrm",
+      "served": "hrm",
+      "variant": "candidate",
+      "duration_ms": 6185.25,
+      "reason": "verified",
+      "verified": true,
+      "converted": true
+    },
+    {
+      "case": "train-0721",
+      "group": "clean-long",
+      "assigned": "hrm",
+      "served": "hrm",
+      "variant": "control",
+      "duration_ms": 4359.45,
+      "reason": "verified",
+      "verified": true,
+      "converted": true
+    },
+    {
+      "case": "train-0727",
+      "group": "shifted-short",
+      "assigned": "hrm",
+      "served": "hrm",
+      "variant": "candidate",
+      "duration_ms": 4352.18,
+      "reason": "verified",
+      "verified": true,
+      "converted": true
+    },
+    {
+      "case": "train-0740",
+      "group": "clean-long",
+      "assigned": "hrm",
+      "served": "hrm",
+      "variant": "control",
+      "duration_ms": 6192.35,
+      "reason": "verified",
+      "verified": true,
+      "converted": true
+    },
+    {
+      "case": "train-0746",
+      "group": "shifted-short",
+      "assigned": "hrm",
+      "served": "hrm",
+      "variant": "control",
+      "duration_ms": 4364.32,
+      "reason": "verified",
+      "verified": true,
+      "converted": true
+    },
+    {
+      "case": "train-0774",
+      "group": "shifted-long",
+      "assigned": "hrm",
+      "served": "hrm",
+      "variant": "candidate",
+      "duration_ms": 4379.97,
+      "reason": "verified",
+      "verified": true,
+      "converted": true
+    },
+    {
+      "case": "train-0784",
+      "group": "clean-short",
+      "assigned": "hrm",
+      "served": "hrm",
+      "variant": "candidate",
+      "duration_ms": 4308.32,
+      "reason": "verified",
+      "verified": true,
+      "converted": true
+    },
+    {
+      "case": "train-0792",
+      "group": "shifted-short",
+      "assigned": "hrm",
+      "served": "hrm",
+      "variant": "candidate",
+      "duration_ms": 4505.8,
+      "reason": "verified",
+      "verified": true,
+      "converted": true
+    },
+    {
+      "case": "train-0794",
+      "group": "shifted-long",
+      "assigned": "hrm",
+      "served": "hrm",
+      "variant": "candidate",
+      "duration_ms": 4517.12,
+      "reason": "verified",
+      "verified": true,
+      "converted": true
+    },
+    {
+      "case": "train-0801",
+      "group": "shifted-short",
+      "assigned": "hrm",
+      "served": "hrm",
+      "variant": "candidate",
+      "duration_ms": 4493.7,
+      "reason": "verified",
+      "verified": true,
+      "converted": true
+    },
+    {
+      "case": "train-0804",
+      "group": "shifted-short",
+      "assigned": "hrm",
+      "served": "hrm",
+      "variant": "control",
+      "duration_ms": 4682.09,
+      "reason": "verified",
+      "verified": true,
+      "converted": true
+    },
+    {
+      "case": "train-0806",
+      "group": "clean-long",
+      "assigned": "hrm",
+      "served": "hrm",
+      "variant": "candidate",
+      "duration_ms": 6376.81,
+      "reason": "verified",
+      "verified": true,
+      "converted": true
+    },
+    {
+      "case": "train-0849",
+      "group": "shifted-short",
+      "assigned": "hrm",
+      "served": "hrm",
+      "variant": "candidate",
+      "duration_ms": 4407.03,
+      "reason": "verified",
+      "verified": true,
+      "converted": true
+    },
+    {
+      "case": "train-0867",
+      "group": "shifted-long",
+      "assigned": "hrm",
+      "served": "hrm",
+      "variant": "control",
+      "duration_ms": 6254.46,
+      "reason": "verified",
+      "verified": true,
+      "converted": true
+    },
+    {
+      "case": "train-0869",
+      "group": "clean-long",
+      "assigned": "hrm",
+      "served": "hrm",
+      "variant": "candidate",
+      "duration_ms": 4615.17,
+      "reason": "verified",
+      "verified": true,
+      "converted": true
+    },
+    {
+      "case": "train-0882",
+      "group": "clean-long",
+      "assigned": "hrm",
+      "served": "hrm",
+      "variant": "control",
+      "duration_ms": 4390.07,
+      "reason": "verified",
+      "verified": true,
+      "converted": true
+    },
+    {
+      "case": "train-0891",
+      "group": "clean-long",
+      "assigned": "hrm",
+      "served": "hrm",
+      "variant": "control",
+      "duration_ms": 5426.75,
+      "reason": "verified",
+      "verified": true,
+      "converted": true
+    },
+    {
+      "case": "train-0896",
+      "group": "shifted-long",
+      "assigned": "hrm",
+      "served": "hrm",
+      "variant": "control",
+      "duration_ms": 4331.39,
+      "reason": "verified",
+      "verified": true,
+      "converted": true
+    },
+    {
+      "case": "train-0897",
+      "group": "shifted-long",
+      "assigned": "hrm",
+      "served": "hrm",
+      "variant": "control",
+      "duration_ms": 4393.11,
+      "reason": "verified",
+      "verified": true,
+      "converted": true
+    },
+    {
+      "case": "train-0906",
+      "group": "clean-short",
+      "assigned": "hrm",
+      "served": "hrm",
+      "variant": "control",
+      "duration_ms": 4373.9,
+      "reason": "verified",
+      "verified": true,
+      "converted": true
+    },
+    {
+      "case": "train-0910",
+      "group": "shifted-short",
+      "assigned": "hrm",
+      "served": "rescue",
+      "variant": "control",
+      "duration_ms": 4323.22,
+      "reason": "nonoptimal-or-disconnected",
+      "verified": false,
+      "converted": false
+    },
+    {
+      "case": "train-0922",
+      "group": "clean-short",
+      "assigned": "hrm",
+      "served": "hrm",
+      "variant": "candidate",
+      "duration_ms": 4466.83,
+      "reason": "verified",
+      "verified": true,
+      "converted": true
+    },
+    {
+      "case": "train-0928",
+      "group": "clean-long",
+      "assigned": "hrm",
+      "served": "hrm",
+      "variant": "candidate",
+      "duration_ms": 4221.59,
+      "reason": "verified",
+      "verified": true,
+      "converted": true
+    },
+    {
+      "case": "train-0944",
+      "group": "clean-long",
+      "assigned": "hrm",
+      "served": "hrm",
+      "variant": "control",
+      "duration_ms": 4576.3,
+      "reason": "verified",
+      "verified": true,
+      "converted": true
+    },
+    {
+      "case": "train-0953",
+      "group": "clean-long",
+      "assigned": "hrm",
+      "served": "hrm",
+      "variant": "control",
+      "duration_ms": 4400.68,
+      "reason": "verified",
+      "verified": true,
+      "converted": true
+    },
+    {
+      "case": "train-0960",
+      "group": "clean-long",
+      "assigned": "hrm",
+      "served": "hrm",
+      "variant": "candidate",
+      "duration_ms": 4437.19,
+      "reason": "verified",
+      "verified": true,
+      "converted": true
+    },
+    {
+      "case": "train-0969",
+      "group": "clean-short",
+      "assigned": "hrm",
+      "served": "hrm",
+      "variant": "control",
+      "duration_ms": 4535.36,
+      "reason": "verified",
+      "verified": true,
+      "converted": true
+    },
+    {
+      "case": "train-0979",
+      "group": "clean-short",
+      "assigned": "hrm",
+      "served": "hrm",
+      "variant": "control",
+      "duration_ms": 4530.09,
+      "reason": "verified",
+      "verified": true,
+      "converted": true
+    },
+    {
+      "case": "train-0982",
+      "group": "shifted-short",
+      "assigned": "hrm",
+      "served": "hrm",
+      "variant": "candidate",
+      "duration_ms": 4321.78,
+      "reason": "verified",
+      "verified": true,
+      "converted": true
+    },
+    {
+      "case": "train-0983",
+      "group": "shifted-long",
+      "assigned": "hrm",
+      "served": "hrm",
+      "variant": "candidate",
+      "duration_ms": 4437.22,
+      "reason": "verified",
+      "verified": true,
+      "converted": true
+    },
+    {
+      "case": "train-0985",
+      "group": "clean-short",
+      "assigned": "hrm",
+      "served": "hrm",
+      "variant": "control",
+      "duration_ms": 4322.52,
+      "reason": "verified",
+      "verified": true,
+      "converted": true
+    },
+    {
+      "case": "train-0999",
+      "group": "clean-short",
+      "assigned": "hrm",
+      "served": "hrm",
+      "variant": "candidate",
+      "duration_ms": 4355.15,
+      "reason": "verified",
+      "verified": true,
+      "converted": true
+    }
+  ],
+  "readback": {
+    "results": {
+      "as_of": "2026-11-30T15:16:35.620252Z",
+      "last_error_at": null,
+      "refresh_requested_at": "2026-11-30T15:16:35.375199Z",
+      "payload": {
+        "metrics": [
+          {
+            "variants": {
+              "control": {
+                "n": 65,
+                "sum": 62.0,
+                "sum_squares": 62.0
+              },
+              "candidate": {
+                "n": 79,
+                "sum": 76.0,
+                "sum_squares": 76.0
+              }
+            },
+            "inference": {
+              "candidate": {
+                "lift": 0.008574928542262113,
+                "ci_low": -0.06165250551109495,
+                "ci_high": 0.07880236259561918,
+                "chance_to_win": 0.594569734018753
+              }
+            },
+            "metric_id": 3,
+            "conversions_timeseries": {
+              "points": [
+                {
+                  "bucket": "2026-11-30T15:00:00+00:00",
+                  "converted_identities": {
+                    "control": 62,
+                    "candidate": 76
+                  }
+                }
+              ],
+              "granularity": "hour"
+            }
+          },
+          {
+            "variants": {
+              "control": {
+                "n": 65,
+                "sum": 3.0,
+                "sum_squares": 3.0
+              },
+              "candidate": {
+                "n": 79,
+                "sum": 3.0,
+                "sum_squares": 3.0
+              }
+            },
+            "inference": {
+              "candidate": null
+            },
+            "metric_id": 4,
+            "conversions_timeseries": {
+              "points": [
+                {
+                  "bucket": "2026-11-30T15:00:00+00:00",
+                  "converted_identities": {
+                    "control": 3,
+                    "candidate": 3
+                  }
+                }
+              ],
+              "granularity": "hour"
+            }
+          }
+        ],
+        "srm_p_value": null,
+        "exposures_timeseries": {
+          "points": [
+            {
+              "bucket": "2026-11-30T15:00:00+00:00",
+              "new_identities": {
+                "control": 65,
+                "candidate": 79
+              }
+            }
+          ],
+          "granularity": "hour"
+        }
+      },
+      "is_final": false
+    },
+    "exposures": {
+      "as_of": "2026-11-30T15:16:35.653740Z",
+      "last_error_at": null,
+      "refresh_requested_at": "2026-11-30T15:16:35.518219Z",
+      "payload": {
+        "timeseries": {
+          "points": [
+            {
+              "bucket": "2026-11-30T15:00:00+00:00",
+              "new_identities": {
+                "control": 65,
+                "candidate": 79
+              }
+            }
+          ],
+          "granularity": "hour"
+        },
+        "excluded_identities": 0
+      },
+      "is_final": false
+    }
+  }
+}

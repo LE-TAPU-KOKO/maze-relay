@@ -1,0 +1,1794 @@
+{
+  "registration_sha256": "5d1f6092ccedbaea4f95dc6f8aeb52c448df964c3b0cb9fe9aa443d9aa5f9fe3",
+  "native": {
+    "id": 7,
+    "study": "cpu-floor-ab",
+    "task": "maze",
+    "horizon": 144,
+    "arms": {
+      "control": {
+        "exposures": 84,
+        "verified": 67,
+        "fallback": 17,
+        "p95_ms": 6804.75
+      },
+      "candidate": {
+        "exposures": 60,
+        "verified": 60,
+        "fallback": 0,
+        "p95_ms": 862.0
+      }
+    },
+    "counts_reconciled": true,
+    "absolute_gain_pp": 20.24,
+    "bayesian": {
+      "lift": 0.253731343283582,
+      "ci_low": 0.11786853490002444,
+      "ci_high": 0.3895941516671395,
+      "chance_to_win": 0.9998740604059988
+    },
+    "calibrated": false,
+    "as_of": "2026-11-30T15:24:50.979267Z",
+    "pending_events": 0,
+    "split_check_p": 0.054901872497328356,
+    "native_srm_p": null
+  },
+  "decision": {
+    "decision": "control",
+    "status": "completed"
+  },
+  "strata": {
+    "clean-long": {
+      "control": {
+        "requests": 16,
+        "verified": 15,
+        "rescues": 1,
+        "p95_ms": 6914.87
+      },
+      "candidate": {
+        "requests": 20,
+        "verified": 20,
+        "rescues": 0,
+        "p95_ms": 864.78
+      }
+    },
+    "clean-short": {
+      "control": {
+        "requests": 17,
+        "verified": 14,
+        "rescues": 3,
+        "p95_ms": 6706.21
+      },
+      "candidate": {
+        "requests": 19,
+        "verified": 19,
+        "rescues": 0,
+        "p95_ms": 784.24
+      }
+    },
+    "shifted-long": {
+      "control": {
+        "requests": 28,
+        "verified": 20,
+        "rescues": 8,
+        "p95_ms": 6820.68
+      },
+      "candidate": {
+        "requests": 8,
+        "verified": 8,
+        "rescues": 0,
+        "p95_ms": 820.44
+      }
+    },
+    "shifted-short": {
+      "control": {
+        "requests": 23,
+        "verified": 18,
+        "rescues": 5,
+        "p95_ms": 5566.8
+      },
+      "candidate": {
+        "requests": 13,
+        "verified": 13,
+        "rescues": 0,
+        "p95_ms": 773.23
+      }
+    }
+  },
+  "receipts": [
+    {
+      "case": "test-0000",
+      "group": "shifted-short",
+      "assigned": "hrm",
+      "served": "hrm",
+      "variant": "control",
+      "duration_ms": 4120.77,
+      "reason": "verified",
+      "verified": true,
+      "converted": true
+    },
+    {
+      "case": "test-0004",
+      "group": "shifted-long",
+      "assigned": "hrm",
+      "served": "rescue",
+      "variant": "control",
+      "duration_ms": 4127.61,
+      "reason": "nonoptimal-or-disconnected",
+      "verified": false,
+      "converted": false
+    },
+    {
+      "case": "test-0006",
+      "group": "shifted-long",
+      "assigned": "hrm",
+      "served": "rescue",
+      "variant": "control",
+      "duration_ms": 4373.03,
+      "reason": "nonoptimal-or-disconnected",
+      "verified": false,
+      "converted": false
+    },
+    {
+      "case": "test-0007",
+      "group": "clean-short",
+      "assigned": "wsp",
+      "served": "wsp",
+      "variant": "candidate",
+      "duration_ms": 767.31,
+      "reason": "verified",
+      "verified": true,
+      "converted": true
+    },
+    {
+      "case": "test-0017",
+      "group": "clean-long",
+      "assigned": "hrm",
+      "served": "hrm",
+      "variant": "control",
+      "duration_ms": 4402.88,
+      "reason": "verified",
+      "verified": true,
+      "converted": true
+    },
+    {
+      "case": "test-0019",
+      "group": "clean-long",
+      "assigned": "wsp",
+      "served": "wsp",
+      "variant": "candidate",
+      "duration_ms": 766.6,
+      "reason": "verified",
+      "verified": true,
+      "converted": true
+    },
+    {
+      "case": "test-0024",
+      "group": "clean-short",
+      "assigned": "hrm",
+      "served": "hrm",
+      "variant": "control",
+      "duration_ms": 4289.15,
+      "reason": "verified",
+      "verified": true,
+      "converted": true
+    },
+    {
+      "case": "test-0027",
+      "group": "shifted-long",
+      "assigned": "hrm",
+      "served": "hrm",
+      "variant": "control",
+      "duration_ms": 5038.12,
+      "reason": "verified",
+      "verified": true,
+      "converted": true
+    },
+    {
+      "case": "test-0037",
+      "group": "shifted-short",
+      "assigned": "wsp",
+      "served": "wsp",
+      "variant": "candidate",
+      "duration_ms": 761.07,
+      "reason": "verified",
+      "verified": true,
+      "converted": true
+    },
+    {
+      "case": "test-0042",
+      "group": "clean-short",
+      "assigned": "wsp",
+      "served": "wsp",
+      "variant": "candidate",
+      "duration_ms": 765.79,
+      "reason": "verified",
+      "verified": true,
+      "converted": true
+    },
+    {
+      "case": "test-0046",
+      "group": "clean-short",
+      "assigned": "wsp",
+      "served": "wsp",
+      "variant": "candidate",
+      "duration_ms": 764.61,
+      "reason": "verified",
+      "verified": true,
+      "converted": true
+    },
+    {
+      "case": "test-0054",
+      "group": "clean-long",
+      "assigned": "wsp",
+      "served": "wsp",
+      "variant": "candidate",
+      "duration_ms": 787.1,
+      "reason": "verified",
+      "verified": true,
+      "converted": true
+    },
+    {
+      "case": "test-0058",
+      "group": "shifted-long",
+      "assigned": "hrm",
+      "served": "hrm",
+      "variant": "control",
+      "duration_ms": 4166.97,
+      "reason": "verified",
+      "verified": true,
+      "converted": true
+    },
+    {
+      "case": "test-0089",
+      "group": "clean-short",
+      "assigned": "hrm",
+      "served": "hrm",
+      "variant": "control",
+      "duration_ms": 6706.21,
+      "reason": "verified",
+      "verified": true,
+      "converted": true
+    },
+    {
+      "case": "test-0095",
+      "group": "shifted-short",
+      "assigned": "hrm",
+      "served": "hrm",
+      "variant": "control",
+      "duration_ms": 4249.97,
+      "reason": "verified",
+      "verified": true,
+      "converted": true
+    },
+    {
+      "case": "test-0118",
+      "group": "clean-long",
+      "assigned": "hrm",
+      "served": "hrm",
+      "variant": "control",
+      "duration_ms": 6804.75,
+      "reason": "verified",
+      "verified": true,
+      "converted": true
+    },
+    {
+      "case": "test-0125",
+      "group": "clean-long",
+      "assigned": "hrm",
+      "served": "hrm",
+      "variant": "control",
+      "duration_ms": 4293.0,
+      "reason": "verified",
+      "verified": true,
+      "converted": true
+    },
+    {
+      "case": "test-0130",
+      "group": "clean-long",
+      "assigned": "wsp",
+      "served": "wsp",
+      "variant": "candidate",
+      "duration_ms": 833.25,
+      "reason": "verified",
+      "verified": true,
+      "converted": true
+    },
+    {
+      "case": "test-0134",
+      "group": "clean-short",
+      "assigned": "wsp",
+      "served": "wsp",
+      "variant": "candidate",
+      "duration_ms": 755.43,
+      "reason": "verified",
+      "verified": true,
+      "converted": true
+    },
+    {
+      "case": "test-0138",
+      "group": "shifted-short",
+      "assigned": "wsp",
+      "served": "wsp",
+      "variant": "candidate",
+      "duration_ms": 628.47,
+      "reason": "verified",
+      "verified": true,
+      "converted": true
+    },
+    {
+      "case": "test-0148",
+      "group": "shifted-long",
+      "assigned": "hrm",
+      "served": "hrm",
+      "variant": "control",
+      "duration_ms": 4189.19,
+      "reason": "verified",
+      "verified": true,
+      "converted": true
+    },
+    {
+      "case": "test-0160",
+      "group": "shifted-long",
+      "assigned": "wsp",
+      "served": "wsp",
+      "variant": "candidate",
+      "duration_ms": 764.0,
+      "reason": "verified",
+      "verified": true,
+      "converted": true
+    },
+    {
+      "case": "test-0162",
+      "group": "clean-short",
+      "assigned": "hrm",
+      "served": "hrm",
+      "variant": "control",
+      "duration_ms": 4459.92,
+      "reason": "verified",
+      "verified": true,
+      "converted": true
+    },
+    {
+      "case": "test-0166",
+      "group": "shifted-long",
+      "assigned": "hrm",
+      "served": "rescue",
+      "variant": "control",
+      "duration_ms": 4227.74,
+      "reason": "broken-or-branched-path",
+      "verified": false,
+      "converted": false
+    },
+    {
+      "case": "test-0182",
+      "group": "shifted-long",
+      "assigned": "hrm",
+      "served": "hrm",
+      "variant": "control",
+      "duration_ms": 4425.34,
+      "reason": "verified",
+      "verified": true,
+      "converted": true
+    },
+    {
+      "case": "test-0185",
+      "group": "shifted-short",
+      "assigned": "wsp",
+      "served": "wsp",
+      "variant": "candidate",
+      "duration_ms": 757.96,
+      "reason": "verified",
+      "verified": true,
+      "converted": true
+    },
+    {
+      "case": "test-0190",
+      "group": "shifted-long",
+      "assigned": "hrm",
+      "served": "hrm",
+      "variant": "control",
+      "duration_ms": 4308.63,
+      "reason": "verified",
+      "verified": true,
+      "converted": true
+    },
+    {
+      "case": "test-0198",
+      "group": "shifted-short",
+      "assigned": "wsp",
+      "served": "wsp",
+      "variant": "candidate",
+      "duration_ms": 753.75,
+      "reason": "verified",
+      "verified": true,
+      "converted": true
+    },
+    {
+      "case": "test-0202",
+      "group": "clean-short",
+      "assigned": "wsp",
+      "served": "wsp",
+      "variant": "candidate",
+      "duration_ms": 771.38,
+      "reason": "verified",
+      "verified": true,
+      "converted": true
+    },
+    {
+      "case": "test-0212",
+      "group": "clean-long",
+      "assigned": "hrm",
+      "served": "hrm",
+      "variant": "control",
+      "duration_ms": 4272.11,
+      "reason": "verified",
+      "verified": true,
+      "converted": true
+    },
+    {
+      "case": "test-0215",
+      "group": "shifted-short",
+      "assigned": "hrm",
+      "served": "rescue",
+      "variant": "control",
+      "duration_ms": 4307.09,
+      "reason": "nonoptimal-or-disconnected",
+      "verified": false,
+      "converted": false
+    },
+    {
+      "case": "test-0220",
+      "group": "clean-short",
+      "assigned": "wsp",
+      "served": "wsp",
+      "variant": "candidate",
+      "duration_ms": 756.98,
+      "reason": "verified",
+      "verified": true,
+      "converted": true
+    },
+    {
+      "case": "test-0223",
+      "group": "clean-long",
+      "assigned": "hrm",
+      "served": "hrm",
+      "variant": "control",
+      "duration_ms": 6603.91,
+      "reason": "verified",
+      "verified": true,
+      "converted": true
+    },
+    {
+      "case": "test-0229",
+      "group": "clean-short",
+      "assigned": "hrm",
+      "served": "hrm",
+      "variant": "control",
+      "duration_ms": 4433.2,
+      "reason": "verified",
+      "verified": true,
+      "converted": true
+    },
+    {
+      "case": "test-0243",
+      "group": "shifted-short",
+      "assigned": "wsp",
+      "served": "wsp",
+      "variant": "candidate",
+      "duration_ms": 665.87,
+      "reason": "verified",
+      "verified": true,
+      "converted": true
+    },
+    {
+      "case": "test-0247",
+      "group": "shifted-long",
+      "assigned": "hrm",
+      "served": "hrm",
+      "variant": "control",
+      "duration_ms": 5931.69,
+      "reason": "verified",
+      "verified": true,
+      "converted": true
+    },
+    {
+      "case": "test-0263",
+      "group": "clean-short",
+      "assigned": "wsp",
+      "served": "wsp",
+      "variant": "candidate",
+      "duration_ms": 755.23,
+      "reason": "verified",
+      "verified": true,
+      "converted": true
+    },
+    {
+      "case": "test-0275",
+      "group": "shifted-short",
+      "assigned": "hrm",
+      "served": "hrm",
+      "variant": "control",
+      "duration_ms": 4143.23,
+      "reason": "verified",
+      "verified": true,
+      "converted": true
+    },
+    {
+      "case": "test-0278",
+      "group": "clean-short",
+      "assigned": "wsp",
+      "served": "wsp",
+      "variant": "candidate",
+      "duration_ms": 750.19,
+      "reason": "verified",
+      "verified": true,
+      "converted": true
+    },
+    {
+      "case": "test-0283",
+      "group": "shifted-long",
+      "assigned": "wsp",
+      "served": "wsp",
+      "variant": "candidate",
+      "duration_ms": 517.77,
+      "reason": "verified",
+      "verified": true,
+      "converted": true
+    },
+    {
+      "case": "test-0302",
+      "group": "shifted-long",
+      "assigned": "hrm",
+      "served": "rescue",
+      "variant": "control",
+      "duration_ms": 4317.5,
+      "reason": "broken-or-branched-path",
+      "verified": false,
+      "converted": false
+    },
+    {
+      "case": "test-0303",
+      "group": "shifted-short",
+      "assigned": "wsp",
+      "served": "wsp",
+      "variant": "candidate",
+      "duration_ms": 753.03,
+      "reason": "verified",
+      "verified": true,
+      "converted": true
+    },
+    {
+      "case": "test-0313",
+      "group": "shifted-long",
+      "assigned": "hrm",
+      "served": "hrm",
+      "variant": "control",
+      "duration_ms": 4427.11,
+      "reason": "verified",
+      "verified": true,
+      "converted": true
+    },
+    {
+      "case": "test-0315",
+      "group": "shifted-short",
+      "assigned": "hrm",
+      "served": "hrm",
+      "variant": "control",
+      "duration_ms": 7244.8,
+      "reason": "verified",
+      "verified": true,
+      "converted": true
+    },
+    {
+      "case": "test-0326",
+      "group": "shifted-long",
+      "assigned": "hrm",
+      "served": "hrm",
+      "variant": "control",
+      "duration_ms": 6757.45,
+      "reason": "verified",
+      "verified": true,
+      "converted": true
+    },
+    {
+      "case": "test-0327",
+      "group": "clean-long",
+      "assigned": "wsp",
+      "served": "wsp",
+      "variant": "candidate",
+      "duration_ms": 847.05,
+      "reason": "verified",
+      "verified": true,
+      "converted": true
+    },
+    {
+      "case": "test-0343",
+      "group": "shifted-short",
+      "assigned": "hrm",
+      "served": "hrm",
+      "variant": "control",
+      "duration_ms": 4403.51,
+      "reason": "verified",
+      "verified": true,
+      "converted": true
+    },
+    {
+      "case": "test-0347",
+      "group": "shifted-long",
+      "assigned": "hrm",
+      "served": "rescue",
+      "variant": "control",
+      "duration_ms": 4237.0,
+      "reason": "broken-or-branched-path",
+      "verified": false,
+      "converted": false
+    },
+    {
+      "case": "test-0349",
+      "group": "clean-short",
+      "assigned": "hrm",
+      "served": "hrm",
+      "variant": "control",
+      "duration_ms": 6568.45,
+      "reason": "verified",
+      "verified": true,
+      "converted": true
+    },
+    {
+      "case": "test-0360",
+      "group": "clean-long",
+      "assigned": "hrm",
+      "served": "hrm",
+      "variant": "control",
+      "duration_ms": 4460.96,
+      "reason": "verified",
+      "verified": true,
+      "converted": true
+    },
+    {
+      "case": "test-0375",
+      "group": "shifted-long",
+      "assigned": "hrm",
+      "served": "hrm",
+      "variant": "control",
+      "duration_ms": 4306.0,
+      "reason": "verified",
+      "verified": true,
+      "converted": true
+    },
+    {
+      "case": "test-0399",
+      "group": "clean-long",
+      "assigned": "hrm",
+      "served": "hrm",
+      "variant": "control",
+      "duration_ms": 4406.49,
+      "reason": "verified",
+      "verified": true,
+      "converted": true
+    },
+    {
+      "case": "test-0400",
+      "group": "clean-short",
+      "assigned": "hrm",
+      "served": "hrm",
+      "variant": "control",
+      "duration_ms": 4315.06,
+      "reason": "verified",
+      "verified": true,
+      "converted": true
+    },
+    {
+      "case": "test-0404",
+      "group": "clean-short",
+      "assigned": "hrm",
+      "served": "hrm",
+      "variant": "control",
+      "duration_ms": 4188.15,
+      "reason": "verified",
+      "verified": true,
+      "converted": true
+    },
+    {
+      "case": "test-0408",
+      "group": "shifted-long",
+      "assigned": "hrm",
+      "served": "hrm",
+      "variant": "control",
+      "duration_ms": 4444.67,
+      "reason": "verified",
+      "verified": true,
+      "converted": true
+    },
+    {
+      "case": "test-0434",
+      "group": "shifted-long",
+      "assigned": "hrm",
+      "served": "hrm",
+      "variant": "control",
+      "duration_ms": 6639.61,
+      "reason": "verified",
+      "verified": true,
+      "converted": true
+    },
+    {
+      "case": "test-0435",
+      "group": "clean-long",
+      "assigned": "wsp",
+      "served": "wsp",
+      "variant": "candidate",
+      "duration_ms": 788.39,
+      "reason": "verified",
+      "verified": true,
+      "converted": true
+    },
+    {
+      "case": "test-0439",
+      "group": "clean-long",
+      "assigned": "hrm",
+      "served": "rescue",
+      "variant": "control",
+      "duration_ms": 5401.09,
+      "reason": "nonoptimal-or-disconnected",
+      "verified": false,
+      "converted": false
+    },
+    {
+      "case": "test-0441",
+      "group": "shifted-long",
+      "assigned": "wsp",
+      "served": "wsp",
+      "variant": "candidate",
+      "duration_ms": 791.94,
+      "reason": "verified",
+      "verified": true,
+      "converted": true
+    },
+    {
+      "case": "test-0444",
+      "group": "clean-long",
+      "assigned": "hrm",
+      "served": "hrm",
+      "variant": "control",
+      "duration_ms": 4195.93,
+      "reason": "verified",
+      "verified": true,
+      "converted": true
+    },
+    {
+      "case": "test-0447",
+      "group": "clean-long",
+      "assigned": "wsp",
+      "served": "wsp",
+      "variant": "candidate",
+      "duration_ms": 832.4,
+      "reason": "verified",
+      "verified": true,
+      "converted": true
+    },
+    {
+      "case": "test-0462",
+      "group": "shifted-short",
+      "assigned": "hrm",
+      "served": "rescue",
+      "variant": "control",
+      "duration_ms": 4414.18,
+      "reason": "nonoptimal-or-disconnected",
+      "verified": false,
+      "converted": false
+    },
+    {
+      "case": "test-0475",
+      "group": "shifted-short",
+      "assigned": "hrm",
+      "served": "hrm",
+      "variant": "control",
+      "duration_ms": 4194.84,
+      "reason": "verified",
+      "verified": true,
+      "converted": true
+    },
+    {
+      "case": "test-0478",
+      "group": "clean-long",
+      "assigned": "wsp",
+      "served": "wsp",
+      "variant": "candidate",
+      "duration_ms": 796.59,
+      "reason": "verified",
+      "verified": true,
+      "converted": true
+    },
+    {
+      "case": "test-0485",
+      "group": "shifted-long",
+      "assigned": "hrm",
+      "served": "hrm",
+      "variant": "control",
+      "duration_ms": 6820.68,
+      "reason": "verified",
+      "verified": true,
+      "converted": true
+    },
+    {
+      "case": "test-0489",
+      "group": "clean-short",
+      "assigned": "hrm",
+      "served": "rescue",
+      "variant": "control",
+      "duration_ms": 4478.91,
+      "reason": "nonoptimal-or-disconnected",
+      "verified": false,
+      "converted": false
+    },
+    {
+      "case": "test-0494",
+      "group": "clean-long",
+      "assigned": "hrm",
+      "served": "hrm",
+      "variant": "control",
+      "duration_ms": 5509.92,
+      "reason": "verified",
+      "verified": true,
+      "converted": true
+    },
+    {
+      "case": "test-0498",
+      "group": "shifted-short",
+      "assigned": "wsp",
+      "served": "wsp",
+      "variant": "candidate",
+      "duration_ms": 708.2,
+      "reason": "verified",
+      "verified": true,
+      "converted": true
+    },
+    {
+      "case": "test-0503",
+      "group": "shifted-long",
+      "assigned": "hrm",
+      "served": "hrm",
+      "variant": "control",
+      "duration_ms": 4274.05,
+      "reason": "verified",
+      "verified": true,
+      "converted": true
+    },
+    {
+      "case": "test-0504",
+      "group": "clean-long",
+      "assigned": "hrm",
+      "served": "hrm",
+      "variant": "control",
+      "duration_ms": 4195.01,
+      "reason": "verified",
+      "verified": true,
+      "converted": true
+    },
+    {
+      "case": "test-0512",
+      "group": "clean-short",
+      "assigned": "hrm",
+      "served": "rescue",
+      "variant": "control",
+      "duration_ms": 4500.51,
+      "reason": "broken-or-branched-path",
+      "verified": false,
+      "converted": false
+    },
+    {
+      "case": "test-0513",
+      "group": "clean-short",
+      "assigned": "hrm",
+      "served": "hrm",
+      "variant": "control",
+      "duration_ms": 6631.68,
+      "reason": "verified",
+      "verified": true,
+      "converted": true
+    },
+    {
+      "case": "test-0527",
+      "group": "clean-short",
+      "assigned": "hrm",
+      "served": "rescue",
+      "variant": "control",
+      "duration_ms": 4370.05,
+      "reason": "broken-or-branched-path",
+      "verified": false,
+      "converted": false
+    },
+    {
+      "case": "test-0530",
+      "group": "shifted-short",
+      "assigned": "hrm",
+      "served": "hrm",
+      "variant": "control",
+      "duration_ms": 5501.96,
+      "reason": "verified",
+      "verified": true,
+      "converted": true
+    },
+    {
+      "case": "test-0542",
+      "group": "shifted-short",
+      "assigned": "hrm",
+      "served": "rescue",
+      "variant": "control",
+      "duration_ms": 4141.23,
+      "reason": "broken-or-branched-path",
+      "verified": false,
+      "converted": false
+    },
+    {
+      "case": "test-0562",
+      "group": "shifted-short",
+      "assigned": "hrm",
+      "served": "hrm",
+      "variant": "control",
+      "duration_ms": 4393.08,
+      "reason": "verified",
+      "verified": true,
+      "converted": true
+    },
+    {
+      "case": "test-0566",
+      "group": "shifted-short",
+      "assigned": "wsp",
+      "served": "wsp",
+      "variant": "candidate",
+      "duration_ms": 769.34,
+      "reason": "verified",
+      "verified": true,
+      "converted": true
+    },
+    {
+      "case": "test-0572",
+      "group": "shifted-long",
+      "assigned": "hrm",
+      "served": "hrm",
+      "variant": "control",
+      "duration_ms": 4307.33,
+      "reason": "verified",
+      "verified": true,
+      "converted": true
+    },
+    {
+      "case": "test-0583",
+      "group": "clean-short",
+      "assigned": "wsp",
+      "served": "wsp",
+      "variant": "candidate",
+      "duration_ms": 774.3,
+      "reason": "verified",
+      "verified": true,
+      "converted": true
+    },
+    {
+      "case": "test-0599",
+      "group": "shifted-long",
+      "assigned": "wsp",
+      "served": "wsp",
+      "variant": "candidate",
+      "duration_ms": 358.16,
+      "reason": "verified",
+      "verified": true,
+      "converted": true
+    },
+    {
+      "case": "test-0606",
+      "group": "shifted-short",
+      "assigned": "hrm",
+      "served": "rescue",
+      "variant": "control",
+      "duration_ms": 4198.83,
+      "reason": "broken-or-branched-path",
+      "verified": false,
+      "converted": false
+    },
+    {
+      "case": "test-0612",
+      "group": "shifted-long",
+      "assigned": "wsp",
+      "served": "wsp",
+      "variant": "candidate",
+      "duration_ms": 799.6,
+      "reason": "verified",
+      "verified": true,
+      "converted": true
+    },
+    {
+      "case": "test-0613",
+      "group": "shifted-short",
+      "assigned": "hrm",
+      "served": "hrm",
+      "variant": "control",
+      "duration_ms": 4335.79,
+      "reason": "verified",
+      "verified": true,
+      "converted": true
+    },
+    {
+      "case": "test-0616",
+      "group": "clean-long",
+      "assigned": "wsp",
+      "served": "wsp",
+      "variant": "candidate",
+      "duration_ms": 795.93,
+      "reason": "verified",
+      "verified": true,
+      "converted": true
+    },
+    {
+      "case": "test-0623",
+      "group": "clean-short",
+      "assigned": "wsp",
+      "served": "wsp",
+      "variant": "candidate",
+      "duration_ms": 741.84,
+      "reason": "verified",
+      "verified": true,
+      "converted": true
+    },
+    {
+      "case": "test-0626",
+      "group": "shifted-long",
+      "assigned": "hrm",
+      "served": "hrm",
+      "variant": "control",
+      "duration_ms": 6956.56,
+      "reason": "verified",
+      "verified": true,
+      "converted": true
+    },
+    {
+      "case": "test-0630",
+      "group": "clean-long",
+      "assigned": "wsp",
+      "served": "wsp",
+      "variant": "candidate",
+      "duration_ms": 862.63,
+      "reason": "verified",
+      "verified": true,
+      "converted": true
+    },
+    {
+      "case": "test-0634",
+      "group": "shifted-short",
+      "assigned": "hrm",
+      "served": "hrm",
+      "variant": "control",
+      "duration_ms": 4413.91,
+      "reason": "verified",
+      "verified": true,
+      "converted": true
+    },
+    {
+      "case": "test-0640",
+      "group": "clean-short",
+      "assigned": "wsp",
+      "served": "wsp",
+      "variant": "candidate",
+      "duration_ms": 751.18,
+      "reason": "verified",
+      "verified": true,
+      "converted": true
+    },
+    {
+      "case": "test-0641",
+      "group": "clean-long",
+      "assigned": "wsp",
+      "served": "wsp",
+      "variant": "candidate",
+      "duration_ms": 772.27,
+      "reason": "verified",
+      "verified": true,
+      "converted": true
+    },
+    {
+      "case": "test-0650",
+      "group": "clean-long",
+      "assigned": "wsp",
+      "served": "wsp",
+      "variant": "candidate",
+      "duration_ms": 803.51,
+      "reason": "verified",
+      "verified": true,
+      "converted": true
+    },
+    {
+      "case": "test-0656",
+      "group": "shifted-short",
+      "assigned": "hrm",
+      "served": "hrm",
+      "variant": "control",
+      "duration_ms": 4242.39,
+      "reason": "verified",
+      "verified": true,
+      "converted": true
+    },
+    {
+      "case": "test-0657",
+      "group": "shifted-short",
+      "assigned": "wsp",
+      "served": "wsp",
+      "variant": "candidate",
+      "duration_ms": 737.16,
+      "reason": "verified",
+      "verified": true,
+      "converted": true
+    },
+    {
+      "case": "test-0660",
+      "group": "clean-short",
+      "assigned": "hrm",
+      "served": "hrm",
+      "variant": "control",
+      "duration_ms": 4284.11,
+      "reason": "verified",
+      "verified": true,
+      "converted": true
+    },
+    {
+      "case": "test-0667",
+      "group": "clean-long",
+      "assigned": "wsp",
+      "served": "wsp",
+      "variant": "candidate",
+      "duration_ms": 872.3,
+      "reason": "verified",
+      "verified": true,
+      "converted": true
+    },
+    {
+      "case": "test-0668",
+      "group": "shifted-long",
+      "assigned": "wsp",
+      "served": "wsp",
+      "variant": "candidate",
+      "duration_ms": 785.46,
+      "reason": "verified",
+      "verified": true,
+      "converted": true
+    },
+    {
+      "case": "test-0669",
+      "group": "shifted-short",
+      "assigned": "hrm",
+      "served": "hrm",
+      "variant": "control",
+      "duration_ms": 4329.29,
+      "reason": "verified",
+      "verified": true,
+      "converted": true
+    },
+    {
+      "case": "test-0674",
+      "group": "shifted-long",
+      "assigned": "wsp",
+      "served": "wsp",
+      "variant": "candidate",
+      "duration_ms": 261.12,
+      "reason": "verified",
+      "verified": true,
+      "converted": true
+    },
+    {
+      "case": "test-0688",
+      "group": "clean-long",
+      "assigned": "wsp",
+      "served": "wsp",
+      "variant": "candidate",
+      "duration_ms": 785.8,
+      "reason": "verified",
+      "verified": true,
+      "converted": true
+    },
+    {
+      "case": "test-0694",
+      "group": "shifted-short",
+      "assigned": "hrm",
+      "served": "hrm",
+      "variant": "control",
+      "duration_ms": 4346.67,
+      "reason": "verified",
+      "verified": true,
+      "converted": true
+    },
+    {
+      "case": "test-0696",
+      "group": "clean-long",
+      "assigned": "wsp",
+      "served": "wsp",
+      "variant": "candidate",
+      "duration_ms": 864.78,
+      "reason": "verified",
+      "verified": true,
+      "converted": true
+    },
+    {
+      "case": "test-0700",
+      "group": "clean-short",
+      "assigned": "wsp",
+      "served": "wsp",
+      "variant": "candidate",
+      "duration_ms": 751.32,
+      "reason": "verified",
+      "verified": true,
+      "converted": true
+    },
+    {
+      "case": "test-0704",
+      "group": "clean-long",
+      "assigned": "wsp",
+      "served": "wsp",
+      "variant": "candidate",
+      "duration_ms": 799.14,
+      "reason": "verified",
+      "verified": true,
+      "converted": true
+    },
+    {
+      "case": "test-0708",
+      "group": "shifted-long",
+      "assigned": "hrm",
+      "served": "rescue",
+      "variant": "control",
+      "duration_ms": 4306.6,
+      "reason": "broken-or-branched-path",
+      "verified": false,
+      "converted": false
+    },
+    {
+      "case": "test-0721",
+      "group": "clean-short",
+      "assigned": "hrm",
+      "served": "hrm",
+      "variant": "control",
+      "duration_ms": 4527.89,
+      "reason": "verified",
+      "verified": true,
+      "converted": true
+    },
+    {
+      "case": "test-0736",
+      "group": "shifted-long",
+      "assigned": "hrm",
+      "served": "hrm",
+      "variant": "control",
+      "duration_ms": 4257.81,
+      "reason": "verified",
+      "verified": true,
+      "converted": true
+    },
+    {
+      "case": "test-0740",
+      "group": "clean-short",
+      "assigned": "wsp",
+      "served": "wsp",
+      "variant": "candidate",
+      "duration_ms": 776.52,
+      "reason": "verified",
+      "verified": true,
+      "converted": true
+    },
+    {
+      "case": "test-0744",
+      "group": "shifted-short",
+      "assigned": "hrm",
+      "served": "hrm",
+      "variant": "control",
+      "duration_ms": 4454.0,
+      "reason": "verified",
+      "verified": true,
+      "converted": true
+    },
+    {
+      "case": "test-0745",
+      "group": "clean-long",
+      "assigned": "wsp",
+      "served": "wsp",
+      "variant": "candidate",
+      "duration_ms": 767.63,
+      "reason": "verified",
+      "verified": true,
+      "converted": true
+    },
+    {
+      "case": "test-0754",
+      "group": "shifted-long",
+      "assigned": "hrm",
+      "served": "rescue",
+      "variant": "control",
+      "duration_ms": 4494.63,
+      "reason": "nonoptimal-or-disconnected",
+      "verified": false,
+      "converted": false
+    },
+    {
+      "case": "test-0760",
+      "group": "shifted-long",
+      "assigned": "hrm",
+      "served": "rescue",
+      "variant": "control",
+      "duration_ms": 4338.84,
+      "reason": "broken-or-branched-path",
+      "verified": false,
+      "converted": false
+    },
+    {
+      "case": "test-0765",
+      "group": "clean-long",
+      "assigned": "hrm",
+      "served": "hrm",
+      "variant": "control",
+      "duration_ms": 6605.47,
+      "reason": "verified",
+      "verified": true,
+      "converted": true
+    },
+    {
+      "case": "test-0774",
+      "group": "clean-short",
+      "assigned": "hrm",
+      "served": "hrm",
+      "variant": "control",
+      "duration_ms": 4357.48,
+      "reason": "verified",
+      "verified": true,
+      "converted": true
+    },
+    {
+      "case": "test-0786",
+      "group": "clean-short",
+      "assigned": "wsp",
+      "served": "wsp",
+      "variant": "candidate",
+      "duration_ms": 775.39,
+      "reason": "verified",
+      "verified": true,
+      "converted": true
+    },
+    {
+      "case": "test-0787",
+      "group": "clean-long",
+      "assigned": "hrm",
+      "served": "hrm",
+      "variant": "control",
+      "duration_ms": 6914.87,
+      "reason": "verified",
+      "verified": true,
+      "converted": true
+    },
+    {
+      "case": "test-0790",
+      "group": "shifted-long",
+      "assigned": "hrm",
+      "served": "hrm",
+      "variant": "control",
+      "duration_ms": 4229.12,
+      "reason": "verified",
+      "verified": true,
+      "converted": true
+    },
+    {
+      "case": "test-0793",
+      "group": "shifted-long",
+      "assigned": "hrm",
+      "served": "hrm",
+      "variant": "control",
+      "duration_ms": 6571.35,
+      "reason": "verified",
+      "verified": true,
+      "converted": true
+    },
+    {
+      "case": "test-0802",
+      "group": "shifted-short",
+      "assigned": "hrm",
+      "served": "rescue",
+      "variant": "control",
+      "duration_ms": 4146.95,
+      "reason": "nonoptimal-or-disconnected",
+      "verified": false,
+      "converted": false
+    },
+    {
+      "case": "test-0804",
+      "group": "shifted-short",
+      "assigned": "hrm",
+      "served": "hrm",
+      "variant": "control",
+      "duration_ms": 4233.92,
+      "reason": "verified",
+      "verified": true,
+      "converted": true
+    },
+    {
+      "case": "test-0805",
+      "group": "clean-long",
+      "assigned": "wsp",
+      "served": "wsp",
+      "variant": "candidate",
+      "duration_ms": 827.11,
+      "reason": "verified",
+      "verified": true,
+      "converted": true
+    },
+    {
+      "case": "test-0811",
+      "group": "shifted-short",
+      "assigned": "wsp",
+      "served": "wsp",
+      "variant": "candidate",
+      "duration_ms": 756.73,
+      "reason": "verified",
+      "verified": true,
+      "converted": true
+    },
+    {
+      "case": "test-0825",
+      "group": "shifted-long",
+      "assigned": "hrm",
+      "served": "hrm",
+      "variant": "control",
+      "duration_ms": 4471.56,
+      "reason": "verified",
+      "verified": true,
+      "converted": true
+    },
+    {
+      "case": "test-0828",
+      "group": "clean-short",
+      "assigned": "hrm",
+      "served": "hrm",
+      "variant": "control",
+      "duration_ms": 4399.02,
+      "reason": "verified",
+      "verified": true,
+      "converted": true
+    },
+    {
+      "case": "test-0832",
+      "group": "shifted-short",
+      "assigned": "hrm",
+      "served": "hrm",
+      "variant": "control",
+      "duration_ms": 4324.71,
+      "reason": "verified",
+      "verified": true,
+      "converted": true
+    },
+    {
+      "case": "test-0835",
+      "group": "shifted-short",
+      "assigned": "wsp",
+      "served": "wsp",
+      "variant": "candidate",
+      "duration_ms": 758.88,
+      "reason": "verified",
+      "verified": true,
+      "converted": true
+    },
+    {
+      "case": "test-0850",
+      "group": "clean-short",
+      "assigned": "wsp",
+      "served": "wsp",
+      "variant": "candidate",
+      "duration_ms": 754.33,
+      "reason": "verified",
+      "verified": true,
+      "converted": true
+    },
+    {
+      "case": "test-0856",
+      "group": "clean-long",
+      "assigned": "hrm",
+      "served": "hrm",
+      "variant": "control",
+      "duration_ms": 6575.14,
+      "reason": "verified",
+      "verified": true,
+      "converted": true
+    },
+    {
+      "case": "test-0862",
+      "group": "clean-short",
+      "assigned": "wsp",
+      "served": "wsp",
+      "variant": "candidate",
+      "duration_ms": 740.25,
+      "reason": "verified",
+      "verified": true,
+      "converted": true
+    },
+    {
+      "case": "test-0875",
+      "group": "shifted-short",
+      "assigned": "hrm",
+      "served": "hrm",
+      "variant": "control",
+      "duration_ms": 4160.77,
+      "reason": "verified",
+      "verified": true,
+      "converted": true
+    },
+    {
+      "case": "test-0883",
+      "group": "clean-long",
+      "assigned": "wsp",
+      "served": "wsp",
+      "variant": "candidate",
+      "duration_ms": 764.68,
+      "reason": "verified",
+      "verified": true,
+      "converted": true
+    },
+    {
+      "case": "test-0888",
+      "group": "clean-short",
+      "assigned": "hrm",
+      "served": "hrm",
+      "variant": "control",
+      "duration_ms": 4316.57,
+      "reason": "verified",
+      "verified": true,
+      "converted": true
+    },
+    {
+      "case": "test-0910",
+      "group": "shifted-short",
+      "assigned": "hrm",
+      "served": "hrm",
+      "variant": "control",
+      "duration_ms": 5566.8,
+      "reason": "verified",
+      "verified": true,
+      "converted": true
+    },
+    {
+      "case": "test-0942",
+      "group": "clean-short",
+      "assigned": "hrm",
+      "served": "hrm",
+      "variant": "control",
+      "duration_ms": 4448.16,
+      "reason": "verified",
+      "verified": true,
+      "converted": true
+    },
+    {
+      "case": "test-0949",
+      "group": "clean-long",
+      "assigned": "wsp",
+      "served": "wsp",
+      "variant": "candidate",
+      "duration_ms": 862.0,
+      "reason": "verified",
+      "verified": true,
+      "converted": true
+    },
+    {
+      "case": "test-0950",
+      "group": "clean-long",
+      "assigned": "hrm",
+      "served": "hrm",
+      "variant": "control",
+      "duration_ms": 6615.76,
+      "reason": "verified",
+      "verified": true,
+      "converted": true
+    },
+    {
+      "case": "test-0951",
+      "group": "clean-short",
+      "assigned": "wsp",
+      "served": "wsp",
+      "variant": "candidate",
+      "duration_ms": 739.43,
+      "reason": "verified",
+      "verified": true,
+      "converted": true
+    },
+    {
+      "case": "test-0956",
+      "group": "clean-long",
+      "assigned": "hrm",
+      "served": "hrm",
+      "variant": "control",
+      "duration_ms": 4208.48,
+      "reason": "verified",
+      "verified": true,
+      "converted": true
+    },
+    {
+      "case": "test-0963",
+      "group": "shifted-short",
+      "assigned": "wsp",
+      "served": "wsp",
+      "variant": "candidate",
+      "duration_ms": 773.23,
+      "reason": "verified",
+      "verified": true,
+      "converted": true
+    },
+    {
+      "case": "test-0985",
+      "group": "shifted-long",
+      "assigned": "wsp",
+      "served": "wsp",
+      "variant": "candidate",
+      "duration_ms": 820.44,
+      "reason": "verified",
+      "verified": true,
+      "converted": true
+    },
+    {
+      "case": "test-0986",
+      "group": "shifted-long",
+      "assigned": "hrm",
+      "served": "hrm",
+      "variant": "control",
+      "duration_ms": 4262.64,
+      "reason": "verified",
+      "verified": true,
+      "converted": true
+    },
+    {
+      "case": "test-0990",
+      "group": "clean-short",
+      "assigned": "wsp",
+      "served": "wsp",
+      "variant": "candidate",
+      "duration_ms": 772.69,
+      "reason": "verified",
+      "verified": true,
+      "converted": true
+    },
+    {
+      "case": "test-0991",
+      "group": "clean-long",
+      "assigned": "wsp",
+      "served": "wsp",
+      "variant": "candidate",
+      "duration_ms": 840.17,
+      "reason": "verified",
+      "verified": true,
+      "converted": true
+    },
+    {
+      "case": "test-0997",
+      "group": "clean-short",
+      "assigned": "wsp",
+      "served": "wsp",
+      "variant": "candidate",
+      "duration_ms": 784.24,
+      "reason": "verified",
+      "verified": true,
+      "converted": true
+    },
+    {
+      "case": "test-0998",
+      "group": "shifted-short",
+      "assigned": "wsp",
+      "served": "wsp",
+      "variant": "candidate",
+      "duration_ms": 633.8,
+      "reason": "verified",
+      "verified": true,
+      "converted": true
+    }
+  ],
+  "readback": {
+    "results": {
+      "as_of": "2026-11-30T15:24:50.979267Z",
+      "last_error_at": null,
+      "refresh_requested_at": "2026-11-30T15:24:50.838619Z",
+      "payload": {
+        "metrics": [
+          {
+            "variants": {
+              "control": {
+                "n": 84,
+                "sum": 67.0,
+                "sum_squares": 67.0
+              },
+              "candidate": {
+                "n": 60,
+                "sum": 60.0,
+                "sum_squares": 60.0
+              }
+            },
+            "inference": {
+              "candidate": {
+                "lift": 0.253731343283582,
+                "ci_low": 0.11786853490002444,
+                "ci_high": 0.3895941516671395,
+                "chance_to_win": 0.9998740604059988
+              }
+            },
+            "metric_id": 3,
+            "conversions_timeseries": {
+              "points": [
+                {
+                  "bucket": "2026-11-30T15:00:00+00:00",
+                  "converted_identities": {
+                    "control": 67,
+                    "candidate": 60
+                  }
+                }
+              ],
+              "granularity": "hour"
+            }
+          },
+          {
+            "variants": {
+              "control": {
+                "n": 84,
+                "sum": 17.0,
+                "sum_squares": 17.0
+              },
+              "candidate": {
+                "n": 60,
+                "sum": 0.0,
+                "sum_squares": 0.0
+              }
+            },
+            "inference": {
+              "candidate": null
+            },
+            "metric_id": 4,
+            "conversions_timeseries": {
+              "points": [
+                {
+                  "bucket": "2026-11-30T15:00:00+00:00",
+                  "converted_identities": {
+                    "control": 17
+                  }
+                }
+              ],
+              "granularity": "hour"
+            }
+          }
+        ],
+        "srm_p_value": null,
+        "exposures_timeseries": {
+          "points": [
+            {
+              "bucket": "2026-11-30T15:00:00+00:00",
+              "new_identities": {
+                "control": 84,
+                "candidate": 60
+              }
+            }
+          ],
+          "granularity": "hour"
+        }
+      },
+      "is_final": false
+    },
+    "exposures": {
+      "as_of": "2026-11-30T15:24:51.102868Z",
+      "last_error_at": null,
+      "refresh_requested_at": "2026-11-30T15:24:50.978923Z",
+      "payload": {
+        "timeseries": {
+          "points": [
+            {
+              "bucket": "2026-11-30T15:00:00+00:00",
+              "new_identities": {
+                "control": 84,
+                "candidate": 60
+              }
+            }
+          ],
+          "granularity": "hour"
+        },
+        "excluded_identities": 0
+      },
+      "is_final": false
+    }
+  }
+}

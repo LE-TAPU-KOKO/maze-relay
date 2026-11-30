@@ -175,6 +175,8 @@ The native Bayesian relative lift was **22.66%**, with a **95% interval of 16.97
 
 These are serial, simulated requests on unique 30 × 30 Maze-Hard inputs. The control ran on an RTX 4050 using the original HRM weights, and the candidate ran on one CPU BLAS thread using the original LoopedWSP maze weights. The estimate applies to those deployed policies. It does not establish performance on arbitrary reasoning tasks, real customer traffic, identical hardware or concurrent service load. The Docker quick start uses CPU for both models and may produce different timing and results.
 
+A separate 144-case same-CPU A/B passed native A/A calibration and reconciled every receipt. LoopedWSP verified **60/60** cases against HRM’s **67/84**, a **20.24 percentage-point** gain on this held-out serial workload. The native 95% credible interval was **+11.79% to +38.96% relative lift**. [CPU protocol and readbacks](examples/same_device_cpu/README.md) · [Hosted artifact](https://github.com/LE-TAPU-KOKO/maze-relay/actions/runs/46445551129/artifacts/15393742042)
+
 ### Promotion & strict-latency routing (post-experiment)
 
 After the fixed 800-maze trial cleared all release gates, the operator approved digest `ec70ac758a91cf79` to complete Experiment 2 at `weight_written` (`LoopedWSP`), rolling it out to 100% of standard traffic. Replaying the same participant and puzzle on the same running server (`boot 91b1ab737ca0`) shifted assignment from `hrm` (`813 ms`, `verified`) to `wsp` (`4219 ms`, `verified`) with zero restart. [Promotion receipt](evidence/promotion.json) · [Before](evidence/before-promotion.json) · [After](evidence/after-promotion.json) · [Completed dashboard](evidence/media/completed-dashboard.png)

@@ -28,3 +28,12 @@ The prospectively fixed verifier budget is 45 seconds. Both checkpoints run on t
 The 80-case run passed reconciliation and recorded 42/47 and 27/33 verified solves on the same HRM checkpoint. Neither arm met the native sample floor, so the scorecard withheld inference and the A/B command refused enrollment. [Protocol](../../evidence/same-device-cpu-retained-protocol.json) · [A/A receipts](../../evidence/same-device-cpu-retained-aa.json) · [Hosted artifact](https://github.com/LE-TAPU-KOKO/maze-relay/actions/runs/46438939856/artifacts/15388929116)
 
 The hosted workflow now defaults to `prepare-floor`, `cpu-floor-aa` and `cpu-floor-ab`. This separate protocol uses 144 requests per phase to plan for the native floor of 50 identities and five primary conversions in each arm. Calibration draws from the dataset's train partition, excluding the original A/A rows. A/B uses the test partition, excluding the original A/B and pilot rows. Prior outcomes play no role in selection. Some A/B inputs can recur from the earlier CPU run, so the protocol records that relationship explicitly. [Flagsmith statistics glossary](https://docs.flagsmith.com/experimentation/statistics#collecting-data)
+
+The final hosted run used an Intel Xeon 6975P-C with four visible vCPUs. Both phases closed at control in the disposable lab.
+
+| Phase | Control verified | Candidate verified | Native 95% relative-lift interval |
+|---|---:|---:|---:|
+| A/A · HRM vs HRM | 62/65 | 76/79 | −6.17% to +7.88% |
+| A/B · HRM vs LoopedWSP | 67/84 | 60/60 | +11.79% to +38.96% |
+
+In A/B, verifier success increased by 20.24 percentage points. HRM produced 17 manual-review fallbacks and LoopedWSP produced zero. Inference p95 was 6.80 s and 0.86 s, respectively. Both phases reconciled the exact 144 receipts to Flagsmith with zero pending events. The native result snapshots capture the reconciled analysis used for the close decision. Each receipt also contains the completion readback. [Protocol](../../evidence/same-device-cpu-floor-protocol.json) · [A/A receipt](../../evidence/same-device-cpu-floor-aa.json) · [A/B receipt](../../evidence/same-device-cpu-floor-ab.json) · [Hosted artifact](https://github.com/LE-TAPU-KOKO/maze-relay/actions/runs/46445551129/artifacts/15393742042)
