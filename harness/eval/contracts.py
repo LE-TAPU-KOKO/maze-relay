@@ -69,3 +69,4 @@ class Verdict(Immutable):
     verified: bool
     reason: Key
     output: JsonValue = None
+    checks: dict[str, bool] | None = None

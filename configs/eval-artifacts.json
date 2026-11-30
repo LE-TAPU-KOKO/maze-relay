@@ -46,5 +46,23 @@
     "source": "https://huggingface.co/datasets/sapientinc/sudoku-extreme/resolve/58942f96baeb572ca3127e2a9e9c70f330783d6b/test.csv",
     "bytes": 79360390,
     "sha256": "a2fd52aea23d331d5b4ee723c856236e838a9fb9a70e66f4e0e0cf26c338c6a8"
+  },
+  {
+    "path": "universal/fprm/config.yaml",
+    "source": "https://huggingface.co/fixed-point-reasoners/fprm/resolve/63d448e82a5649700a22b0d4bafd97893667e1b6/maze/all_config.yaml",
+    "bytes": 2032,
+    "sha256": "4ccda9ba213553fc569a26ef4091147f12adba83c5e3944cba563708a9b9cadd"
+  },
+  {
+    "path": "universal/fprm/maze-checkpoint.pth",
+    "source": "https://huggingface.co/fixed-point-reasoners/fprm/resolve/63d448e82a5649700a22b0d4bafd97893667e1b6/maze/step_78120",
+    "bytes": 54596597,
+    "sha256": "f7470825b3398e1cc56282e220a8aef7b33cb78cdd156ec27dee0d6f0cbd0c7d"
+  },
+  {
+    "path": "universal/fprm/source-main.zip",
+    "source": "https://codeload.github.com/nilskiKonjIzDunava/fprm/zip/b291252387b2656d7a7bc2719d9317e6d812b283",
+    "bytes": 717341,
+    "sha256": "f70cc1d1f5e29842c539012d6f3d035e57a67c73cd77a0b881d73e3cb011f573"
   }
 ]

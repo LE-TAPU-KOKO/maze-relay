@@ -5,6 +5,7 @@ import math
 import os
 from pathlib import Path
 import sqlite3
+from statistics import median
 import time
 import uuid
 
@@ -86,33 +87,47 @@ class Ledger:
         return [{"seal": row["seal"], **self.summary(json.loads(row["record"]))} for row in rows]
 
     def scores(self, seal):
-        fields = ("(result::jsonb->>'verified')::boolean AS verified, (result::jsonb->>'duration_ms')::float AS ms"
-                  if self.dsn else "json_extract(result,'$.verified') AS verified, json_extract(result,'$.duration_ms') AS ms")
+        fields = ("(result::jsonb->>'verified')::boolean AS verified, (result::jsonb->>'duration_ms')::float AS ms, "
+                  "(result::jsonb#>>'{checks,canonical_exact}')::boolean AS exact, (result::jsonb->>'iterations')::int AS iterations"
+                  if self.dsn else "json_extract(result,'$.verified') AS verified, json_extract(result,'$.duration_ms') AS ms, "
+                  "json_extract(result,'$.checks.canonical_exact') AS exact, json_extract(result,'$.iterations') AS iterations")
         with self.db() as db:
             rows = self.execute(db, f"SELECT model,{fields} FROM jobs WHERE seal=? AND state='complete'", (seal,)).fetchall()
         scores = {}
         for row in rows:
-            values = scores.setdefault(row["model"], {"verified":0,"total":0,"times":[]})
+            values = scores.setdefault(row["model"], {"verified":0,"total":0,"times":[],"steps":[],"exact":[]})
             values["total"] += 1
             values["verified"] += bool(row["verified"])
             if row["ms"] is not None:
                 values["times"].append(row["ms"])
+            if row["exact"] is not None:
+                values["exact"].append(bool(row["exact"]))
+            if row["iterations"] is not None:
+                values["steps"].append(row["iterations"])
         for values in scores.values():
             times = sorted(values.pop("times"))
             values["p95"] = times[math.ceil(.95*len(times))-1] if times else None
+            steps = sorted(values.pop("steps"))
+            if steps:
+                values["median_iterations"] = median(steps)
+            exact = values.pop("exact")
+            if exact:
+                values["canonical_exact"] = sum(exact)
         return scores
 
     @staticmethod
     def summary(record):
         return {key: value for key, value in record["edition"].items() if key != "cases"}
 
-    def claim(self, seal, lease_seconds):
+    def claim(self, seal, lease_seconds, model=None):
         now = time.time()
         with self.db(write=True) as db:
             suffix = " FOR UPDATE SKIP LOCKED" if self.dsn else ""
-            row = self.execute(db, """SELECT ordinal,model FROM jobs
-                WHERE seal=? AND (state='queued' OR (state='running' AND expires<=?))
-                ORDER BY ordinal,model LIMIT 1""" + suffix, (seal, now)).fetchone()
+            filter_model = " AND model=?" if model else ""
+            query = """SELECT ordinal,model FROM jobs
+                WHERE seal=? AND (state='queued' OR (state='running' AND expires<=?))"""
+            params = (seal,now,model) if model else (seal,now)
+            row = self.execute(db, query+filter_model+" ORDER BY ordinal,model LIMIT 1"+suffix, params).fetchone()
             if not row:
                 return None
             lease = uuid.uuid4().hex

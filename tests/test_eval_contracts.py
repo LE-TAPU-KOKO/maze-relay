@@ -8,6 +8,7 @@ from harness.eval.contracts import Edition
 from harness.eval.registry import Registry
 from harness.eval.runner import evaluate
 from harness.eval.storage import Ledger
+from harness.eval.tasks import maze_input, maze_score
 from ops.suite import project
 
 
@@ -57,3 +58,20 @@ class GenericEvaluation(unittest.TestCase):
         edition=intent().model_copy(update={"models":("word-nb","wsp")})
         with self.assertRaisesRegex(ValueError,"Incompatible"):
             self.registry.select(edition)
+
+    def test_maze_distinguishes_a_valid_alternate_from_the_canonical_answer(self):
+        board = "S   #   G"
+        canonical = "Soo #o  G"
+        alternate = "S  o# ooG"
+        value, reference = maze_input(board, canonical)
+        self.assertTrue(maze_score(value,alternate,reference).verified)
+        self.assertFalse(maze_score(value,alternate,reference).checks["canonical_exact"])
+        self.assertTrue(maze_score(value,canonical,reference).checks["canonical_exact"])
+
+    def test_compute_lane_claims_only_the_requested_model(self):
+        edition = intent()
+        _,models = self.registry.select(edition)
+        seal = self.ledger.seal(edition,models)
+        self.assertEqual(self.ledger.claim(seal,60,"word-nb")[1],"word-nb")
+        self.assertIsNone(self.ledger.claim(seal,60,"word-nb"))
+        self.assertEqual(self.ledger.claim(seal,60)[1],"character-centroid")

@@ -6,6 +6,7 @@ Model release teams need to find the candidate's exact failure cases and decide 
 
 | View | What you can inspect |
 | --- | --- |
+| Explore | Scroll a Three.js reconstruction of a recorded LoopedWSP run, then open a task or edition. Reduced motion and unavailable WebGL keep the verified 2D replay. |
 | Task Studio | Edit a manifest and export it to the CLI for authoritative validation and sealing. |
 | Benchmarks | Browse case receipts and compare revisions on shared inputs. |
 | Arena | Replay two recorded outputs on the same timeline. The local live Arena is in the original lab. |
@@ -44,13 +45,35 @@ To add a task, register its worker and verifier entry points using the [registry
 | Banking77 | Character centroid 166/200 · word Naive Bayes 151/200 |
 | Tower of Hanoi | LoopedWSP and the classical reference each returned 6/6 legal optimal sequences |
 | Sudoku-Extreme | LoopedWSP and official EBR each verified 2/2 held-out boards within the 180-second budget |
+| FPRM compute comparison | LoopedWSP 50/50 · alphaXiv TRM 46/50 · official FPRM at 64 and 256 iterations each 45/50 |
+| Maze-Hard full test split | LoopedWSP 1,000/1,000 · Sapient HRM 815/1,000. Canonical matches were 1,000 and 743 respectively. |
 
-These selected samples are diagnostic runs. The matrix used NumPy CPUs for the two written weights and CUDA for HRM and EBR. Both recursive baselines used CUDA. The Maze-Hard EBR edition uses one draw with 16 segments. The upstream evaluation uses five draws. TRM comes from the pinned [alphaXiv reproduction artifact](https://huggingface.co/alphaXiv/trm-model-maze). The [research plan](plans/2026-11-30-loopedwsp-experiment-program.md) tracks the wider paper protocols, including FPRM, depth, FLOP and scaling sweeps.
+The full test split uses a 30-second budget per inference across six CPU lanes for LoopedWSP and up to four CUDA lanes for HRM. Treat request latency as an observation of that local setup. The other editions are diagnostic samples. The original matrix used NumPy CPUs for the two written weights and CUDA for HRM and EBR. Both recursive baselines used CUDA. Maze-Hard EBR uses one draw with 16 segments. The upstream evaluation uses five draws. TRM comes from the pinned [alphaXiv reproduction artifact](https://huggingface.co/alphaXiv/trm-model-maze). The [research plan](plans/2026-11-30-loopedwsp-experiment-program.md) tracks the wider protocols and remaining sweep conditions.
 
-Fetch starter assets with `python -m ops.eval_assets`. Use `--profile research` for additional checked sources, benchmarks, and checkpoints. Run `ops.assets` for original HRM and LoopedWSP assets. Install `requirements-research.txt` for TRM. Configure the adapter's CUDA-enabled interpreter using `HRM_PYTHON`, `EBR_PYTHON`, `TRM_PYTHON`, or `WSP_PYTHON`. Set `EBR_DEVICE=cuda` or `TRM_DEVICE=cuda` when available. Banking77 weights can be regenerated with `python -m ops.prepare_suite train --output retrained.npz`. A changed digest needs a new revision. The Banking77 data came from [PolyAI's CC BY 4.0 dataset](https://huggingface.co/datasets/PolyAI/banking77).
+Fetch starter assets with `python -m ops.eval_assets`. Use `--profile research` for checked upstream sources, benchmarks, and additional checkpoints. For Docker, set `EVAL_ASSET_PROFILE=research` when creating the stack. Run `ops.assets` for original HRM and LoopedWSP assets. Install `requirements-research.txt` for TRM and FPRM. Configure CUDA-enabled interpreters using `HRM_PYTHON`, `EBR_PYTHON`, `TRM_PYTHON`, `FPRM_PYTHON` or `WSP_PYTHON`. The first four accept a corresponding `_DEVICE=cuda` setting. The written Sudoku adapter uses CUDA when its PyTorch can access it. Banking77 weights can be regenerated with `python -m ops.prepare_suite train --output retrained.npz`. A changed digest needs a new revision. The Banking77 data came from [PolyAI's CC BY 4.0 dataset](https://huggingface.co/datasets/PolyAI/banking77).
+
+### Reproduce the Maze-Hard comparisons
+
+The paper protocol checks both any independently verified shortest path and exact agreement with the dataset's canonical answer. The reference answer stays in the sealed evaluator manifest. Every scheduled case stays in the denominator, including timeouts. Model recurrence counts keep their original units. Latencies include the actual hardware and worker overhead.
+
+```sh
+python -m ops.maze_protocol prepare --count 50 --models wsp trm-alpha fprm-64 fprm-256 --output compute.json
+python -m ops.suite run compute.json --output compute-evidence.json
+python -m ops.maze_protocol report EDITION_SEAL --output compute-summary.json
+```
+
+The FPRM edition uses the [official source](https://github.com/nilskiKonjIzDunava/fprm) and [Maze-Hard checkpoint](https://huggingface.co/fixed-point-reasoners/fprm). The measured profiles use a single deterministic restart and two bounded iteration caps. The upstream scaling result uses a cap of 35,000 iterations and multiple restart seeds. Use `--count 1000 --models wsp hrm` to seal the complete Maze-Hard test split. After `ops.suite seal`, run `ops.suite execute EDITION_SEAL --model wsp --lanes 6` and a separate HRM lane if the hardware permits. Model-scoped leases let interrupted workers resume safely. For a dedicated accelerator worker, give its environment a TLS-protected `EVAL_DATABASE_URL`, the pinned source and model mount, and the matching CUDA runtime. Management credentials stay with the console.
 
 ### Native studies and public access
 
 The [task-generic operator workflow](../skills/flagsmith-model-rollout/references/universal.md) covers calibration, evidence reconciliation and cohort containment. Banking77 native A/A and A/B are separate 0% drafts. The archived Maze release contains the completed native calibration and A/B, with verified occurrences, Bayesian inference, promotion and a strict-latency override. The paced Maze study uses seeded slots with one dispatch per 15-minute window and preserves expired slots.
 
 The public Vercel workspace serves a read-only release and benchmark archive. A self-hosted relay provides live projections, model inference, enrollment, and operator controls.
+
+### Browser operator console
+
+```sh
+CONTROL_CONSOLE_URL=http://127.0.0.1:8799 docker compose --profile control up -d --build --wait
+```
+
+Open [the operator console](http://127.0.0.1:8799). Obtain your role credential privately from `/auth/reviewer` or `/auth/operator` in the `console` container. The reviewer can read and preview a registered task-generic study. The operator can apply that preview using its current digest. The console requires an exact origin, signs short-lived sessions, and rereads the native state when applying an action. It records the browser operator role and native readback in the local audit ledger. Keep this service on loopback or behind a private HTTPS access layer. The relay and Vercel build do not mount its credentials.

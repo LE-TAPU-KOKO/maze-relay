@@ -37,6 +37,12 @@ async def worker(ledger, interval):
         await asyncio.sleep(interval)
 
 
+async def execute(ledger,seal,model,lanes):
+    registry=Registry()
+    await asyncio.gather(*(drain(ledger,registry,seal,model=model) for _ in range(lanes)))
+    return {"seal":seal,"counts":ledger.counts(seal)}
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     sub = parser.add_subparsers(dest="action", required=True)
@@ -47,6 +53,10 @@ def main():
     inspect = sub.add_parser("inspect")
     inspect.add_argument("seal")
     inspect.add_argument("--offset", type=int, default=0)
+    start = sub.add_parser("execute")
+    start.add_argument("seal")
+    start.add_argument("--model",required=True)
+    start.add_argument("--lanes",type=int,choices=range(1,9),default=1)
     runner=sub.add_parser("worker")
     runner.add_argument("--interval",type=int,default=3)
     args = parser.parse_args()
@@ -56,7 +66,9 @@ def main():
             parser.error("Polling interval must be positive")
         asyncio.run(worker(ledger,args.interval))
         return
-    if args.action == "inspect":
+    if args.action == "execute":
+        result = asyncio.run(execute(ledger,args.seal,args.model,args.lanes))
+    elif args.action == "inspect":
         result = project(ledger,args.seal,offset=args.offset)
     else:
         edition = Edition.model_validate_json(args.manifest.read_bytes())

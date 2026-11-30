@@ -191,7 +191,8 @@ def runtime_config(request:Request):
         session_present=True
     except HTTPException:
         session_present=False
-    return JSONResponse({"execution":"relay","session_present":session_present},
+    return JSONResponse({"execution":"relay","session_present":session_present,
+                         "control_console":os.getenv("CONTROL_CONSOLE_URL") or None},
                         headers={"Cache-Control":"private, no-store"})
 
 

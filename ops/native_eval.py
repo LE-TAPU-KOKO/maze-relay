@@ -180,7 +180,7 @@ def plan(action,key,ctl=None):
     return result | {"approval":digest(result)[:16]}
 
 
-def apply(action,key,approval):
+def apply(action,key,approval,*,actor="cli"):
     ctl=Platform()
     proposal=plan(action,key,ctl)
     if not hmac.compare_digest(proposal["approval"],approval):
@@ -204,7 +204,7 @@ def apply(action,key,approval):
         expected={"enabled":payload["enabled"]}
     if result!=expected:
         raise RuntimeError("Native readback differs from approved change")
-    audit={"time":time.time(),"plan":proposal,"observed":result}
+    audit={"time":time.time(),"actor":actor,"plan":proposal,"observed":result}
     with (STATE/"eval-native-audit.jsonl").open("a",encoding="utf-8") as stream:
         stream.write(json.dumps(audit)+"\n")
     return audit

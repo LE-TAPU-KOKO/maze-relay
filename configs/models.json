@@ -119,5 +119,27 @@
     "source": "https://github.com/wwillchen/ebr",
     "release_eligible": false,
     "device": "cpu"
+  },
+  {
+    "id": "fprm-64",
+    "label": "FPRM · 64 step cap",
+    "task": "maze",
+    "revision": "author-step-78120-restart-one-cap-64",
+    "entry": "harness.eval.fprm:FPRMMaze64",
+    "digest": "f7470825b3398e1cc56282e220a8aef7b33cb78cdd156ec27dee0d6f0cbd0c7d",
+    "source": "https://huggingface.co/fixed-point-reasoners/fprm",
+    "release_eligible": false,
+    "device": "cpu"
+  },
+  {
+    "id": "fprm-256",
+    "label": "FPRM · 256 step cap",
+    "task": "maze",
+    "revision": "author-step-78120-restart-one-cap-256",
+    "entry": "harness.eval.fprm:FPRMMaze",
+    "digest": "f7470825b3398e1cc56282e220a8aef7b33cb78cdd156ec27dee0d6f0cbd0c7d",
+    "source": "https://huggingface.co/fixed-point-reasoners/fprm",
+    "release_eligible": false,
+    "device": "cpu"
   }
 ]

@@ -19,7 +19,8 @@ class Worker:
         if self.process and self.process.returncode is None:
             return
         interpreter = {"hrm": "HRM_PYTHON", "ebr-maze": "EBR_PYTHON", "ebr-sudoku": "EBR_PYTHON",
-                       "wsp-sudoku": "WSP_PYTHON", "trm-alpha": "TRM_PYTHON"}.get(self.key)
+                       "wsp-sudoku": "WSP_PYTHON", "trm-alpha": "TRM_PYTHON",
+                       "fprm-64": "FPRM_PYTHON", "fprm-256": "FPRM_PYTHON"}.get(self.key)
         python = os.getenv(interpreter, sys.executable) if interpreter else sys.executable
         env = {**os.environ, "OPENBLAS_NUM_THREADS":"1", "OMP_NUM_THREADS":"1"}
         self.process = await asyncio.create_subprocess_exec(python, "-u", "-m", "harness.worker", self.spec["entry"],

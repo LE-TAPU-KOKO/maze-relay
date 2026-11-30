@@ -2,8 +2,9 @@ import React, { useEffect, useState } from "react";
 import { createRoot } from "react-dom/client";
 import { AnimatePresence, LayoutGroup, MotionConfig, motion } from "motion/react";
 import { datasets, describe, millis, percent, read, scoreRows } from "./data.js";
-import { Maze, Output, Playback, Tube } from "./visuals.jsx";
+import { Output, Playback, Tube } from "./visuals.jsx";
 import { ReceiptLedger } from "./receipt-ledger.jsx";
+import { Explore } from "./explore.jsx";
 import "./style.css";
 
 const NAV = [
@@ -61,45 +62,32 @@ function JoinRelay({onJoin}) {
   </form>;
 }
 
-function Explore({editions}) {
-  const demo=useReport("/data/lab.json").data?.replay;
-  return <>
-    <section className="hero">
-      <div><div className="eyebrow"><span className="signal"/> MODEL EVALUATION WORKSPACE</div>
-      <h1>Find the failure.<br/><em>Then ship.</em></h1>
-      <p>Compare model versions on the same cases. Replay every result. Give the winning candidate a controlled rollout with Flagsmith.</p>
-      <div className="actions"><button className="primary" onClick={() => go("benchmark","maze-checkpoint-matrix")}>Explore benchmarks ↗</button>
-        <button onClick={() => go("control")}>Open Control Room</button></div></div>
-      <motion.div className="hero-image" initial={{opacity:0,scale:.97}} animate={{opacity:1,scale:1}} transition={{duration:.65}}>
-        <div className="corner"><b>CASE REPLAY</b><span>30 × 30</span></div>
-        {demo && <Maze grid={demo.grid} output={demo.arena[1].path}/>}
-        <div className="corner"><span>RECORDED OUTPUT</span><span className="green">VERIFIED</span></div>
-      </motion.div>
-    </section>
-    <div className="section-head"><h2>Benchmark catalog</h2><span>Versioned tasks and model revisions</span></div>
-    <div className="catalog">{editions.map((entry,index) => <motion.article className="card" key={entry.id}
-      initial={{opacity:0,y:12}} animate={{opacity:1,y:0}} transition={{delay:index*.045}}>
-      <div className="eyebrow">{entry.tag}</div><h3>{entry.name}</h3><p>{entry.detail}</p>
-      <button className="flat" onClick={() => go("benchmark",entry.id)}>Open edition ↗</button></motion.article>)}</div>
-  </>;
-}
-
 function Workspace({kind,edition,id,editions,pageOffset}) {
   const selected = editions.find(item => item.id===edition) ?? editions[0];
-  const offset=selected.seal && /^\d{1,4}$/.test(pageOffset ?? "") ? Number(pageOffset) : 0;
-  const reportPath=selected.seal ? `/api/eval/editions/${selected.seal}/cases?offset=${offset}` : `/data/eval/${selected.id}.json`;
+  const size=20;
+  const requestedOffset=/^\d{1,4}$/.test(pageOffset ?? "") ? size*Math.floor(Number(pageOffset)/size) : 0;
+  const reportPath=selected.seal ? `/api/eval/editions/${selected.seal}/cases?offset=${requestedOffset}` : `/data/eval/${selected.id}.json`;
   const {data,error} = useReport(reportPath, selected.seal ? 6000 : undefined);
   const [search,query] = useState("");
   const [failure,setFailure] = useState(false);
   const [modelPair, setPair] = useState([]);
   useEffect(() => {query("");setFailure(false);setPair([]);},[selected.id]);
-  const active = data?.cases.find(item => item.id===id) ?? data?.cases[0];
+  const failures=new Set(data?.receipts.filter(row=>row.result && !row.result.verified).map(row=>row.result.case));
+  const matching=data?.cases.filter(item=>item.id.includes(search.toLowerCase()) && (!failure || failures.has(item.id))) ?? [];
+  const paged=Boolean(selected.seal || matching.length > 60 || (requestedOffset && data?.total > 60));
+  const lastPage=Math.max(0,Math.ceil(matching.length/size)-1);
+  const selectedPosition=pageOffset ? -1 : matching.findIndex(item=>item.id===id);
+  const linkedOffset=selectedPosition<0 ? requestedOffset : size*Math.floor(selectedPosition/size);
+  const offset=selected.seal ? requestedOffset : paged ? Math.min(linkedOffset,size*lastPage) : 0;
+  const cases=paged && !selected.seal ? matching.slice(offset,offset+size) : matching;
+  const active = cases.find(item => item.id===id) ?? cases[0];
   const caseRows = data?.receipts.filter(row => row.result?.case===active?.id) ?? [];
   const scores = data ? scoreRows(data) : [];
   const choices = modelPair.length ? modelPair : scores.slice(0,2).map(row => row.id);
   const displayed = kind === "arena" ? choices.map(key => caseRows.find(row => row.model === key)).filter(Boolean) : caseRows;
-  const cases = data?.cases.filter(item => item.id.includes(search.toLowerCase()) &&
-      (!failure || data.receipts.some(r=>r.result?.case===item.id && !r.result.verified))) ?? [];
+  const canonical=scores.some(row=>row.canonical_exact!==undefined);
+  const measuresIterations=scores.some(row=>row.median_iterations!==undefined);
+  const pageCount=Math.ceil((selected.seal ? data?.total ?? 0 : matching.length)/size);
   return <>
     <PageHead kicker={kind==="arena" ? "SYNCHRONIZED OUTPUT REPLAY" : "SEALED MODEL EVALUATION"} title={kind==="arena" ? "Arena" : "Benchmarks"}
       copy={kind==="arena" ? "Select a case and inspect both recorded model outputs on the same timeline." : "Every model sees the same input. Scores come from the task verifier and include measured failures."}>
@@ -112,20 +100,23 @@ function Workspace({kind,edition,id,editions,pageOffset}) {
       {kind==="benchmark" && <section className="card leaderboard">
         <div className="section-head"><div><h2>{selected.name}</h2><p>{data.total} shared inputs · {data.counts.complete ?? 0} completed model runs</p></div>
           <a href={reportPath}>Evidence JSON ↗</a></div>
-        <div className="scroll"><table><thead><tr><th>Model revision</th><th>Verified</th><th>Request p95</th><th>Source</th></tr></thead>
+        <div className="scroll"><table><thead><tr><th>Model revision</th><th>Verified</th>{canonical && <th>Canonical exact</th>}
+          {measuresIterations && <th>Median iterations</th>}<th>Request p95</th><th>Source</th></tr></thead>
         <tbody>{scores.map(row=><motion.tr layout key={row.id}><td><b>{row.label}</b><small>{row.revision}</small></td>
           <td><div className="score"><b>{row.verified} / {row.total}</b><Tube percentage={row.total ? row.verified/row.total : 0}/></div></td>
+          {canonical && <td>{row.canonical_exact===undefined ? "—" : row.canonical_exact+" / "+row.total}</td>}
+          {measuresIterations && <td>{row.median_iterations ?? "—"}</td>}
           <td>{millis(row.p95)}</td><td>{row.source.startsWith("https://")?<a href={row.source}>Artifact ↗</a>:"Reference"}</td></motion.tr>)}</tbody></table></div>
-        {selected.kind==="maze" && !selected.seal && <p>Request latency includes worker effects. The original matrix used NumPy on CPU for the written models and CUDA for HRM and EBR. The recursive baseline edition used CUDA for both models.</p>}
+        {selected.compute && <p>{selected.compute} Request latency includes worker effects.</p>}
         <div className="seal"><code>{data.seal}</code> Immutable edition fingerprint</div>
       </section>}
       <div className="comparison">
-        <aside className="card case-shelf"><div className="section-head"><h2>Cases</h2><small>{cases.length}</small></div>
+        <aside className="card case-shelf"><div className="section-head"><h2>Cases</h2><small>{selected.seal ? cases.length : matching.length}</small></div>
           <label><span>Find case</span><input placeholder="Case ID" value={search} onChange={event=>query(event.target.value)}/></label>
           <label className="check"><input type="checkbox" checked={failure} onChange={event=>setFailure(event.target.checked)}/> Show failures</label>
-          {selected.seal && <label className="select">Case page<select aria-label="Case page" value={offset}
+          {paged && pageCount>1 && <label className="select">Case page<select aria-label="Case page" value={offset}
             onChange={e=>go(kind,selected.id,null,Number(e.target.value))}>
-              {Array.from({length:Math.ceil(data.total/20)},(_,index)=><option key={index} value={index*20}>Page {index+1}</option>)}
+              {Array.from({length:pageCount},(_,index)=><option key={index} value={index*size}>Page {index+1}</option>)}
             </select></label>}
           <div className="case-list">{cases.map(item => <button key={item.id} aria-pressed={item.id===active?.id}
             onClick={() => go(kind,selected.id,item.id,offset)}>{item.id}<span>↗</span></button>)}</div>
@@ -202,7 +193,7 @@ function useControl() {
   return state;
 }
 
-function Control() {
+function Control({consoleUrl}) {
   const {data,live}=useControl();
   const [selected,pick]=useState(null);
   const item=data?.studies.find(row=>row.key===selected) ?? data?.studies[0];
@@ -211,7 +202,8 @@ function Control() {
   const arms=item?.report?.arms;
   const entries=Array.isArray(arms) ? arms.map(row=>[row.variant,row]) : Object.entries(arms ?? {});
   return <><PageHead kicker="NATIVE FLAGSMITH CONTROL" title="Control Room" copy="Follow the native flag, cohort, exposure, and measurement at each step of the release.">
-      <span className={"status "+(live && !stale ? "green" : "amber")}>{live ? (stale?"Stale relay projection":"Live relay projection"):"Published snapshot"}</span></PageHead>
+      <span className={"status "+(live && !stale ? "green" : "amber")}>{live ? (stale?"Stale relay projection":"Live relay projection"):"Published snapshot"}</span>
+      {consoleUrl && <a href={consoleUrl}>Open operator console ↗</a>}</PageHead>
     {!data && <div className="notice">No native projection is available yet. The operator can publish one with <code>python -m ops.control</code>.</div>}
     {data && <><div className="control-status"><div><small>Warehouse</small><b>{data.warehouse.map(entry=>entry.status).join(", ")}</b></div>
       <div><small>Native studies</small><b>{data.studies.length}</b></div><div><small>Last readback</small><b>{last?.toLocaleTimeString()}</b></div></div>
@@ -292,14 +284,17 @@ function App() {
   useEffect(()=>{const change=()=>set(params());window.addEventListener("hashchange",change);return()=>window.removeEventListener("hashchange",change)},[]);
   const desired=route.get("view");
   const page=NAV.some(([key])=>key===desired)?desired:"explore";
+  const replay=useReport(page==="explore" ? "/data/lab.json" : null).data?.replay;
   return <MotionConfig reducedMotion="user"><a className="skip" href="#main">Skip to content</a>
     <header className="topline"><a className="brand" href="#view=explore"><img src="/mark.svg" width="28" height="28" alt=""/> Maze Relay</a>
       <nav aria-label="Workspace">{NAV.map(([key,label])=><a key={key} href={`#view=${key}`} aria-current={page===key?"page":undefined}>
         {label}{page===key && <motion.span className="navmark" layoutId="navmark"/>}</a>)}</nav><a href="/#overview" className="archive">Archive ↗</a>
     </header><main id="main"><AnimatePresence mode="wait" initial={false}>
       <motion.div key={page} className="route" initial={{opacity:0,y:11}} animate={{opacity:1,y:0}} exit={{opacity:0,y:-5}} transition={{duration:.22}}>
-      {page==="explore" && <>{runtime?.execution==="relay" && !participant && <JoinRelay onJoin={()=>setJoined(true)}/>}<Explore editions={editions}/></>}
-      {page==="studio" && <Studio/>}{page==="control" && <Control/>}{page==="monitor" && <Monitor/>}
+      {page==="explore" && <Explore editions={editions} replay={replay} navigate={go}>
+        {runtime?.execution==="relay" && !participant && <JoinRelay onJoin={()=>setJoined(true)}/>}
+      </Explore>}
+      {page==="studio" && <Studio/>}{page==="control" && <Control consoleUrl={runtime?.control_console}/>}{page==="monitor" && <Monitor/>}
       {["arena","benchmark"].includes(page) && <Workspace kind={page} edition={route.get("edition")} id={route.get("case")} editions={editions} pageOffset={route.get("offset")}/>}
       </motion.div></AnimatePresence>
     </main><footer className="site-foot"><span>Maze Relay · Evaluation and rollout</span><a href="https://github.com/LE-TAPU-KOKO/maze-relay">Source ↗</a></footer></MotionConfig>;

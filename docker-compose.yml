@@ -71,12 +71,13 @@ services:
     depends_on: {migrate: {condition: service_completed_successfully}}
   setup:
     <<: *harness
-    environment: {<<: *runtime, CONTROL_STATE: /operator}
+    environment: {<<: *runtime, CONTROL_STATE: /operator, EVAL_ASSET_PROFILE: '${EVAL_ASSET_PROFILE:-starter}'}
     volumes: [appstate:/state,assets:/assets,operator:/operator,eval-secrets:/secrets:ro]
     depends_on: [flagsmith,processor]
-    command: ["/bin/sh","-ec","python -m ops.assets && python -m ops.eval_assets && python -m ops.bootstrap"]
+    command: ["/bin/sh","-ec",'python -m ops.assets && python -m ops.eval_assets --profile "$$EVAL_ASSET_PROFILE" && python -m ops.bootstrap']
   relay:
     <<: *harness
+    environment: {<<: *runtime, CONTROL_CONSOLE_URL: '${CONTROL_CONSOLE_URL:-}'}
     read_only: true
     tmpfs: ["/tmp:size=64m,mode=1777"]
     init: true
@@ -113,4 +114,22 @@ services:
     environment: {<<: *runtime, CONTROL_STATE: /operator,EVIDENCE_DIR: /state/evidence,RELAY_URL: http://relay:8787}
     volumes: [appstate:/state,assets:/assets:ro,operator:/operator,eval-secrets:/secrets:ro]
     entrypoint: ["python","-m"]
-volumes: {platform-secrets: {}, eval-secrets: {}, pgdata: {}, evaldata: {}, assets: {}, appstate: {}, operator: {}}
+  console-keys:
+    <<: *harness
+    profiles: ["control"]
+    command: ["/bin/sh","-ec","umask 077; python -m ops.control_console --keys /auth --provision"]
+    volumes: [control-auth:/auth]
+  console:
+    <<: *harness
+    profiles: ["control"]
+    environment: {<<: *runtime, CONTROL_STATE: /operator, CONSOLE_ORIGIN: '${CONTROL_CONSOLE_URL:-http://127.0.0.1:8799}'}
+    command: ["/bin/sh","-ec",'exec python -m ops.control_console --bind 0.0.0.0 --keys /auth --origin "$$CONSOLE_ORIGIN"']
+    ports: ["127.0.0.1:${CONTROL_PORT:-8799}:8799"]
+    volumes: [appstate:/state,operator:/operator:ro,eval-secrets:/secrets:ro,control-auth:/auth:ro]
+    depends_on: {setup: {condition: service_completed_successfully}, console-keys: {condition: service_completed_successfully}}
+    restart: unless-stopped
+    read_only: true
+    init: true
+    tmpfs: ["/tmp:size=64m,mode=1777"]
+    security_opt: ["no-new-privileges:true"]
+volumes: {platform-secrets: {}, eval-secrets: {}, pgdata: {}, evaldata: {}, assets: {}, appstate: {}, operator: {}, control-auth: {}}

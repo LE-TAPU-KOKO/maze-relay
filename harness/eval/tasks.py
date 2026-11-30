@@ -19,14 +19,19 @@ def maze_input(value, expected):
     path = shortest(grid)
     if not path:
         raise ValueError("The goal is unreachable")
-    return grid, path
+    if expected is not None:
+        if not isinstance(expected, str) or not verify(grid, expected, path)[0]:
+            raise ValueError("The canonical answer has to be a verified shortest path")
+    return grid, (path, expected)
 
 
 def maze_score(grid, output, reference):
+    shortest_path, canonical = reference
+    checks = {"canonical_exact": output == canonical} if canonical is not None else None
     if not isinstance(output, str):
-        return Verdict(verified=False, reason="invalid-output")
-    path, reason = verify(grid, output, reference)
-    return Verdict(verified=bool(path), reason=reason.replace("_", "-"), output=path or None)
+        return Verdict(verified=False, reason="invalid-output", checks=checks)
+    path, reason = verify(grid, output, shortest_path)
+    return Verdict(verified=bool(path), reason=reason.replace("_", "-"), output=path or None, checks=checks)
 
 
 def intent_input(value, expected):

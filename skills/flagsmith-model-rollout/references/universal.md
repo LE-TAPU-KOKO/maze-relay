@@ -10,6 +10,8 @@ Use this workflow for a task other than the original Maze serving release. Open 
 4. Preview start with `ops.native_eval start STUDY`. Pass the reviewed digest and environment fingerprint as JSON on stdin to `ops.job before-write start --study STUDY`. This performs a fresh read and returns the scoped decision with zero writes.
 5. Use the approved native change only after confirming the scope. Verify the resulting status and audience before dispatch.
 
+The opt-in self-hosted browser console supports the same review. Reviewers can inspect a plan. Operators type the reviewed digest to invoke the same CLI workflow. Keep the management credentials and console authentication volume out of the participant relay. The [workspace guide](../../../docs/universal-workspace.md) covers the origin and session setup.
+
 ## Run, close and recover
 
 - Dispatch `ops.native_eval traffic STUDY --base http://relay:8787` after admission is active. These are explicitly simulated requests. Track the original sealed IDs and resolve an unknown exposure acknowledgement before retrying.

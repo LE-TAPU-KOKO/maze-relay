@@ -13,8 +13,8 @@ from .paper import fetch as fetch_paper
 from harness.eval.adapters import INTENT
 
 
-def unpack_source(name, prefix):
-    root = ARTIFACTS/"universal"
+def unpack_source(name, prefix, directory="universal"):
+    root = ARTIFACTS/directory
     source = root/name
     with zipfile.ZipFile(source) as archive:
         for entry in archive.infolist():
@@ -37,6 +37,7 @@ def prepare(profile):
     if profile=="research":
         unpack_source("ebr-source.zip", "ebr-5036bda850a3db12f0db381935d1a4cbbfda9c30")
         unpack_source("trm-source.zip", "TinyRecursiveModels-413f2f5c290e4091fda8efd73c7a2b3e329e1527")
+        unpack_source("source-main.zip", "fprm-b291252387b2656d7a7bc2719d9317e6d812b283", "universal/fprm")
         fetch_paper()
     bundled=ROOT/"configs"/"starter"/"intent-models.npz"
     expected=next(model["digest"] for model in json.loads((ROOT/"configs/models.json").read_text()) if model["id"]=="word-nb")

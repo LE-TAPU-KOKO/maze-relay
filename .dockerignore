@@ -5,6 +5,9 @@
 !harness/*.py
 !ops/
 !ops/*.py
+!ops/console/
+!ops/console/**
+!requirements-research.txt
 !docs/
 !docs/plans/
 !docs/plans/reference-artifacts.lock.json

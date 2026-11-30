@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Maze Relay operator console</title><link rel="stylesheet" href="console.css"><script defer src="console.js"></script></head>
+<body><main>
+<header><p>MAZE RELAY / SELF-HOSTED</p><h1>Operator console</h1><p>Review the exact native change and confirm its scope before applying it.</p></header>
+<form id="login"><label>Console credential<input name="key" type="password" maxlength="128" autocomplete="current-password" required></label><button>Sign in</button></form>
+<div id="work" hidden>
+<div class="between"><p id="role"></p><button id="logout" type="button">Sign out</button></div>
+<form id="preview">
+<label>Registered study<select name="study" required></select></label>
+<label>Action<select name="action" required><option value="start">Start</option><option value="close">Close at control</option><option value="quarantine">Quarantine cohort</option><option value="restore">Restore cohort</option></select></label>
+<button>Preview native change</button>
+</form>
+<pre id="proposal" hidden></pre>
+<form id="decision" hidden><label>Type the reviewed digest<input name="digest" required minlength="16" maxlength="16" pattern="[0-9a-f]{16}" autocomplete="off"></label>
+<button>Apply reviewed change</button></form>
+</div>
+<p id="status" role="status"></p>
+</main></body></html>
