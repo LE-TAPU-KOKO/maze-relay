@@ -1,0 +1,328 @@
+{
+  "source": "Three fixed waves of eight HTTP clients against fresh hosted CPU serving relay",
+  "run": "https://github.com/LE-TAPU-KOKO/maze-relay/actions/runs/46472287747",
+  "artifact": "https://github.com/LE-TAPU-KOKO/maze-relay/actions/runs/46472287747/artifacts/15403992541",
+  "archive_sha256": "993fddb43137b3827be1b25eb050e8173cb1be17db38a9ee752c62a6e5aa8181",
+  "relay_commit": "c99e1c4bd92ac4fa51116f79be0f44a5957304d9",
+  "hardware": [
+    "Architecture:                            x86_64",
+    "CPU(s):                                  4",
+    "Vendor ID:                               GenuineIntel",
+    "Model name:                              Intel(R) Xeon(R) 6975P-C"
+  ],
+  "receipt": {
+    "protocol_sha256": "aeab8c6923a269026ff61cfd1a0bb793c95028bfa149eb505db76494e5a70372",
+    "boot": "ec72208185c8",
+    "enrolled": 0,
+    "lanes": {
+      "strict": {
+        "count": 12,
+        "p95_ms": 1191.6,
+        "http": {
+          "200": 12
+        },
+        "within_sla_and_valid": 12,
+        "fallbacks": 12
+      },
+      "standard": {
+        "count": 12,
+        "p95_ms": 20017.91,
+        "http": {
+          "200": 12
+        },
+        "within_sla_and_valid": 11,
+        "fallbacks": 11
+      }
+    },
+    "receipts": [
+      {
+        "id": "sla-0-0",
+        "lane": "strict",
+        "traffic": "clean",
+        "http": 200,
+        "http_ms": 1180.37,
+        "within_sla": true,
+        "verified_path": true,
+        "assigned": "hrm",
+        "served": "rescue",
+        "reason": "inference_deadline"
+      },
+      {
+        "id": "sla-0-1",
+        "lane": "strict",
+        "traffic": "clean",
+        "http": 200,
+        "http_ms": 1186.11,
+        "within_sla": true,
+        "verified_path": true,
+        "assigned": "hrm",
+        "served": "rescue",
+        "reason": "inference_deadline"
+      },
+      {
+        "id": "sla-0-2",
+        "lane": "strict",
+        "traffic": "shifted",
+        "http": 200,
+        "http_ms": 1187.07,
+        "within_sla": true,
+        "verified_path": true,
+        "assigned": "hrm",
+        "served": "rescue",
+        "reason": "inference_deadline"
+      },
+      {
+        "id": "sla-0-3",
+        "lane": "strict",
+        "traffic": "shifted",
+        "http": 200,
+        "http_ms": 1187.66,
+        "within_sla": true,
+        "verified_path": true,
+        "assigned": "hrm",
+        "served": "rescue",
+        "reason": "inference_deadline"
+      },
+      {
+        "id": "sla-0-4",
+        "lane": "standard",
+        "traffic": "clean",
+        "http": 200,
+        "http_ms": 6613.52,
+        "within_sla": true,
+        "verified_path": true,
+        "assigned": "hrm",
+        "served": "rescue",
+        "reason": "broken_or_branched_path"
+      },
+      {
+        "id": "sla-0-5",
+        "lane": "standard",
+        "traffic": "clean",
+        "http": 200,
+        "http_ms": 10985.33,
+        "within_sla": true,
+        "verified_path": true,
+        "assigned": "hrm",
+        "served": "rescue",
+        "reason": "broken_or_branched_path"
+      },
+      {
+        "id": "sla-0-6",
+        "lane": "standard",
+        "traffic": "shifted",
+        "http": 200,
+        "http_ms": 15186.89,
+        "within_sla": true,
+        "verified_path": true,
+        "assigned": "hrm",
+        "served": "rescue",
+        "reason": "nonoptimal_or_disconnected"
+      },
+      {
+        "id": "sla-0-7",
+        "lane": "standard",
+        "traffic": "shifted",
+        "http": 200,
+        "http_ms": 19411.5,
+        "within_sla": true,
+        "verified_path": true,
+        "assigned": "hrm",
+        "served": "rescue",
+        "reason": "broken_or_branched_path"
+      },
+      {
+        "id": "sla-1-0",
+        "lane": "strict",
+        "traffic": "clean",
+        "http": 200,
+        "http_ms": 1185.88,
+        "within_sla": true,
+        "verified_path": true,
+        "assigned": "hrm",
+        "served": "rescue",
+        "reason": "inference_deadline"
+      },
+      {
+        "id": "sla-1-1",
+        "lane": "strict",
+        "traffic": "clean",
+        "http": 200,
+        "http_ms": 1185.95,
+        "within_sla": true,
+        "verified_path": true,
+        "assigned": "hrm",
+        "served": "rescue",
+        "reason": "inference_deadline"
+      },
+      {
+        "id": "sla-1-2",
+        "lane": "strict",
+        "traffic": "shifted",
+        "http": 200,
+        "http_ms": 1191.6,
+        "within_sla": true,
+        "verified_path": true,
+        "assigned": "hrm",
+        "served": "rescue",
+        "reason": "inference_deadline"
+      },
+      {
+        "id": "sla-1-3",
+        "lane": "strict",
+        "traffic": "shifted",
+        "http": 200,
+        "http_ms": 1189.6,
+        "within_sla": true,
+        "verified_path": true,
+        "assigned": "hrm",
+        "served": "rescue",
+        "reason": "inference_deadline"
+      },
+      {
+        "id": "sla-1-4",
+        "lane": "standard",
+        "traffic": "clean",
+        "http": 200,
+        "http_ms": 6639.99,
+        "within_sla": true,
+        "verified_path": true,
+        "assigned": "hrm",
+        "served": "rescue",
+        "reason": "nonoptimal_or_disconnected"
+      },
+      {
+        "id": "sla-1-5",
+        "lane": "standard",
+        "traffic": "clean",
+        "http": 200,
+        "http_ms": 10975.4,
+        "within_sla": true,
+        "verified_path": true,
+        "assigned": "hrm",
+        "served": "rescue",
+        "reason": "broken_or_branched_path"
+      },
+      {
+        "id": "sla-1-6",
+        "lane": "standard",
+        "traffic": "shifted",
+        "http": 200,
+        "http_ms": 15151.99,
+        "within_sla": true,
+        "verified_path": true,
+        "assigned": "hrm",
+        "served": "rescue",
+        "reason": "nonoptimal_or_disconnected"
+      },
+      {
+        "id": "sla-1-7",
+        "lane": "standard",
+        "traffic": "shifted",
+        "http": 200,
+        "http_ms": 19338.38,
+        "within_sla": true,
+        "verified_path": true,
+        "assigned": "hrm",
+        "served": "hrm",
+        "reason": "verified"
+      },
+      {
+        "id": "sla-2-0",
+        "lane": "strict",
+        "traffic": "clean",
+        "http": 200,
+        "http_ms": 1178.67,
+        "within_sla": true,
+        "verified_path": true,
+        "assigned": "hrm",
+        "served": "rescue",
+        "reason": "inference_deadline"
+      },
+      {
+        "id": "sla-2-1",
+        "lane": "strict",
+        "traffic": "clean",
+        "http": 200,
+        "http_ms": 1180.27,
+        "within_sla": true,
+        "verified_path": true,
+        "assigned": "hrm",
+        "served": "rescue",
+        "reason": "inference_deadline"
+      },
+      {
+        "id": "sla-2-2",
+        "lane": "strict",
+        "traffic": "shifted",
+        "http": 200,
+        "http_ms": 1190.33,
+        "within_sla": true,
+        "verified_path": true,
+        "assigned": "hrm",
+        "served": "rescue",
+        "reason": "inference_deadline"
+      },
+      {
+        "id": "sla-2-3",
+        "lane": "strict",
+        "traffic": "shifted",
+        "http": 200,
+        "http_ms": 1190.52,
+        "within_sla": true,
+        "verified_path": true,
+        "assigned": "hrm",
+        "served": "rescue",
+        "reason": "inference_deadline"
+      },
+      {
+        "id": "sla-2-4",
+        "lane": "standard",
+        "traffic": "clean",
+        "http": 200,
+        "http_ms": 10611.03,
+        "within_sla": true,
+        "verified_path": true,
+        "assigned": "hrm",
+        "served": "rescue",
+        "reason": "broken_or_branched_path"
+      },
+      {
+        "id": "sla-2-5",
+        "lane": "standard",
+        "traffic": "clean",
+        "http": 200,
+        "http_ms": 6487.08,
+        "within_sla": true,
+        "verified_path": true,
+        "assigned": "hrm",
+        "served": "rescue",
+        "reason": "broken_or_branched_path"
+      },
+      {
+        "id": "sla-2-6",
+        "lane": "standard",
+        "traffic": "shifted",
+        "http": 200,
+        "http_ms": 16146.88,
+        "within_sla": true,
+        "verified_path": true,
+        "assigned": "hrm",
+        "served": "rescue",
+        "reason": "broken_or_branched_path"
+      },
+      {
+        "id": "sla-2-7",
+        "lane": "standard",
+        "traffic": "shifted",
+        "http": 200,
+        "http_ms": 20017.91,
+        "within_sla": false,
+        "verified_path": true,
+        "assigned": "hrm",
+        "served": "rescue",
+        "reason": "inference_deadline"
+      }
+    ]
+  }
+}

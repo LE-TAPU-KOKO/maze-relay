@@ -185,6 +185,8 @@ A separate 144-case same-CPU A/B passed native A/A calibration and reconciled ev
 
 The final native results and exposure snapshots for the original Maze Release were independently exported after completion. Both native snapshots report `is_final: true` at the experiment end time and reconcile with the archived A/A and A/B CSVs. [Final snapshot and reconciliation](evidence/maze-release-final-native.json)
 
+A separate CPU serving check ran three waves of eight concurrent clients. All 24 paths independently verified with zero experiment enrollments. The 1.25-second lane met **12/12** deadlines through fallback. The 20-second lane met **11/12** deadlines and fell back on **11/12** requests. [Preregistered workload](evidence/cpu-concurrent-sla-protocol.json) · [HTTP and verifier receipts](evidence/cpu-concurrent-sla.json)
+
 ### Promotion & strict-latency routing (post-experiment)
 
 After the fixed 800-maze trial cleared all release gates, the operator approved digest `ec70ac758a91cf79` to complete Experiment 2 at `weight_written` (`LoopedWSP`), rolling it out to 100% of standard traffic. Replaying the same participant and puzzle on the same running server (`boot 91b1ab737ca0`) shifted assignment from `hrm` (`813 ms`, `verified`) to `wsp` (`4219 ms`, `verified`) with zero restart. [Promotion receipt](evidence/promotion.json) · [Before](evidence/before-promotion.json) · [After](evidence/after-promotion.json) · [Completed dashboard](evidence/media/completed-dashboard.png)

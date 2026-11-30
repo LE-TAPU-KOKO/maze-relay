@@ -14,12 +14,24 @@
       "observations": []
     },
     {
+      "title": "Concurrent CPU serving and SLA",
+      "claim": "Three eight-client bursts returned 24 independently verified shortest paths. The strict lane met 12/12 deadlines through fallback. The standard lane met 11/12 deadlines, with one response 17.91 ms over its 20-second target.",
+      "scope": "A separate simulated serving workload on a fresh CPU relay. Experimental enrollment stayed at zero and all metrics include HTTP time.",
+      "label": "Concurrent serving validation",
+      "evidence": [
+        "cpu-concurrent-sla-protocol.json",
+        "cpu-concurrent-sla.json"
+      ],
+      "observations": []
+    },
+    {
       "title": "Maze-Hard exact solving",
       "claim": "The 19,936-weight checkpoint solves every reported Maze-Hard test maze.",
       "scope": "The native A/B compares deployed stacks on 800 total units. The offline probe independently verifies optimal paths on a subset.",
       "label": "archived deployment + offline sample",
       "evidence": [
         "ab-summary.json",
+        "maze-release-final-native.json",
         "paper-maze-scale.json"
       ],
       "observations": [
