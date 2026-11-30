@@ -24,3 +24,11 @@ The independent audit scored the supplemental repository at commit `eb60d07`. It
 1. Put the existing native Flagsmith inspection and approval workflow behind a scoped, discoverable read-only incident tool. Prove ambiguous and affected cases, stale refusal and an approved native apply with independent runtime readback.
 2. Exercise a fresh Compose consumer and reuse the approval boundary while measuring tool output and host-token usage.
 3. Publish the strongest remaining runnable proof and cold re-grade. Retain all measured adverse outcomes or limitations.
+
+## Pass evidence
+
+| Pass | Executed evidence |
+|---|---|
+| 1 | A live Codex CLI agent discovered the incident tools, isolated the affected cohort in a proposal, asked for scope on an ambiguous brief, and held on unreconciled evidence. Both exclusion digests were refused. The informed CLI reference reproduced the exact digest in two commands, with a 2,248 ms median machine time against 23,689 ms for the agent. Human time was outside the measurement. The real approval remains pending. [Agent receipt](../../evidence/incident-agent-rehearsal.json) |
+| 2 | GitHub-hosted Linux created an isolated stack in 134 seconds without downloading the Maze checkpoints. The mounted dispatch consumer completed all six worker jobs and proved verified routing, fallback, quarantine before exposure, and restoration on the same relay boot. Both live smoke arms use dispatch-v1. The paired queue verified both registered versions. [Hosted run](https://github.com/LE-TAPU-KOKO/maze-relay/actions/runs/46401591195) · [Runtime receipt](../../evidence/dispatch-hosted-rehearsal.json) |
+| 3 | Four fresh host turns loaded the copied skill through discovery and recovered identical facts about four native lifecycle actions. Projection reduced the evidence response from 3,767 to 301 bytes. Whole-turn median input increased from 81,219 to 89,927 tokens. The host turns reviewed recorded writes through read-only tools. [Trial receipts](../../evidence/hosted-skill-replay-comparison.json) |

@@ -71,6 +71,8 @@ TOOLS = [
 
 
 class Workbench:
+    tools = TOOLS
+
     def __init__(self, studies, trace=None):
         self.studies = studies
         self.trace = trace
@@ -102,7 +104,7 @@ class Workbench:
         elif method=="ping":
             result = {}
         elif method=="tools/list":
-            result = {"tools":TOOLS}
+            result = {"tools":self.tools}
         elif method=="tools/call":
             args = request.get("params") or {}
             failure = False

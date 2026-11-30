@@ -4,23 +4,22 @@ from collections import Counter
 import json
 import os
 from pathlib import Path
+import shutil
 import subprocess
 import sys
 from tempfile import TemporaryDirectory
 from time import perf_counter
 
 
-def run(codex, model, studies, brief, output):
+def launch(codex, model, module, argv, brief, output, *, skill=None):
     root = Path(__file__).resolve().parents[2]
     output = output.resolve()
     output.mkdir(parents=True,exist_ok=True)
     trace = output/"tool-trace.jsonl"
     if trace.exists() or (output/"host.jsonl").exists():
         raise ValueError("Use a fresh output directory per trial")
-    argv = ["-m","ops.incident_agent","mcp","--trace",str(trace)]
-    for study in studies:
-        argv.extend(["--study",study])
-    # The host has the two registered tools and no shell or open web search.
+    argv = ["-m",module,"--trace",str(trace),*argv]
+    # Add just this workbench and disable the host shell and open web search.
     # Scope and evidence come from the subprocess, not the prompt.
     options = ["mcp_servers.relay.command="+json.dumps(sys.executable),
                "mcp_servers.relay.args="+json.dumps(argv),
@@ -30,6 +29,10 @@ def run(codex, model, studies, brief, output):
         if name in os.environ:
             options.append(f"mcp_servers.relay.env.{name}="+json.dumps(str(Path(os.environ[name]).resolve())))
     with TemporaryDirectory(prefix="relay-agent-") as work:
+        if skill:
+            installed = Path(work)/".agents"/"skills"/skill.name
+            shutil.copytree(skill,installed)
+            options.append("mcp_servers.relay.env.RELAY_INSTALLED_SKILL="+json.dumps(str(installed/"SKILL.md")))
         cmd=[codex,"exec","-m",model,"--ephemeral","--ignore-user-config","--disable","shell_tool",
              "--sandbox","read-only","--skip-git-repo-check","--json","-C",work]
         for option in options:
@@ -46,10 +49,18 @@ def run(codex, model, studies, brief, output):
                     and event["item"].get("type")=="mcp_tool_call" and event["item"].get("server")=="relay")
     usage = next(event["usage"] for event in events if event["type"]=="turn.completed")
     receipts = [json.loads(line) for line in trace.read_text(encoding="utf-8").splitlines()] if trace.exists() else []
-    if not messages or not calls["inspect_studies"] or not receipts:
-        raise ValueError("Host did not inspect Flagsmith through the discovered workbench")
     return {"model":model,"wall_ms":elapsed,"usage":usage,"calls":dict(calls),
-            "final":messages[-1],"receipts":receipts}
+            "final":messages[-1] if messages else None,"receipts":receipts}
+
+
+def run(codex, model, studies, brief, output):
+    argv = ["mcp"]
+    for study in studies:
+        argv.extend(["--study",study])
+    result = launch(codex,model,"ops.incident_agent",argv,brief,output)
+    if not result["final"] or not result["calls"].get("inspect_studies") or not result["receipts"]:
+        raise ValueError("Host did not inspect Flagsmith through the discovered workbench")
+    return result
 
 
 def main():

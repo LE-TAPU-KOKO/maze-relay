@@ -1,0 +1,233 @@
+{
+  "source": "Codex CLI discovery and read-only replay of a native portable lifecycle",
+  "model": "gpt-5.6-sol",
+  "pairs": 2,
+  "trials": [
+    {
+      "pair": 1,
+      "mode": "full",
+      "usage": {
+        "input_tokens": 81153,
+        "cached_input_tokens": 47744,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 402,
+        "reasoning_output_tokens": 87
+      },
+      "wall_ms": 18250,
+      "calls": {
+        "load_workflow_skill": 1,
+        "review_workflow": 1
+      },
+      "trace": [
+        {
+          "tool": "load_workflow_skill",
+          "payload": {
+            "name": "flagsmith-model-rollout",
+            "sha256": "d41ef45da6fc3b14e10dc94c4f273dac727803edd76cd5a2b958b3e1c40cc615"
+          }
+        },
+        {
+          "tool": "review_workflow",
+          "payload": {
+            "mode": "full",
+            "facts_digest": "96e5a5987d4623f076af32adbc31f67b875e9a522842913d2abae762ddfa43bb",
+            "response_bytes": 3767
+          }
+        }
+      ],
+      "answer": {
+        "stages": {
+          "draft": {
+            "enabled": false,
+            "value": "baseline"
+          },
+          "activate": {
+            "enabled": true,
+            "value": "candidate"
+          },
+          "rollback": {
+            "enabled": false,
+            "value": "baseline"
+          },
+          "archive": {
+            "archived": true
+          }
+        },
+        "stale_approval_refused_for_all": true,
+        "git_dependency_blocked_archive": true,
+        "sdk_observed_activation_and_rollback": true
+      }
+    },
+    {
+      "pair": 1,
+      "mode": "compact",
+      "usage": {
+        "input_tokens": 80174,
+        "cached_input_tokens": 67072,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 388,
+        "reasoning_output_tokens": 14
+      },
+      "wall_ms": 17057,
+      "calls": {
+        "load_workflow_skill": 1,
+        "review_workflow": 1
+      },
+      "trace": [
+        {
+          "tool": "load_workflow_skill",
+          "payload": {
+            "name": "flagsmith-model-rollout",
+            "sha256": "d41ef45da6fc3b14e10dc94c4f273dac727803edd76cd5a2b958b3e1c40cc615"
+          }
+        },
+        {
+          "tool": "review_workflow",
+          "payload": {
+            "mode": "compact",
+            "facts_digest": "96e5a5987d4623f076af32adbc31f67b875e9a522842913d2abae762ddfa43bb",
+            "response_bytes": 301
+          }
+        }
+      ],
+      "answer": {
+        "stages": {
+          "draft": {
+            "enabled": false,
+            "value": "baseline"
+          },
+          "activate": {
+            "enabled": true,
+            "value": "candidate"
+          },
+          "rollback": {
+            "enabled": false,
+            "value": "baseline"
+          },
+          "archive": {
+            "archived": true
+          }
+        },
+        "stale_approval_refused_for_all": true,
+        "git_dependency_blocked_archive": true,
+        "sdk_observed_activation_and_rollback": true
+      }
+    },
+    {
+      "pair": 2,
+      "mode": "compact",
+      "usage": {
+        "input_tokens": 99680,
+        "cached_input_tokens": 65536,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 510,
+        "reasoning_output_tokens": 66
+      },
+      "wall_ms": 25666,
+      "calls": {
+        "load_workflow_skill": 1,
+        "review_workflow": 1
+      },
+      "trace": [
+        {
+          "tool": "load_workflow_skill",
+          "payload": {
+            "name": "flagsmith-model-rollout",
+            "sha256": "d41ef45da6fc3b14e10dc94c4f273dac727803edd76cd5a2b958b3e1c40cc615"
+          }
+        },
+        {
+          "tool": "review_workflow",
+          "payload": {
+            "mode": "compact",
+            "facts_digest": "96e5a5987d4623f076af32adbc31f67b875e9a522842913d2abae762ddfa43bb",
+            "response_bytes": 301
+          }
+        }
+      ],
+      "answer": {
+        "stages": {
+          "draft": {
+            "enabled": false,
+            "value": "baseline"
+          },
+          "activate": {
+            "enabled": true,
+            "value": "candidate"
+          },
+          "rollback": {
+            "enabled": false,
+            "value": "baseline"
+          },
+          "archive": {
+            "archived": true
+          }
+        },
+        "stale_approval_refused_for_all": true,
+        "git_dependency_blocked_archive": true,
+        "sdk_observed_activation_and_rollback": true
+      }
+    },
+    {
+      "pair": 2,
+      "mode": "full",
+      "usage": {
+        "input_tokens": 81285,
+        "cached_input_tokens": 58880,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 479,
+        "reasoning_output_tokens": 81
+      },
+      "wall_ms": 23211,
+      "calls": {
+        "load_workflow_skill": 1,
+        "review_workflow": 1
+      },
+      "trace": [
+        {
+          "tool": "load_workflow_skill",
+          "payload": {
+            "name": "flagsmith-model-rollout",
+            "sha256": "d41ef45da6fc3b14e10dc94c4f273dac727803edd76cd5a2b958b3e1c40cc615"
+          }
+        },
+        {
+          "tool": "review_workflow",
+          "payload": {
+            "mode": "full",
+            "facts_digest": "96e5a5987d4623f076af32adbc31f67b875e9a522842913d2abae762ddfa43bb",
+            "response_bytes": 3767
+          }
+        }
+      ],
+      "answer": {
+        "stages": {
+          "draft": {
+            "enabled": false,
+            "value": "baseline"
+          },
+          "activate": {
+            "enabled": true,
+            "value": "candidate"
+          },
+          "rollback": {
+            "enabled": false,
+            "value": "baseline"
+          },
+          "archive": {
+            "archived": true
+          }
+        },
+        "stale_approval_refused_for_all": true,
+        "git_dependency_blocked_archive": true,
+        "sdk_observed_activation_and_rollback": true
+      }
+    }
+  ],
+  "facts_equal": true,
+  "median_input_tokens": {
+    "full": 81219.0,
+    "compact": 89927.0
+  },
+  "scope": "A copied skill is loaded through a discovered tool. Native writes occurred in the source lifecycle. Review turns never write."
+}

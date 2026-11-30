@@ -1,0 +1,221 @@
+{
+  "proof": {
+    "source": "Fresh Docker Flagsmith project and detached consumer Git repository",
+    "timeline": [
+      {
+        "action": "draft",
+        "observed": {
+          "enabled": false,
+          "value": "baseline"
+        },
+        "cli_calls": 3,
+        "output_bytes": 80,
+        "cli_elapsed_ms": 643,
+        "stale_blocked": true
+      },
+      {
+        "action": "activate",
+        "observed": {
+          "enabled": true,
+          "value": "candidate"
+        },
+        "cli_calls": 5,
+        "output_bytes": 126,
+        "cli_elapsed_ms": 1363,
+        "stale_blocked": true
+      },
+      {
+        "action": "rollback",
+        "observed": {
+          "enabled": false,
+          "value": "baseline"
+        },
+        "cli_calls": 5,
+        "output_bytes": 127,
+        "cli_elapsed_ms": 1173,
+        "stale_blocked": true
+      },
+      {
+        "action": "archive",
+        "observed": {
+          "archived": true
+        },
+        "cli_calls": 11,
+        "output_bytes": 292,
+        "cli_elapsed_ms": 1803,
+        "stale_blocked": true
+      }
+    ],
+    "sdk_active_then_disabled": true,
+    "host_prehook_denied_stale": true,
+    "source_dependency_blocked_archive": true,
+    "elapsed_ms": 14171,
+    "serialized_workflow_sha256": "b1c9b7c2a7982db7e6d55c3867396a1f745aa5f9b8c38f4c803471b7ea78c738",
+    "workflow_response_tokens": 924,
+    "token_scope": "serialized plans, approval gates and write receipts for all four successful stages"
+  },
+  "transcript": [
+    {
+      "scope": {
+        "project": "1",
+        "environment": "a54c9791cc03",
+        "origin": "http://flagsmith:8000"
+      },
+      "feature": "relay_stage_workflow",
+      "action": "draft",
+      "before": null,
+      "after": {
+        "enabled": false,
+        "value": "baseline"
+      },
+      "approval": "4cc904a7fb80b4d1fe0fde4bba0a571305a9de3e75e2c7aec871c0646345c4bf"
+    },
+    {
+      "allow": false,
+      "writes": 0
+    },
+    {
+      "scope": {
+        "project": "1",
+        "environment": "a54c9791cc03",
+        "origin": "http://flagsmith:8000"
+      },
+      "feature": "relay_stage_workflow",
+      "action": "draft",
+      "review": "4cc904a7fb80b4d1fe0fde4bba0a571305a9de3e75e2c7aec871c0646345c4bf",
+      "observed": {
+        "enabled": false,
+        "value": "baseline"
+      },
+      "cli_calls": 3,
+      "cli_stdout_bytes": 80,
+      "cli_elapsed_ms": 643
+    },
+    {
+      "scope": {
+        "project": "1",
+        "environment": "a54c9791cc03",
+        "origin": "http://flagsmith:8000"
+      },
+      "feature": "relay_stage_workflow",
+      "action": "activate",
+      "before": {
+        "enabled": false,
+        "value": "baseline"
+      },
+      "after": {
+        "enabled": true,
+        "value": "candidate"
+      },
+      "approval": "9a5a1d2ee239617a24aea1201026386a8e12e80bb06ae48ee61c92f7b46e3640"
+    },
+    {
+      "allow": false,
+      "writes": 0
+    },
+    {
+      "scope": {
+        "project": "1",
+        "environment": "a54c9791cc03",
+        "origin": "http://flagsmith:8000"
+      },
+      "feature": "relay_stage_workflow",
+      "action": "activate",
+      "review": "9a5a1d2ee239617a24aea1201026386a8e12e80bb06ae48ee61c92f7b46e3640",
+      "observed": {
+        "enabled": true,
+        "value": "candidate"
+      },
+      "cli_calls": 5,
+      "cli_stdout_bytes": 126,
+      "cli_elapsed_ms": 1363
+    },
+    {
+      "scope": {
+        "project": "1",
+        "environment": "a54c9791cc03",
+        "origin": "http://flagsmith:8000"
+      },
+      "feature": "relay_stage_workflow",
+      "action": "rollback",
+      "before": {
+        "enabled": true,
+        "value": "candidate"
+      },
+      "after": {
+        "enabled": false,
+        "value": "baseline"
+      },
+      "approval": "aa0f91125ca98bc0d882780996a69b49c990f4df841ddae5613d1ace38aa5d86"
+    },
+    {
+      "allow": false,
+      "writes": 0
+    },
+    {
+      "scope": {
+        "project": "1",
+        "environment": "a54c9791cc03",
+        "origin": "http://flagsmith:8000"
+      },
+      "feature": "relay_stage_workflow",
+      "action": "rollback",
+      "review": "aa0f91125ca98bc0d882780996a69b49c990f4df841ddae5613d1ace38aa5d86",
+      "observed": {
+        "enabled": false,
+        "value": "baseline"
+      },
+      "cli_calls": 5,
+      "cli_stdout_bytes": 127,
+      "cli_elapsed_ms": 1173
+    },
+    {
+      "scope": {
+        "project": "1",
+        "environment": "a54c9791cc03",
+        "origin": "http://flagsmith:8000"
+      },
+      "feature": "relay_stage_workflow",
+      "action": "archive",
+      "feature_id": 14,
+      "before": {
+        "enabled": false,
+        "value": "baseline"
+      },
+      "after": {
+        "archived": true
+      },
+      "proof": {
+        "git_head": "75677e0cbb0779bffcc4bd5673f311b88fbbd4cc",
+        "checked_environments": [
+          {
+            "name": "Development",
+            "hash": "a54c9791cc03",
+            "identity_overrides": 0
+          }
+        ]
+      },
+      "approval": "f978f38ee18e6c672e41f6b7b4e9f283402f8aec52a7eb20d748c385d86a5dd2"
+    },
+    {
+      "allow": false,
+      "writes": 0
+    },
+    {
+      "scope": {
+        "project": "1",
+        "environment": "a54c9791cc03",
+        "origin": "http://flagsmith:8000"
+      },
+      "feature": "relay_stage_workflow",
+      "action": "archive",
+      "review": "f978f38ee18e6c672e41f6b7b4e9f283402f8aec52a7eb20d748c385d86a5dd2",
+      "observed": {
+        "archived": true
+      },
+      "cli_calls": 11,
+      "cli_stdout_bytes": 292,
+      "cli_elapsed_ms": 1803
+    }
+  ]
+}

@@ -6,6 +6,8 @@ Maze Relay is a model evaluation and release lab built on Flagsmith. ML engineer
 
 [Supplemental release evidence and independent rubric review](docs/plans/2026-11-30-release-proof.md)
 
+[Rubric optimization evidence](docs/plans/2026-11-30-rubric-optimization.md) · [Live incident agent](examples/incident_agent/README.md) · [External Flagsmith consumer](examples/flagged_consumer/README.md) · [Hosted consumer proof](evidence/dispatch-hosted-rehearsal.json)
+
 [![Explore showing the tilted 3D Maze-Hard board, lime verified route, and coral dead end](docs/media/explore-3d.webp)](https://maze-relay.vercel.app/workspace/)
 
 The workspace evaluates multiple tasks with one sealed case and model contract. Compare Maze-Hard checkpoints, replay Banking77 intent predictions, or inspect legal Hanoi moves. The Flagsmith Control Room connects each native experiment to the warehouse, its Bayesian scorecard, and its safety evidence. The original Maze release includes an interactive archive of all 800 recorded inputs, paths, and outcomes.

@@ -1,0 +1,105 @@
+{
+  "run_url": "https://github.com/LE-TAPU-KOKO/maze-relay/actions/runs/46401591195",
+  "runner": {
+    "commit": "b803aaf8f8d619b7f23f5a2ef716272dac6ec95a",
+    "run": "46401591195",
+    "platform": "Linux",
+    "runner_environment": "github-hosted",
+    "startup_seconds": 134,
+    "docker": "28.0.4",
+    "compose": "2.38.2"
+  },
+  "receipt": {
+    "source": "Self-hosted Flagsmith and external dispatch adapter mounted via Compose",
+    "native_id": 6,
+    "cohort": "dispatch-smoke",
+    "seal": "5c21f9c8a377b357a5f133dabc2684a1d539a221a197ab856a69fabcc89aa7c6",
+    "adapter_sha256": "234429a8672708eb577688a91367e8b24db4620fc0f75853efdcc647b79ca1e2",
+    "same_boot": true,
+    "transitions": [
+      {
+        "action": "start",
+        "approval": "50a31a8c5c3bdeab",
+        "observed": {
+          "rollout": 100,
+          "status": "running"
+        }
+      },
+      {
+        "action": "quarantine",
+        "approval": "5629256385b2208a",
+        "observed": {
+          "enabled": true
+        }
+      },
+      {
+        "action": "restore",
+        "approval": "68e09af774af0402",
+        "observed": {
+          "enabled": false
+        }
+      }
+    ],
+    "worker": {
+      "counts": {
+        "complete": 6
+      },
+      "verified": {
+        "dispatch-v1": 2,
+        "dispatch-v2": 3
+      }
+    },
+    "requests": [
+      {
+        "case": "priority-case",
+        "http": 200,
+        "enrolled": true,
+        "assigned": "dispatch-v1",
+        "served": "dispatch-v1",
+        "verified": true,
+        "verdict": "verified",
+        "fallback": null,
+        "route": {
+          "queue": "priority"
+        }
+      },
+      {
+        "case": "manual-case",
+        "http": 200,
+        "enrolled": true,
+        "assigned": "dispatch-v1",
+        "served": "rescue",
+        "verified": false,
+        "verdict": "incorrect-dispatch",
+        "fallback": {
+          "route": "manual-review"
+        },
+        "route": null
+      },
+      {
+        "case": "quiet-case",
+        "http": 409,
+        "enrolled": false,
+        "assigned": null,
+        "served": null,
+        "verified": null,
+        "verdict": "Protected cohort is fenced before exposure",
+        "fallback": null,
+        "route": null
+      },
+      {
+        "case": "quiet-case",
+        "http": 200,
+        "enrolled": true,
+        "assigned": "dispatch-v1",
+        "served": "dispatch-v1",
+        "verified": true,
+        "verdict": "verified",
+        "fallback": null,
+        "route": {
+          "queue": "batch"
+        }
+      }
+    ]
+  }
+}
