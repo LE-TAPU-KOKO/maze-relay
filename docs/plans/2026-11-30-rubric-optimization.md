@@ -82,3 +82,19 @@ The film's SHA-256 is `c63cdb73d192786d11cdd15064f1f8a379b5d3961778df811dfd94b59
 The hosted 80-case calibration recorded 42/47 and 27/33 verified solves with zero pending events. Flagsmith withheld inference because neither arm had 50 exposures. The separate 144-case protocol retains the same compute and budget. Dataset train rows are calibration only, and the A/B phase uses unused test rows with respect to the original release and pilots. [80-case receipt](../../evidence/same-device-cpu-retained-aa.json) · [144-case workflow run](https://github.com/LE-TAPU-KOKO/maze-relay/actions/runs/46442347831) · [Native inference floor](https://docs.flagsmith.com/experimentation/statistics#collecting-data)
 
 The first 144-case attempt stopped at the native result refresh cooldown. The tested retry compared its preregistration byte-for-byte before serving. A/A reconciled with a 95% interval across zero, and the independent A/B reconciled at 67/84 HRM and 60/60 LoopedWSP with a +20.24 percentage-point absolute gain. The disposable A/B closed at control. Both receipts include the native snapshots and scoped completion readback. [A/A](../../evidence/same-device-cpu-floor-aa.json) · [A/B](../../evidence/same-device-cpu-floor-ab.json) · [Hosted retry](https://github.com/LE-TAPU-KOKO/maze-relay/actions/runs/46445551129/artifacts/15393742042)
+
+### Matched cold regrade
+
+The independent reviewer applied the same non-demo criteria at `a220730` and `9acf13f`. The reviewer matched the hosted archive and both tracked CPU receipts, independently reconciled 288 cases, and verified the 18 published terminal token events against the original host logs. The film was excluded from both scores.
+
+| Track | Use of Flagsmith | Impact | Creativity | Baseline /30 | Current /30 | Change |
+|---|---:|---:|---:|---:|---:|---:|
+| 4 · Flagsmith Agent Skills | 9.65 | 9.35 | 9.85 | 28.15 | 28.85 | +0.70 |
+| 2 · AI Agents and Feature Flags | 9.40 | 8.65 | 9.75 | 27.40 | 27.80 | +0.40 |
+| 1 · Test Something Real | 9.85 | 9.70 | 10.00 | 29.05 | 29.55 | +0.50 |
+| 3 · Build on Open Source Flagsmith | 9.90 | 9.65 | 9.85 | 29.40 | 29.40 | 0.00 |
+
+- **Track 4.** The whole live workflow still needs witnessed approval and readback from a single installed-skill session (0.35). Only read-only audit token savings have been measured (0.40), with one fixed task (0.25). The compact projection still needs live CLI verification parity (0.15).
+- **Track 2.** The exact proposal still needs human approval and observed native and SDK readback (0.60). A completed dashboard timing comparison (0.85), fresh live cohort canaries (0.50), and a proposal driven by verifier telemetry (0.25) remain open. The local WSL service was unreachable during the closeout.
+- **Track 1.** Native result and exposure snapshots were read before final recomputation (0.15). The completed same-CPU experiment measures serial load (0.30).
+- **Track 3.** The existing external-consumer rehearsal runs both revisions in the evaluator. Live candidate assignment (0.10), a separately cloned downstream integration (0.35), and independently composed downstream policies (0.15) remain open.
