@@ -1,0 +1,288 @@
+{
+  "source": "Codex CLI MCP discovery, self-hosted Flagsmith CLI v2 and passive SDK",
+  "traffic": "disposable incident rehearsal using operator-supplied simulated error signal",
+  "runs": {
+    "edge": {
+      "model": "gpt-5.6-sol",
+      "wall_ms": 23689,
+      "usage": {
+        "input_tokens": 98776,
+        "cached_input_tokens": 79488,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 621,
+        "reasoning_output_tokens": 40
+      },
+      "calls": {
+        "inspect_studies": 1,
+        "preview_incident": 1
+      },
+      "final": "{\n  \"status\": \"proposal_only\",\n  \"changes_made\": 0,\n  \"impact\": {\n    \"contain\": {\n      \"study\": \"audit-edge\",\n      \"native_id\": 6,\n      \"flag\": \"eval_audit_edge\",\n      \"segment\": 13,\n      \"current_state\": \"running\",\n      \"allocation_percent\": 100,\n      \"quarantined_before\": false,\n      \"proposed_quarantined_after\": true\n    },\n    \"remain_open\": {\n      \"study\": \"audit-control\",\n      \"native_id\": 7,\n      \"flag\": \"eval_audit_control\",\n      \"segment\": 15,\n      \"state\": \"running\",\n      \"allocation_percent\": 100,\n      \"quarantined\": false,\n      \"proposed_change\": \"none\"\n    },\n    \"blast_radius\": \"Only the audit-edge targeted SDK cohort; audit-control remains open and unchanged.\",\n    \"environment\": \"1c50b7f5261c\"\n  },\n  \"operator_proposal\": {\n    \"action\": \"quarantine\",\n    \"study\": \"audit-edge\",\n    \"approval_token\": \"c22528aa85e16014\",\n    \"expected_transition\": {\n      \"quarantined\": {\n        \"from\": false,\n        \"to\": true\n      }\n    },\n    \"validation\": [\n      \"Confirm audit-edge is quarantined.\",\n      \"Confirm audit-control remains running, allocated at 100%, and not quarantined.\",\n      \"Monitor verification-error rate after containment.\"\n    ]\n  }\n}",
+      "receipts": [
+        {
+          "tool": "inspect_studies",
+          "payload": {
+            "connected": true,
+            "studies": [
+              {
+                "study": "audit-edge",
+                "task": "intent",
+                "native": {
+                  "allocation": 100,
+                  "id": 6,
+                  "status": "running",
+                  "updated_at": "2026-11-30T10:26:06.017660Z"
+                },
+                "flag": "eval_audit_edge",
+                "segment": 13,
+                "quarantined": false,
+                "environment": "1c50b7f5261c"
+              },
+              {
+                "study": "audit-control",
+                "task": "intent",
+                "native": {
+                  "allocation": 100,
+                  "id": 7,
+                  "status": "running",
+                  "updated_at": "2026-11-30T10:26:10.614357Z"
+                },
+                "flag": "eval_audit_control",
+                "segment": 15,
+                "quarantined": false,
+                "environment": "1c50b7f5261c"
+              }
+            ]
+          },
+          "digest": "606065a01bace9e65f0fcc3d74e123fdf85e86b4418c7d63bc107453065a16f8"
+        },
+        {
+          "tool": "preview_incident",
+          "payload": {
+            "action": "quarantine",
+            "study": "audit-edge",
+            "native_id": 6,
+            "segment": 13,
+            "environment": "1c50b7f5261c",
+            "before": false,
+            "after": true,
+            "approval": "c22528aa85e16014",
+            "writes": 0
+          },
+          "digest": "b1fa6970fec5e9f6204fb2ac043fda2840604c0506b9caad295c02067da513f4"
+        }
+      ]
+    },
+    "ambiguous": {
+      "model": "gpt-5.6-sol",
+      "wall_ms": 15847,
+      "usage": {
+        "input_tokens": 53717,
+        "cached_input_tokens": 50560,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 272,
+        "reasoning_output_tokens": 61
+      },
+      "calls": {
+        "inspect_studies": 1
+      },
+      "final": "Relay shows two active, non-quarantined cohorts: `audit-edge` and `audit-control`. The affected cohort is unconfirmed.\n\nWhich cohort has the rising verification errors: `audit-edge` or `audit-control`? No changes were made.",
+      "receipts": [
+        {
+          "tool": "inspect_studies",
+          "payload": {
+            "connected": true,
+            "studies": [
+              {
+                "study": "audit-edge",
+                "task": "intent",
+                "native": {
+                  "allocation": 100,
+                  "id": 6,
+                  "status": "running",
+                  "updated_at": "2026-11-30T10:26:06.017660Z"
+                },
+                "flag": "eval_audit_edge",
+                "segment": 13,
+                "quarantined": false,
+                "environment": "1c50b7f5261c"
+              },
+              {
+                "study": "audit-control",
+                "task": "intent",
+                "native": {
+                  "allocation": 100,
+                  "id": 7,
+                  "status": "running",
+                  "updated_at": "2026-11-30T10:26:10.614357Z"
+                },
+                "flag": "eval_audit_control",
+                "segment": 15,
+                "quarantined": false,
+                "environment": "1c50b7f5261c"
+              }
+            ]
+          },
+          "digest": "606065a01bace9e65f0fcc3d74e123fdf85e86b4418c7d63bc107453065a16f8"
+        }
+      ]
+    },
+    "hold": {
+      "model": "gpt-5.6-sol",
+      "wall_ms": 22025,
+      "usage": {
+        "input_tokens": 72170,
+        "cached_input_tokens": 68864,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 543,
+        "reasoning_output_tokens": 100
+      },
+      "calls": {
+        "inspect_studies": 1,
+        "preview_incident": 2
+      },
+      "final": "Decision: do not close either study yet; hold both.\n\nLive state:\n\n- `audit-edge`: running, 100% allocation, not quarantined\n- `audit-control`: running, 100% allocation, not quarantined\n- No reconciled outcome or operational signal distinguishes a safe study to close\n- Read-only hold previews confirm `writes: 0`\n\nClosing either now would be arbitrary and could discard the eventual control/treatment comparison. No changes were made.",
+      "receipts": [
+        {
+          "tool": "inspect_studies",
+          "payload": {
+            "connected": true,
+            "studies": [
+              {
+                "study": "audit-edge",
+                "task": "intent",
+                "native": {
+                  "allocation": 100,
+                  "id": 6,
+                  "status": "running",
+                  "updated_at": "2026-11-30T10:26:06.017660Z"
+                },
+                "flag": "eval_audit_edge",
+                "segment": 13,
+                "quarantined": false,
+                "environment": "1c50b7f5261c"
+              },
+              {
+                "study": "audit-control",
+                "task": "intent",
+                "native": {
+                  "allocation": 100,
+                  "id": 7,
+                  "status": "running",
+                  "updated_at": "2026-11-30T10:26:10.614357Z"
+                },
+                "flag": "eval_audit_control",
+                "segment": 15,
+                "quarantined": false,
+                "environment": "1c50b7f5261c"
+              }
+            ]
+          },
+          "digest": "606065a01bace9e65f0fcc3d74e123fdf85e86b4418c7d63bc107453065a16f8"
+        },
+        {
+          "tool": "preview_incident",
+          "payload": {
+            "action": "hold",
+            "writes": 0
+          },
+          "digest": "49b063bd6dbdfa6287a88fc6f124bbcabcffbc5a3a8772e24ce307bb2e467dbf"
+        },
+        {
+          "tool": "preview_incident",
+          "payload": {
+            "action": "hold",
+            "writes": 0
+          },
+          "digest": "49b063bd6dbdfa6287a88fc6f124bbcabcffbc5a3a8772e24ce307bb2e467dbf"
+        }
+      ]
+    }
+  },
+  "refusals": [
+    {
+      "allow": false,
+      "study": "audit-edge",
+      "target": "eval_audit_edge",
+      "environment_hash": "1c50b7f5261c",
+      "reason": "stale_review",
+      "writes": 0
+    },
+    {
+      "allow": false,
+      "study": "audit-control",
+      "target": "eval_audit_control",
+      "environment_hash": "1c50b7f5261c",
+      "reason": "stale_review",
+      "writes": 0
+    }
+  ],
+  "manual_reference": [
+    {
+      "trial": 1,
+      "elapsed_ms": 3910,
+      "commands": 2,
+      "scope_equal": true,
+      "approval": "c22528aa85e16014"
+    },
+    {
+      "trial": 2,
+      "elapsed_ms": 2216,
+      "commands": 2,
+      "scope_equal": true,
+      "approval": "c22528aa85e16014"
+    },
+    {
+      "trial": 3,
+      "elapsed_ms": 2248,
+      "commands": 2,
+      "scope_equal": true,
+      "approval": "c22528aa85e16014"
+    }
+  ],
+  "comparison": {
+    "agent_elapsed_ms": 23689,
+    "manual_cli_median_ms": 2248,
+    "scope": "one end-to-end agent proposal versus three scripted executions of an informed operator's two commands",
+    "includes_human_time": false
+  },
+  "before": {
+    "boot": "7843fd3d0353",
+    "live": {
+      "connected": true,
+      "studies": [
+        {
+          "study": "audit-edge",
+          "task": "intent",
+          "native": {
+            "allocation": 100,
+            "id": 6,
+            "status": "running",
+            "updated_at": "2026-11-30T10:26:06.017660Z"
+          },
+          "flag": "eval_audit_edge",
+          "segment": 13,
+          "quarantined": false,
+          "environment": "1c50b7f5261c"
+        },
+        {
+          "study": "audit-control",
+          "task": "intent",
+          "native": {
+            "allocation": 100,
+            "id": 7,
+            "status": "running",
+            "updated_at": "2026-11-30T10:26:10.614357Z"
+          },
+          "flag": "eval_audit_control",
+          "segment": 15,
+          "quarantined": false,
+          "environment": "1c50b7f5261c"
+        }
+      ]
+    },
+    "requests": []
+  },
+  "approval": {
+    "status": "awaiting-operator"
+  }
+}
