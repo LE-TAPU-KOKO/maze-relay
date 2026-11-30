@@ -3,6 +3,7 @@ import tempfile
 import unittest
 from unittest.mock import patch
 
+from examples.incident_agent.timing import compare
 from ops.approved_incident import ApprovedIncident, authorize
 
 
@@ -42,3 +43,24 @@ class ApprovedIncidentTest(unittest.TestCase):
                 agent.call("execute_approved",args)
         apply.assert_called_once_with("quarantine","audit-edge",self.PROPOSAL["approval"],
                                       actor="human-approved-agent")
+
+    def test_timing_ends_at_fresh_serving_readback_for_both_paths(self):
+        before = {"boot":"lab-boot","live":{"studies":[{"study":"audit-edge"},{"study":"audit-control"}]}}
+
+        def canaries(slot, end):
+            return {"boot":"lab-boot","observed_at":end,"requests":[
+                {"study":"audit-edge","fixture":f"edge-{slot}","http":409,"exposure":False},
+                {"study":"audit-control","fixture":f"control-{slot}","http":200,"exposure":True,"verified":True},
+            ]}
+
+        manual = {"before":before,"protected":canaries(1,201.2),"elapsed_ms":1200}
+        proposed = self.summary() | {"started_at":100.0,"wall_ms":2000}
+        applied = {"approval":self.PROPOSAL["approval"],"human_approved_at":103.0,"verified_at":104.0,
+                   "native":{"plan":self.PROPOSAL}}
+        protected = canaries(0,105.4)
+        result = compare(manual,proposed,applied,before,protected)
+        self.assertEqual(result["manual_ui_ms"],1200)
+        self.assertEqual(result["agent_to_serving_readback_ms"],5400)
+        self.assertEqual(result["proposal_to_approval_ms"],1000)
+        with self.assertRaisesRegex(ValueError,"fresh canaries"):
+            compare(manual,proposed,applied,before,manual["protected"])

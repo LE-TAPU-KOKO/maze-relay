@@ -21,38 +21,50 @@ from ops.platform import Platform, atomic_json
 
 SEEDS = {"cpu-proof-aa": 80570, "cpu-proof-ab": 711823}
 RETAINED = {"cpu-retained-aa":284103, "cpu-retained-ab":592231}
+NATIVE_FLOOR = {"cpu-floor-aa":452947, "cpu-floor-ab":641099}
 PILOT_ROWS = frozenset({176,533,288,171,204,705})
 COUNT = 80
+FLOOR_COUNT = 144
 RETAINED_BUDGET_MS = 45000
 
 
 def retained_cases(study):
-    release = STUDIES["ab"]
-    reserved = {case["row"] for case in schedule_for("ab",release.count,release.seed)} | PILOT_ROWS
+    floor = study in NATIVE_FLOOR
+    count = FLOOR_COUNT if floor else COUNT
+    calibration = study.endswith("-aa")
+    split = "train" if floor and calibration else "test"
+    release_phase = "aa" if split=="train" else "ab"
+    release = STUDIES[release_phase]
+    reserved = {case["row"] for case in schedule_for(release_phase,release.count,release.seed)}
+    if split=="test":
+        reserved |= PILOT_ROWS
     heldout = sorted((len(shortest(row["question"])), index, row["question"])
-                     for index,row in enumerate(puzzles("test")) if index not in reserved)
+                     for index,row in enumerate(puzzles(split)) if index not in reserved)
     middle = len(heldout)//2
-    start = 0 if study.endswith("-aa") else COUNT//2
+    start = 0 if floor or calibration else COUNT//2
+    cohort_seed = 984524 if floor else 884530
+    seed = (NATIVE_FLOOR if floor else RETAINED)[study]
     bands = [heldout[:middle], heldout[middle:]]
     cells = []
     for band,rows in zip(("short","long"),bands):
-        random.Random(884530 + len(band)).shuffle(rows)
-        selected = rows[start:start+COUNT//2]
-        if len(selected)!=COUNT//2:
+        random.Random(cohort_seed + len(band)).shuffle(rows)
+        selected = rows[start:start+count//2]
+        if len(selected)!=count//2:
             raise ValueError("Insufficient release-excluded holdout cases")
         for offset,(_,index,original) in enumerate(selected):
             shifted = offset%2==1
-            board = perturb(original,RETAINED[study]+index,count=2) if shifted else original
-            cells.append((offset,band,{"id":f"test-{index:04}","input":board,
+            board = perturb(original,seed+index,count=2) if shifted else original
+            cells.append((offset,band,{"id":f"{split}-{index:04}","input":board,
                                       "group":("shifted" if shifted else "clean")+"-"+band}))
     return [case for _,_,case in sorted(cells)]
 
 
 def edition_for(study):
-    if study in RETAINED:
+    if study in RETAINED or study in NATIVE_FLOOR:
+        source = "Unused Maze-Hard train rows for calibration" if study=="cpu-floor-aa" else "Unused Maze-Hard test rows"
         return Edition(id=study,title="Same-device CPU held-out Maze · "+study[-2:].upper(),
                        task="maze",verifier="maze-any-shortest-v1",budget_ms=RETAINED_BUDGET_MS,
-                       visibility="private",source="Unused Maze-Hard test rows and two-opening wall shifts",
+                       visibility="private",source=source+" and two-opening wall shifts",
                        cases=retained_cases(study),models=["hrm","wsp"])
     seed = SEEDS[study]
     cases = []
@@ -69,21 +81,22 @@ def edition_for(study):
                    cases=cases,models=["hrm","wsp"])
 
 
-def prepare(directory, *, retained=False):
+def prepare(directory, *, retained=False, floor=False):
     registry, ledger = Registry(), Ledger()
-    seeds = RETAINED if retained else SEEDS
+    seeds = NATIVE_FLOOR if floor else RETAINED if retained else SEEDS
+    count = FLOOR_COUNT if floor else COUNT
     entries, seen = {}, set()
     for study in seeds:
         edition = edition_for(study)
         boards = {grid_id(case.input) for case in edition.cases}
-        if len(boards)!=COUNT or seen & boards:
+        if len(boards)!=count or seen & boards:
             raise ValueError("Protocol must use unique and disjoint inputs")
         seen |= boards
         _, models = registry.select(edition)
         if any(model.device!="cpu" for model in models):
             raise ValueError("The preregistered roster requires CPU adapters")
         seal = ledger.seal(edition,models)
-        entries[study] = {"seal":seal,"count":COUNT,"seed":seeds[study],
+        entries[study] = {"seal":seal,"count":count,"seed":seeds[study],
                           "groups":dict(Counter(case.group for case in edition.cases)),
                           "fixture_digest":fingerprint(edition.model_dump(mode="json")),
                           "roster":{model.id:model.public() for model in models}}
@@ -92,10 +105,15 @@ def prepare(directory, *, retained=False):
             "target_gain_pp":5,"decision":"Always close at control in this isolated diagnostic.",
             "policy":"Report verified-in-budget and rescue counts independently. Require reconciled A/A before starting A/B.",
             "studies":entries}
-    if retained:
+    if retained or floor:
         body.update(format=2,budget_ms=RETAINED_BUDGET_MS,
                     scope="Unused Maze-Hard test rows and two-opening shifts, balanced by original path-length band",
                     cohort_seed=884530,pilot_rows=sorted(PILOT_ROWS),hrm_cpu_threads=4,wsp_blas_threads=1)
+    if floor:
+        body.update(format=3,cohort_seed=984524,
+                    scope="Release-excluded train rows for A/A and release-excluded test rows for A/B, each with two-opening shifts",
+                    inference_floor={"per_arm_exposures":50,"per_arm_primary_conversions":5},
+                    relationship_to_previous_study="The prior 80-case study is preserved. Some test inputs can recur across independent studies. No prior outcomes selected cases.")
     path = directory/"protocol.json"
     if path.exists() and json.loads(path.read_text(encoding="utf-8"))!=body:
         raise ValueError("Use a new output directory for a different preregistration")
@@ -170,13 +188,17 @@ def run_phase(study, directory, protocol, ctl, base):
         decision=apply("close",study,reviewed["approval"],actor="disposable-cpu-study-fixture")["observed"]
     result = {"registration_sha256":sha256((directory/"protocol.json").read_bytes()).hexdigest(),
               "native":report,"decision":decision,"strata":stratify(rows),"receipts":rows}
+    if study in NATIVE_FLOOR:
+        endpoint = f"experiments/{spec['native_id']}/"
+        result["readback"] = {kind:ctl.api(endpoint+kind+"/").get(kind)
+                              for kind in ("results","exposures")}
     atomic_json(directory/(study+".json"),result)
     return result
 
 
 def main():
     parser=argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("stage",choices=["prepare","prepare-retained",*SEEDS,*RETAINED])
+    parser.add_argument("stage",choices=["prepare","prepare-retained","prepare-floor",*SEEDS,*RETAINED,*NATIVE_FLOOR])
     parser.add_argument("--output",type=Path,required=True)
     parser.add_argument("--base",default="http://relay:8787",choices=["http://relay:8787"])
     parser.add_argument("--isolated-cpu-lab",action="store_true")
@@ -186,8 +208,8 @@ def main():
     ctl=Platform()
     if ctl.operator["url"]!="http://flagsmith:8000":
         parser.error("The fixture intentionally targets the isolated Compose hostname only")
-    if args.stage in {"prepare","prepare-retained"}:
-        data=prepare(args.output,retained=args.stage=="prepare-retained")
+    if args.stage in {"prepare","prepare-retained","prepare-floor"}:
+        data=prepare(args.output,retained=args.stage=="prepare-retained",floor=args.stage=="prepare-floor")
     else:
         protocol=json.loads((args.output/"protocol.json").read_text(encoding="utf-8"))
         data=run_phase(args.stage,args.output,protocol,ctl,args.base)

@@ -25,7 +25,7 @@ jobs:
           compose() { docker compose -f docker-compose.yml -f examples/same_device_cpu/retained.compose.yml "$@"; }
           mkdir -p proof
           compose up -d --build --wait --wait-timeout 600
-          compose run --rm -T operator examples.same_device_cpu.study prepare-retained --output /state/cpu-proof --isolated-cpu-lab
+          compose run --rm -T operator examples.same_device_cpu.study prepare-floor --output /state/cpu-proof --isolated-cpu-lab
           compose cp relay:/state/cpu-proof/protocol.json proof/protocol.json
           sha256sum proof/protocol.json
           printf '%s\n' "$GITHUB_SHA" > proof/commit.txt
@@ -36,13 +36,13 @@ jobs:
           set -euo pipefail
           compose() { docker compose -f docker-compose.yml -f examples/same_device_cpu/retained.compose.yml "$@"; }
           stage() { compose run --rm -T operator examples.same_device_cpu.study "$1" --output /state/cpu-proof --isolated-cpu-lab; }
-          stage cpu-retained-aa
-          compose cp relay:/state/cpu-proof/cpu-retained-aa.json proof/cpu-retained-aa.json
-          if jq -e '.native.calibrated and .decision.status == "completed"' proof/cpu-retained-aa.json; then
-            stage cpu-retained-ab
-            compose cp relay:/state/cpu-proof/cpu-retained-ab.json proof/cpu-retained-ab.json
+          stage cpu-floor-aa
+          compose cp relay:/state/cpu-proof/cpu-floor-aa.json proof/cpu-floor-aa.json
+          if jq -e '.native.calibrated and .decision.status == "completed"' proof/cpu-floor-aa.json; then
+            stage cpu-floor-ab
+            compose cp relay:/state/cpu-proof/cpu-floor-ab.json proof/cpu-floor-ab.json
           else
-            if stage cpu-retained-ab; then
+            if stage cpu-floor-ab; then
               echo "Expected uncalibrated A/A to refuse A/B." >&2
               exit 1
             fi
