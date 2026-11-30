@@ -2,11 +2,12 @@
 import asyncio
 import json
 import re
-from fastapi import APIRouter, HTTPException, Request
+from fastapi import APIRouter, HTTPException, Query, Request
 from pydantic import BaseModel
 
 from .contracts import Case, Edition, fingerprint
 from .external import studio_policy
+from .incident import telemetry
 from .native import registered, serve_case
 from .storage import StudioCapacityError
 from harness.tasks import STATE
@@ -53,6 +54,19 @@ def routes(operator, identity, access):
         report["relay_checked_at"]=datetime.now(UTC).isoformat()
         report["runtime"]={"boot":request.app.boot,"pending_delivery_error":bool(request.app.outbox_error)}
         return report
+
+    @router.get("/incident-telemetry")
+    async def incident_telemetry(request: Request, study: list[str] = Query()):
+        if not operator(request):
+            raise HTTPException(403,"Operator authentication required")
+        specs = registered()
+        if len(study)!=2 or len(set(study))!=2 or any(key not in specs for key in study):
+            raise HTTPException(422,"Supply two distinct registered studies")
+        scopes = {key:specs[key]["native_id"] for key in study}
+        def read():
+            with request.app.ledger.db() as db:
+                return telemetry(db,request.app.boot,scopes)
+        return await asyncio.to_thread(read)
 
     @router.get("/editions")
     async def editions(request: Request):

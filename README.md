@@ -52,6 +52,10 @@ The film reconstructs the request paths, Bayesian scorecard and routing changes 
 
 ![The tilted maze and verified path rendered in reduced-motion mode](docs/media/explore-reduced-motion.webp)
 
+[![Research register showing the calibrated same-CPU Maze-Hard comparison](docs/media/same-cpu-research.png)](https://maze-relay.vercel.app/workspace/#view=research)
+
+[![Sudoku Arena replay with two independently evaluated candidate grids](docs/media/sudoku-arena.png)](https://maze-relay.vercel.app/workspace/#view=arena&edition=sudoku-extreme)
+
 </details>
 
 ## Choose your workflow
@@ -255,6 +259,8 @@ In a local Python 3.12 environment with the harness dependencies installed, run 
 `ops.agent diagnose` reads the native experiment and warehouse, then evaluates standard, strict, exact-boundary, and shifted profiles in the serving process. The recorded run used two CLI reads and four SDK probes in 1.04 seconds with zero writes. `ops.agent telemetry` summarizes recent same-boot serving receipts, fallback reasons by traffic cohort, and pending event delivery. The operator can inspect both without loading private participants or full result time series.
 
 `ops.rollout rollback` restores the reviewed control value and clears the candidate weight after approval. The isolated rehearsal refused a stale digest, restored standard traffic to HRM on the same boot, and preserved the completed experiment record. [Diagnosis](evidence/operator-diagnosis.json) · [Rollback rehearsal](evidence/rollback-rehearsal.json)
+
+For verifier-driven incidents, the operator endpoint aggregates recent terminal outcomes from the current relay boot. The installed-skill session checks native CLI output against its compact projection, proposes a scope from the measured cohort outcomes, and pauses for a human-reviewed digest. The same session can resume the one-use change and verify native and SDK state. [Local live-drill instructions](examples/incident_agent/README.md)
 
 ### Replay the Track 04 measurement
 

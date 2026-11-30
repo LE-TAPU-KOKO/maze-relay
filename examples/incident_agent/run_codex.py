@@ -4,6 +4,7 @@ from collections import Counter
 import json
 import os
 from pathlib import Path
+from contextlib import nullcontext
 import shutil
 import subprocess
 import sys
@@ -11,7 +12,8 @@ from tempfile import TemporaryDirectory
 from time import perf_counter, time
 
 
-def launch(codex, model, module, argv, brief, output, *, skill=None, lean_host=False, packet=None):
+def launch(codex, model, module, argv, brief, output, *, skill=None, lean_host=False, packet=None,
+           session_workspace=None, resume=None):
     root = Path(__file__).resolve().parents[2]
     output = output.resolve()
     output.mkdir(parents=True,exist_ok=True)
@@ -28,16 +30,24 @@ def launch(codex, model, module, argv, brief, output, *, skill=None, lean_host=F
         for name in ("HARNESS_STATE","CONTROL_STATE"):
             if name in os.environ:
                 options.append(f"mcp_servers.relay.env.{name}="+json.dumps(str(Path(os.environ[name]).resolve())))
-    with TemporaryDirectory(prefix="relay-agent-") as work:
+    workspace = TemporaryDirectory(prefix="relay-agent-") if session_workspace is None else nullcontext(str(session_workspace.resolve()))
+    with workspace as work:
         if skill:
             installed = Path(work)/".agents"/"skills"/skill.name
-            shutil.copytree(skill,installed)
+            if not resume:
+                shutil.copytree(skill,installed)
             if module:
                 options.append("mcp_servers.relay.env.RELAY_INSTALLED_SKILL="+json.dumps(str(installed/"SKILL.md")))
             if packet is not None:
                 brief += "\n\nInstalled skill and verified task context:\n"+packet(installed)
-        cmd=[codex,"exec","-m",model,"--ephemeral","--ignore-user-config","--disable","shell_tool",
-             "--sandbox","read-only","--skip-git-repo-check","--json","-C",work]
+        cmd=[codex,"exec"]
+        if resume:
+            cmd.append("resume")
+        else:
+            cmd.extend(["--sandbox","read-only","-C",work])
+        cmd.extend(["-m",model,"--ignore-user-config","--disable","shell_tool","--skip-git-repo-check","--json"])
+        if session_workspace is None:
+            cmd.append("--ephemeral")
         if lean_host:
             # The workbench loads its explicitly installed copy. Avoid unrelated host capabilities.
             cmd.extend(["--enable","skip_host_skill_discovery","--disable","plugins",
@@ -46,7 +56,9 @@ def launch(codex, model, module, argv, brief, output, *, skill=None, lean_host=F
             cmd.extend(["-c",option])
         started_at, start = time(), perf_counter()
         with (output/"host.jsonl").open("wb") as stdout, (output/"host.stderr").open("wb") as stderr:
-            status = subprocess.run(cmd+[brief],stdin=subprocess.DEVNULL,stdout=stdout,stderr=stderr,timeout=180)
+            if resume:
+                cmd.append(resume)
+            status = subprocess.run(cmd+[brief],cwd=work,stdin=subprocess.DEVNULL,stdout=stdout,stderr=stderr,timeout=180)
         elapsed = round((perf_counter()-start)*1000)
         status.check_returncode()
     lines = (output/"host.jsonl").read_text(encoding="utf-8").splitlines()
@@ -56,9 +68,12 @@ def launch(codex, model, module, argv, brief, output, *, skill=None, lean_host=F
     calls = Counter(event["item"]["tool"] for event in events if event["type"]=="item.completed"
                     and event["item"].get("type")=="mcp_tool_call" and event["item"].get("server")=="relay")
     terminal = next(index for index,event in enumerate(events) if event["type"]=="turn.completed")
+    thread = next(event["thread_id"] for event in events if event["type"]=="thread.started")
+    if resume and thread!=resume:
+        raise RuntimeError("Codex resumed a different skill session")
     receipts = [json.loads(line) for line in trace.read_text(encoding="utf-8").splitlines()] if trace.exists() else []
     return {"model":model,"wall_ms":elapsed,"started_at":started_at,"usage":events[terminal]["usage"],
-            "host_terminal_event":lines[terminal],"calls":dict(calls),
+            "host_terminal_event":lines[terminal],"calls":dict(calls),"thread":thread,
             "final":messages[-1] if messages else None,"receipts":receipts}
 
 

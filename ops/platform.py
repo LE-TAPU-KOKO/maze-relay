@@ -39,8 +39,11 @@ class Platform:
             cmd += ["--input", "-"]
         if projection:
             cmd += ["--jq", projection]
-        p = subprocess.run(cmd, env=self.env, input=json.dumps(body) if body is not None else None,
-                           capture_output=True, text=True, timeout=25, encoding="utf-8")
+        try:
+            p = subprocess.run(cmd, env=self.env, input=json.dumps(body) if body is not None else None,
+                               capture_output=True, text=True, timeout=25, encoding="utf-8")
+        except subprocess.TimeoutExpired:
+            raise RuntimeError("Flagsmith CLI request timed out after 25 seconds") from None
         self.calls += 1
         self.bytes += len(p.stdout.encode())
         if p.returncode:

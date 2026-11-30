@@ -28,3 +28,13 @@ Keep both disposable studies open at the start of each arm. Use the same operato
 5. Use `python -m examples.incident_agent.timing compare --manual run/manual.json --proposed run/incident/summary.json --applied run/executed/approved-receipt.json --before run/before.json --protected run/protected.json`. Record whether the reviewer is the same operator and which arm ran first. This trial includes waiting for approval and actual canaries. Human training, prior navigation and familiarization can affect timings.
 
 The single-use approval record and terminal verification serve different purposes. If the write outcome is uncertain, inspect Flagsmith and both cohorts before deciding on a new action.
+
+## Telemetry-triggered installed-skill session
+
+Use a disposable Flagsmith stack with the dispatch-only registry from [the consumer example](../flagged_consumer/README.md). Run `python -m examples.incident_agent.live_lab` inside its operator container. The relay independently verifies twelve requests. The incident endpoint only returns bounded aggregate verifier outcomes for two registered studies on the current boot, and requires operator authentication.
+
+On an authenticated host with access to that relay, run `python -m examples.incident_agent.live_session --codex /path/to/codex --relay RELAY --output run/live`. The installed skill reads actual outcome counts and checks native CLI JSON against the equivalent `--jq` projection. It proposes containment only when one cohort crosses the threshold and the second has verified every observed request.
+
+After human review, run `python -m ops.approved_incident authorize run/live/proposal/summary.json DIGEST run/live/approved.json`. Repeat the session command with `--resume`. The host resumes the same thread, compares the review against current verifier telemetry and applies the exact digest once. Capture serving with `live_lab --canary 7`. Use a fresh case for each dashboard trial or restoration. If the live state or eligible cohort changes, obtain a new proposal before applying.
+
+The runner can supply raw or projected native responses with `--detail full` or `--detail compact`. Compare provider events only across trials with equivalent outcomes and approval coverage. A proposal-only run measures inspection and planning.

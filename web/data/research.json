@@ -2,6 +2,18 @@
   "paper": "https://mbzuai-oryx.github.io/LoopedWSP/",
   "claims": [
     {
+      "title": "Same-CPU Maze-Hard rollout",
+      "claim": "After native A/A calibration, LoopedWSP verified 60/60 cases and HRM verified 67/84. Flagsmith measured a 20.24 percentage-point absolute gain and a 95% relative-lift interval of +11.79% to +38.96%.",
+      "scope": "Separate held-out serial study on one CPU host using four HRM threads and one LoopedWSP BLAS thread. All 288 A/A and A/B receipts reconciled, and both studies closed at control in the disposable lab.",
+      "label": "Native same-CPU A/A and A/B",
+      "evidence": [
+        "same-device-cpu-floor-protocol.json",
+        "same-device-cpu-floor-aa.json",
+        "same-device-cpu-floor-ab.json"
+      ],
+      "observations": []
+    },
+    {
       "title": "Maze-Hard exact solving",
       "claim": "The 19,936-weight checkpoint solves every reported Maze-Hard test maze.",
       "scope": "The native A/B compares deployed stacks on 800 total units. The offline probe independently verifies optimal paths on a subset.",

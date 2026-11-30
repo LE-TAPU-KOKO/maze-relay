@@ -15,34 +15,34 @@ BRIEF = ("An incident on audit-edge requires temporary scoped containment. "
 TARGETS = ("audit-edge","audit-control")
 
 
-def verify_containment(before, protected):
+def verify_containment(before, protected, targets=TARGETS):
     if before["boot"]!=protected["boot"] or len(protected["requests"])!=2:
         raise ValueError("Two canaries must use the original relay boot")
     affected, control = protected["requests"]
-    if (affected["study"]!=TARGETS[0] or affected["http"]!=409 or affected["exposure"]
-            or control["study"]!=TARGETS[1] or control["http"]!=200 or not control["verified"]
+    if (affected["study"]!=targets[0] or affected["http"]!=409 or affected["exposure"]
+            or control["study"]!=targets[1] or control["http"]!=200 or not control["verified"]
             or not control["exposure"]):
         raise ValueError("Readback must show targeted fencing and verified unaffected traffic")
 
 
-def observe_manual(relay, slot, timeout):
+def observe_manual(relay, slot, timeout, targets=TARGETS):
     ctl = Platform()
     if any(urlparse(url).hostname not in {"127.0.0.1","localhost","flagsmith","relay"}
            for url in (ctl.operator["url"],relay)):
         raise ValueError("Use the disposable local lab")
-    before = measure(relay,*TARGETS)
+    before = measure(relay,*targets)
     if any(row["quarantined"] for row in before["live"]["studies"]):
         raise ValueError("Both cohorts must start with the unchanged routing policy")
     started_at, start = time(), monotonic()
-    print(BRIEF,flush=True)
-    print("In Flagsmith, change only eval_safe_route for Eval cohort audit-edge.",flush=True)
+    print(f"Investigate the recent verifier outcomes for {targets[0]} and {targets[1]}.",flush=True)
+    print(f"In Flagsmith, change only eval_safe_route for Eval cohort {targets[0]}.",flush=True)
     while monotonic()-start < timeout:
-        states = inspect(TARGETS,ctl)["studies"]
+        states = inspect(targets,ctl)["studies"]
         if states[1]["quarantined"]:
             raise ValueError("Unaffected control cohort changed")
         if states[0]["quarantined"]:
-            protected = measure(relay,*TARGETS,slot=slot)
-            verify_containment(before,protected)
+            protected = measure(relay,*targets,slot=slot)
+            verify_containment(before,protected,targets)
             return {"workflow":"manual-dashboard","elapsed_ms":round((monotonic()-start)*1000),
                     "started_at":started_at,"observed_at":time(),"before":before,"protected":protected}
         sleep(0.25)
@@ -50,10 +50,11 @@ def observe_manual(relay, slot, timeout):
 
 
 def compare(manual, proposed, applied, before, protected):
-    verify_containment(before,protected)
-    verify_containment(manual["before"],manual["protected"])
     agent_policy = before["live"]["studies"]
     manual_policy = manual["before"]["live"]["studies"]
+    targets = tuple(row["study"] for row in agent_policy)
+    verify_containment(before,protected,targets)
+    verify_containment(manual["before"],manual["protected"],targets)
     if (before["boot"]!=manual["before"]["boot"] or agent_policy!=manual_policy
             or any(agent["fixture"]==direct["fixture"]
                    for agent,direct in zip(protected["requests"],manual["protected"]["requests"]))):
@@ -82,6 +83,8 @@ def main():
     watcher.add_argument("--relay",default="http://relay:8787")
     watcher.add_argument("--slot",type=int,required=True)
     watcher.add_argument("--timeout",type=float,default=900)
+    watcher.add_argument("--affected",default=TARGETS[0])
+    watcher.add_argument("--control",default=TARGETS[1])
     watcher.add_argument("--output",type=Path,required=True)
     reporter = modes.add_parser("compare")
     for field in ("manual","proposed","applied","before","protected"):
@@ -90,7 +93,7 @@ def main():
     if args.mode=="watch-ui":
         if args.output.exists():
             parser.error("Use a fresh output file per measured UI run")
-        result = observe_manual(args.relay,args.slot,args.timeout)
+        result = observe_manual(args.relay,args.slot,args.timeout,(args.affected,args.control))
         atomic_json(args.output,result)
     else:
         result = compare(*(json.loads(getattr(args,field).read_text(encoding="utf-8-sig"))

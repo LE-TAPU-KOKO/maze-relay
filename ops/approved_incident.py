@@ -24,15 +24,22 @@ TOOLS = [{
 def authorize(summary, approval, output):
     """The operator runs this command after reviewing the agent's proposal."""
     trace = summary["receipts"]
-    if len(trace)!=2 or [row["tool"] for row in trace]!=["inspect_studies","preview_incident"]:
+    operations = [row["tool"] for row in trace]
+    if operations not in (["inspect_studies","preview_incident"],["inspect_live","propose_live"]):
         raise ValueError("An inspected agent proposal is required")
     proposal = trace[-1]["payload"]
     if (not hmac.compare_digest(proposal["approval"],approval)
             or proposal["action"] not in {"quarantine","restore"} or proposal["writes"]!=0):
         raise ValueError("Approval differs from the agent's proposed change")
     # A human approval is a new local artifact for this specific proposal.
+    grant = {"proposal":proposal,"approval":approval,"approved_at":time()}
+    if operations[0]=="inspect_live":
+        inspection = trace[0]["payload"]
+        if inspection["candidate"]!=proposal["study"]:
+            raise ValueError("Live telemetry did not select the proposed scope")
+        grant["boot"] = inspection["telemetry"]["boot"]
     with output.open("x",encoding="utf-8") as stream:
-        json.dump({"proposal":proposal,"approval":approval,"approved_at":time()},stream)
+        json.dump(grant,stream)
 
 
 class ApprovedIncident(Workbench):
