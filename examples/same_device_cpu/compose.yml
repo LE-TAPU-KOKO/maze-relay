@@ -1,0 +1,5 @@
+services:
+  relay:
+    environment:
+      HRM_DEVICE: cpu
+      HRM_THREADS: '1'

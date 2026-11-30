@@ -1,0 +1,972 @@
+{
+  "registration_sha256": "52f33ffe027981cdaa0b7ac8dc04bf459036ae3e694063bd1b23e7f494b5b072",
+  "native": {
+    "id": 6,
+    "study": "cpu-proof-aa",
+    "task": "maze",
+    "horizon": 80,
+    "arms": {
+      "control": {
+        "exposures": 40,
+        "verified": 0,
+        "fallback": 40,
+        "p95_ms": 10002.21
+      },
+      "candidate": {
+        "exposures": 40,
+        "verified": 0,
+        "fallback": 40,
+        "p95_ms": 10001.85
+      }
+    },
+    "counts_reconciled": true,
+    "absolute_gain_pp": 0.0,
+    "bayesian": {},
+    "calibrated": false,
+    "as_of": "2026-11-30T13:49:51.117750Z",
+    "pending_events": 0,
+    "split_check_p": 1,
+    "native_srm_p": null
+  },
+  "decision": null,
+  "strata": {
+    "clean-long": {
+      "control": {
+        "requests": 10,
+        "verified": 0,
+        "rescues": 10,
+        "p95_ms": 10001.33
+      },
+      "candidate": {
+        "requests": 10,
+        "verified": 0,
+        "rescues": 10,
+        "p95_ms": 10002.21
+      }
+    },
+    "clean-short": {
+      "control": {
+        "requests": 9,
+        "verified": 0,
+        "rescues": 9,
+        "p95_ms": 10002.21
+      },
+      "candidate": {
+        "requests": 11,
+        "verified": 0,
+        "rescues": 11,
+        "p95_ms": 10001.85
+      }
+    },
+    "shifted-long": {
+      "control": {
+        "requests": 14,
+        "verified": 0,
+        "rescues": 14,
+        "p95_ms": 10023.87
+      },
+      "candidate": {
+        "requests": 6,
+        "verified": 0,
+        "rescues": 6,
+        "p95_ms": 10002.06
+      }
+    },
+    "shifted-short": {
+      "control": {
+        "requests": 7,
+        "verified": 0,
+        "rescues": 7,
+        "p95_ms": 10001.57
+      },
+      "candidate": {
+        "requests": 13,
+        "verified": 0,
+        "rescues": 13,
+        "p95_ms": 10001.51
+      }
+    }
+  },
+  "receipts": [
+    {
+      "case": "maze-000",
+      "group": "clean-short",
+      "assigned": "hrm",
+      "served": "rescue",
+      "variant": "candidate",
+      "duration_ms": 10001.85,
+      "reason": "inference-deadline",
+      "verified": false,
+      "converted": false
+    },
+    {
+      "case": "maze-001",
+      "group": "shifted-short",
+      "assigned": "hrm",
+      "served": "rescue",
+      "variant": "candidate",
+      "duration_ms": 10001.51,
+      "reason": "inference-deadline",
+      "verified": false,
+      "converted": false
+    },
+    {
+      "case": "maze-002",
+      "group": "clean-long",
+      "assigned": "hrm",
+      "served": "rescue",
+      "variant": "control",
+      "duration_ms": 10000.49,
+      "reason": "inference-deadline",
+      "verified": false,
+      "converted": false
+    },
+    {
+      "case": "maze-003",
+      "group": "shifted-long",
+      "assigned": "hrm",
+      "served": "rescue",
+      "variant": "control",
+      "duration_ms": 10000.25,
+      "reason": "inference-deadline",
+      "verified": false,
+      "converted": false
+    },
+    {
+      "case": "maze-004",
+      "group": "clean-short",
+      "assigned": "hrm",
+      "served": "rescue",
+      "variant": "control",
+      "duration_ms": 10001.37,
+      "reason": "inference-deadline",
+      "verified": false,
+      "converted": false
+    },
+    {
+      "case": "maze-005",
+      "group": "shifted-short",
+      "assigned": "hrm",
+      "served": "rescue",
+      "variant": "control",
+      "duration_ms": 10000.24,
+      "reason": "inference-deadline",
+      "verified": false,
+      "converted": false
+    },
+    {
+      "case": "maze-006",
+      "group": "clean-long",
+      "assigned": "hrm",
+      "served": "rescue",
+      "variant": "candidate",
+      "duration_ms": 10001.11,
+      "reason": "inference-deadline",
+      "verified": false,
+      "converted": false
+    },
+    {
+      "case": "maze-007",
+      "group": "shifted-long",
+      "assigned": "hrm",
+      "served": "rescue",
+      "variant": "control",
+      "duration_ms": 10000.32,
+      "reason": "inference-deadline",
+      "verified": false,
+      "converted": false
+    },
+    {
+      "case": "maze-008",
+      "group": "clean-short",
+      "assigned": "hrm",
+      "served": "rescue",
+      "variant": "candidate",
+      "duration_ms": 10000.74,
+      "reason": "inference-deadline",
+      "verified": false,
+      "converted": false
+    },
+    {
+      "case": "maze-009",
+      "group": "shifted-short",
+      "assigned": "hrm",
+      "served": "rescue",
+      "variant": "candidate",
+      "duration_ms": 10001.25,
+      "reason": "inference-deadline",
+      "verified": false,
+      "converted": false
+    },
+    {
+      "case": "maze-010",
+      "group": "clean-long",
+      "assigned": "hrm",
+      "served": "rescue",
+      "variant": "candidate",
+      "duration_ms": 10000.74,
+      "reason": "inference-deadline",
+      "verified": false,
+      "converted": false
+    },
+    {
+      "case": "maze-011",
+      "group": "shifted-long",
+      "assigned": "hrm",
+      "served": "rescue",
+      "variant": "candidate",
+      "duration_ms": 10001.22,
+      "reason": "inference-deadline",
+      "verified": false,
+      "converted": false
+    },
+    {
+      "case": "maze-012",
+      "group": "clean-short",
+      "assigned": "hrm",
+      "served": "rescue",
+      "variant": "control",
+      "duration_ms": 10001.2,
+      "reason": "inference-deadline",
+      "verified": false,
+      "converted": false
+    },
+    {
+      "case": "maze-013",
+      "group": "shifted-short",
+      "assigned": "hrm",
+      "served": "rescue",
+      "variant": "candidate",
+      "duration_ms": 10000.4,
+      "reason": "inference-deadline",
+      "verified": false,
+      "converted": false
+    },
+    {
+      "case": "maze-014",
+      "group": "clean-long",
+      "assigned": "hrm",
+      "served": "rescue",
+      "variant": "candidate",
+      "duration_ms": 10000.75,
+      "reason": "inference-deadline",
+      "verified": false,
+      "converted": false
+    },
+    {
+      "case": "maze-015",
+      "group": "shifted-long",
+      "assigned": "hrm",
+      "served": "rescue",
+      "variant": "control",
+      "duration_ms": 10001.23,
+      "reason": "inference-deadline",
+      "verified": false,
+      "converted": false
+    },
+    {
+      "case": "maze-016",
+      "group": "clean-short",
+      "assigned": "hrm",
+      "served": "rescue",
+      "variant": "candidate",
+      "duration_ms": 10000.77,
+      "reason": "inference-deadline",
+      "verified": false,
+      "converted": false
+    },
+    {
+      "case": "maze-017",
+      "group": "shifted-short",
+      "assigned": "hrm",
+      "served": "rescue",
+      "variant": "candidate",
+      "duration_ms": 10000.37,
+      "reason": "inference-deadline",
+      "verified": false,
+      "converted": false
+    },
+    {
+      "case": "maze-018",
+      "group": "clean-long",
+      "assigned": "hrm",
+      "served": "rescue",
+      "variant": "control",
+      "duration_ms": 10000.59,
+      "reason": "inference-deadline",
+      "verified": false,
+      "converted": false
+    },
+    {
+      "case": "maze-019",
+      "group": "shifted-long",
+      "assigned": "hrm",
+      "served": "rescue",
+      "variant": "control",
+      "duration_ms": 10001.07,
+      "reason": "inference-deadline",
+      "verified": false,
+      "converted": false
+    },
+    {
+      "case": "maze-020",
+      "group": "clean-short",
+      "assigned": "hrm",
+      "served": "rescue",
+      "variant": "candidate",
+      "duration_ms": 10000.86,
+      "reason": "inference-deadline",
+      "verified": false,
+      "converted": false
+    },
+    {
+      "case": "maze-021",
+      "group": "shifted-short",
+      "assigned": "hrm",
+      "served": "rescue",
+      "variant": "candidate",
+      "duration_ms": 10000.53,
+      "reason": "inference-deadline",
+      "verified": false,
+      "converted": false
+    },
+    {
+      "case": "maze-022",
+      "group": "clean-long",
+      "assigned": "hrm",
+      "served": "rescue",
+      "variant": "candidate",
+      "duration_ms": 10001.13,
+      "reason": "inference-deadline",
+      "verified": false,
+      "converted": false
+    },
+    {
+      "case": "maze-023",
+      "group": "shifted-long",
+      "assigned": "hrm",
+      "served": "rescue",
+      "variant": "candidate",
+      "duration_ms": 10000.84,
+      "reason": "inference-deadline",
+      "verified": false,
+      "converted": false
+    },
+    {
+      "case": "maze-024",
+      "group": "clean-short",
+      "assigned": "hrm",
+      "served": "rescue",
+      "variant": "control",
+      "duration_ms": 10001.78,
+      "reason": "inference-deadline",
+      "verified": false,
+      "converted": false
+    },
+    {
+      "case": "maze-025",
+      "group": "shifted-short",
+      "assigned": "hrm",
+      "served": "rescue",
+      "variant": "candidate",
+      "duration_ms": 10000.57,
+      "reason": "inference-deadline",
+      "verified": false,
+      "converted": false
+    },
+    {
+      "case": "maze-026",
+      "group": "clean-long",
+      "assigned": "hrm",
+      "served": "rescue",
+      "variant": "control",
+      "duration_ms": 10000.46,
+      "reason": "inference-deadline",
+      "verified": false,
+      "converted": false
+    },
+    {
+      "case": "maze-027",
+      "group": "shifted-long",
+      "assigned": "hrm",
+      "served": "rescue",
+      "variant": "control",
+      "duration_ms": 10000.91,
+      "reason": "inference-deadline",
+      "verified": false,
+      "converted": false
+    },
+    {
+      "case": "maze-028",
+      "group": "clean-short",
+      "assigned": "hrm",
+      "served": "rescue",
+      "variant": "candidate",
+      "duration_ms": 10000.58,
+      "reason": "inference-deadline",
+      "verified": false,
+      "converted": false
+    },
+    {
+      "case": "maze-029",
+      "group": "shifted-short",
+      "assigned": "hrm",
+      "served": "rescue",
+      "variant": "candidate",
+      "duration_ms": 10000.97,
+      "reason": "inference-deadline",
+      "verified": false,
+      "converted": false
+    },
+    {
+      "case": "maze-030",
+      "group": "clean-long",
+      "assigned": "hrm",
+      "served": "rescue",
+      "variant": "candidate",
+      "duration_ms": 10001.23,
+      "reason": "inference-deadline",
+      "verified": false,
+      "converted": false
+    },
+    {
+      "case": "maze-031",
+      "group": "shifted-long",
+      "assigned": "hrm",
+      "served": "rescue",
+      "variant": "control",
+      "duration_ms": 10000.75,
+      "reason": "inference-deadline",
+      "verified": false,
+      "converted": false
+    },
+    {
+      "case": "maze-032",
+      "group": "clean-short",
+      "assigned": "hrm",
+      "served": "rescue",
+      "variant": "candidate",
+      "duration_ms": 10000.97,
+      "reason": "inference-deadline",
+      "verified": false,
+      "converted": false
+    },
+    {
+      "case": "maze-033",
+      "group": "shifted-short",
+      "assigned": "hrm",
+      "served": "rescue",
+      "variant": "control",
+      "duration_ms": 10000.97,
+      "reason": "inference-deadline",
+      "verified": false,
+      "converted": false
+    },
+    {
+      "case": "maze-034",
+      "group": "clean-long",
+      "assigned": "hrm",
+      "served": "rescue",
+      "variant": "control",
+      "duration_ms": 10001.14,
+      "reason": "inference-deadline",
+      "verified": false,
+      "converted": false
+    },
+    {
+      "case": "maze-035",
+      "group": "shifted-long",
+      "assigned": "hrm",
+      "served": "rescue",
+      "variant": "control",
+      "duration_ms": 10005.72,
+      "reason": "inference-deadline",
+      "verified": false,
+      "converted": false
+    },
+    {
+      "case": "maze-036",
+      "group": "clean-short",
+      "assigned": "hrm",
+      "served": "rescue",
+      "variant": "candidate",
+      "duration_ms": 10001.23,
+      "reason": "inference-deadline",
+      "verified": false,
+      "converted": false
+    },
+    {
+      "case": "maze-037",
+      "group": "shifted-short",
+      "assigned": "hrm",
+      "served": "rescue",
+      "variant": "candidate",
+      "duration_ms": 10000.92,
+      "reason": "inference-deadline",
+      "verified": false,
+      "converted": false
+    },
+    {
+      "case": "maze-038",
+      "group": "clean-long",
+      "assigned": "hrm",
+      "served": "rescue",
+      "variant": "control",
+      "duration_ms": 10000.51,
+      "reason": "inference-deadline",
+      "verified": false,
+      "converted": false
+    },
+    {
+      "case": "maze-039",
+      "group": "shifted-long",
+      "assigned": "hrm",
+      "served": "rescue",
+      "variant": "candidate",
+      "duration_ms": 10002.06,
+      "reason": "inference-deadline",
+      "verified": false,
+      "converted": false
+    },
+    {
+      "case": "maze-040",
+      "group": "clean-short",
+      "assigned": "hrm",
+      "served": "rescue",
+      "variant": "candidate",
+      "duration_ms": 10000.59,
+      "reason": "inference-deadline",
+      "verified": false,
+      "converted": false
+    },
+    {
+      "case": "maze-041",
+      "group": "shifted-short",
+      "assigned": "hrm",
+      "served": "rescue",
+      "variant": "control",
+      "duration_ms": 10001.31,
+      "reason": "inference-deadline",
+      "verified": false,
+      "converted": false
+    },
+    {
+      "case": "maze-042",
+      "group": "clean-long",
+      "assigned": "hrm",
+      "served": "rescue",
+      "variant": "candidate",
+      "duration_ms": 10000.6,
+      "reason": "inference-deadline",
+      "verified": false,
+      "converted": false
+    },
+    {
+      "case": "maze-043",
+      "group": "shifted-long",
+      "assigned": "hrm",
+      "served": "rescue",
+      "variant": "control",
+      "duration_ms": 10023.87,
+      "reason": "inference-deadline",
+      "verified": false,
+      "converted": false
+    },
+    {
+      "case": "maze-044",
+      "group": "clean-short",
+      "assigned": "hrm",
+      "served": "rescue",
+      "variant": "control",
+      "duration_ms": 10001.96,
+      "reason": "inference-deadline",
+      "verified": false,
+      "converted": false
+    },
+    {
+      "case": "maze-045",
+      "group": "shifted-short",
+      "assigned": "hrm",
+      "served": "rescue",
+      "variant": "control",
+      "duration_ms": 10000.78,
+      "reason": "inference-deadline",
+      "verified": false,
+      "converted": false
+    },
+    {
+      "case": "maze-046",
+      "group": "clean-long",
+      "assigned": "hrm",
+      "served": "rescue",
+      "variant": "control",
+      "duration_ms": 10000.46,
+      "reason": "inference-deadline",
+      "verified": false,
+      "converted": false
+    },
+    {
+      "case": "maze-047",
+      "group": "shifted-long",
+      "assigned": "hrm",
+      "served": "rescue",
+      "variant": "control",
+      "duration_ms": 10001.14,
+      "reason": "inference-deadline",
+      "verified": false,
+      "converted": false
+    },
+    {
+      "case": "maze-048",
+      "group": "clean-short",
+      "assigned": "hrm",
+      "served": "rescue",
+      "variant": "control",
+      "duration_ms": 10001.15,
+      "reason": "inference-deadline",
+      "verified": false,
+      "converted": false
+    },
+    {
+      "case": "maze-049",
+      "group": "shifted-short",
+      "assigned": "hrm",
+      "served": "rescue",
+      "variant": "control",
+      "duration_ms": 10000.81,
+      "reason": "inference-deadline",
+      "verified": false,
+      "converted": false
+    },
+    {
+      "case": "maze-050",
+      "group": "clean-long",
+      "assigned": "hrm",
+      "served": "rescue",
+      "variant": "control",
+      "duration_ms": 10001.33,
+      "reason": "inference-deadline",
+      "verified": false,
+      "converted": false
+    },
+    {
+      "case": "maze-051",
+      "group": "shifted-long",
+      "assigned": "hrm",
+      "served": "rescue",
+      "variant": "candidate",
+      "duration_ms": 10000.99,
+      "reason": "inference-deadline",
+      "verified": false,
+      "converted": false
+    },
+    {
+      "case": "maze-052",
+      "group": "clean-short",
+      "assigned": "hrm",
+      "served": "rescue",
+      "variant": "control",
+      "duration_ms": 10000.35,
+      "reason": "inference-deadline",
+      "verified": false,
+      "converted": false
+    },
+    {
+      "case": "maze-053",
+      "group": "shifted-short",
+      "assigned": "hrm",
+      "served": "rescue",
+      "variant": "candidate",
+      "duration_ms": 10001.13,
+      "reason": "inference-deadline",
+      "verified": false,
+      "converted": false
+    },
+    {
+      "case": "maze-054",
+      "group": "clean-long",
+      "assigned": "hrm",
+      "served": "rescue",
+      "variant": "control",
+      "duration_ms": 10001.14,
+      "reason": "inference-deadline",
+      "verified": false,
+      "converted": false
+    },
+    {
+      "case": "maze-055",
+      "group": "shifted-long",
+      "assigned": "hrm",
+      "served": "rescue",
+      "variant": "control",
+      "duration_ms": 10000.79,
+      "reason": "inference-deadline",
+      "verified": false,
+      "converted": false
+    },
+    {
+      "case": "maze-056",
+      "group": "clean-short",
+      "assigned": "hrm",
+      "served": "rescue",
+      "variant": "candidate",
+      "duration_ms": 10000.98,
+      "reason": "inference-deadline",
+      "verified": false,
+      "converted": false
+    },
+    {
+      "case": "maze-057",
+      "group": "shifted-short",
+      "assigned": "hrm",
+      "served": "rescue",
+      "variant": "candidate",
+      "duration_ms": 10000.35,
+      "reason": "inference-deadline",
+      "verified": false,
+      "converted": false
+    },
+    {
+      "case": "maze-058",
+      "group": "clean-long",
+      "assigned": "hrm",
+      "served": "rescue",
+      "variant": "candidate",
+      "duration_ms": 10000.65,
+      "reason": "inference-deadline",
+      "verified": false,
+      "converted": false
+    },
+    {
+      "case": "maze-059",
+      "group": "shifted-long",
+      "assigned": "hrm",
+      "served": "rescue",
+      "variant": "control",
+      "duration_ms": 10000.49,
+      "reason": "inference-deadline",
+      "verified": false,
+      "converted": false
+    },
+    {
+      "case": "maze-060",
+      "group": "clean-short",
+      "assigned": "hrm",
+      "served": "rescue",
+      "variant": "control",
+      "duration_ms": 10000.42,
+      "reason": "inference-deadline",
+      "verified": false,
+      "converted": false
+    },
+    {
+      "case": "maze-061",
+      "group": "shifted-short",
+      "assigned": "hrm",
+      "served": "rescue",
+      "variant": "control",
+      "duration_ms": 10000.41,
+      "reason": "inference-deadline",
+      "verified": false,
+      "converted": false
+    },
+    {
+      "case": "maze-062",
+      "group": "clean-long",
+      "assigned": "hrm",
+      "served": "rescue",
+      "variant": "candidate",
+      "duration_ms": 10002.21,
+      "reason": "inference-deadline",
+      "verified": false,
+      "converted": false
+    },
+    {
+      "case": "maze-063",
+      "group": "shifted-long",
+      "assigned": "hrm",
+      "served": "rescue",
+      "variant": "control",
+      "duration_ms": 10000.94,
+      "reason": "inference-deadline",
+      "verified": false,
+      "converted": false
+    },
+    {
+      "case": "maze-064",
+      "group": "clean-short",
+      "assigned": "hrm",
+      "served": "rescue",
+      "variant": "candidate",
+      "duration_ms": 10000.42,
+      "reason": "inference-deadline",
+      "verified": false,
+      "converted": false
+    },
+    {
+      "case": "maze-065",
+      "group": "shifted-short",
+      "assigned": "hrm",
+      "served": "rescue",
+      "variant": "candidate",
+      "duration_ms": 10001.13,
+      "reason": "inference-deadline",
+      "verified": false,
+      "converted": false
+    },
+    {
+      "case": "maze-066",
+      "group": "clean-long",
+      "assigned": "hrm",
+      "served": "rescue",
+      "variant": "candidate",
+      "duration_ms": 10001.41,
+      "reason": "inference-deadline",
+      "verified": false,
+      "converted": false
+    },
+    {
+      "case": "maze-067",
+      "group": "shifted-long",
+      "assigned": "hrm",
+      "served": "rescue",
+      "variant": "candidate",
+      "duration_ms": 10000.52,
+      "reason": "inference-deadline",
+      "verified": false,
+      "converted": false
+    },
+    {
+      "case": "maze-068",
+      "group": "clean-short",
+      "assigned": "hrm",
+      "served": "rescue",
+      "variant": "candidate",
+      "duration_ms": 10001.09,
+      "reason": "inference-deadline",
+      "verified": false,
+      "converted": false
+    },
+    {
+      "case": "maze-069",
+      "group": "shifted-short",
+      "assigned": "hrm",
+      "served": "rescue",
+      "variant": "candidate",
+      "duration_ms": 10001.21,
+      "reason": "inference-deadline",
+      "verified": false,
+      "converted": false
+    },
+    {
+      "case": "maze-070",
+      "group": "clean-long",
+      "assigned": "hrm",
+      "served": "rescue",
+      "variant": "candidate",
+      "duration_ms": 10000.75,
+      "reason": "inference-deadline",
+      "verified": false,
+      "converted": false
+    },
+    {
+      "case": "maze-071",
+      "group": "shifted-long",
+      "assigned": "hrm",
+      "served": "rescue",
+      "variant": "control",
+      "duration_ms": 10000.29,
+      "reason": "inference-deadline",
+      "verified": false,
+      "converted": false
+    },
+    {
+      "case": "maze-072",
+      "group": "clean-short",
+      "assigned": "hrm",
+      "served": "rescue",
+      "variant": "control",
+      "duration_ms": 10001.09,
+      "reason": "inference-deadline",
+      "verified": false,
+      "converted": false
+    },
+    {
+      "case": "maze-073",
+      "group": "shifted-short",
+      "assigned": "hrm",
+      "served": "rescue",
+      "variant": "candidate",
+      "duration_ms": 10001.42,
+      "reason": "inference-deadline",
+      "verified": false,
+      "converted": false
+    },
+    {
+      "case": "maze-074",
+      "group": "clean-long",
+      "assigned": "hrm",
+      "served": "rescue",
+      "variant": "control",
+      "duration_ms": 10001.2,
+      "reason": "inference-deadline",
+      "verified": false,
+      "converted": false
+    },
+    {
+      "case": "maze-075",
+      "group": "shifted-long",
+      "assigned": "hrm",
+      "served": "rescue",
+      "variant": "candidate",
+      "duration_ms": 10000.57,
+      "reason": "inference-deadline",
+      "verified": false,
+      "converted": false
+    },
+    {
+      "case": "maze-076",
+      "group": "clean-short",
+      "assigned": "hrm",
+      "served": "rescue",
+      "variant": "control",
+      "duration_ms": 10002.21,
+      "reason": "inference-deadline",
+      "verified": false,
+      "converted": false
+    },
+    {
+      "case": "maze-077",
+      "group": "shifted-short",
+      "assigned": "hrm",
+      "served": "rescue",
+      "variant": "control",
+      "duration_ms": 10001.57,
+      "reason": "inference-deadline",
+      "verified": false,
+      "converted": false
+    },
+    {
+      "case": "maze-078",
+      "group": "clean-long",
+      "assigned": "hrm",
+      "served": "rescue",
+      "variant": "control",
+      "duration_ms": 10001.06,
+      "reason": "inference-deadline",
+      "verified": false,
+      "converted": false
+    },
+    {
+      "case": "maze-079",
+      "group": "shifted-long",
+      "assigned": "hrm",
+      "served": "rescue",
+      "variant": "control",
+      "duration_ms": 10000.45,
+      "reason": "inference-deadline",
+      "verified": false,
+      "converted": false
+    }
+  ]
+}

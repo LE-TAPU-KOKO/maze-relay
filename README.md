@@ -6,7 +6,7 @@ Maze Relay is a model evaluation and release lab built on Flagsmith. ML engineer
 
 [Supplemental release evidence and independent rubric review](docs/plans/2026-11-30-release-proof.md)
 
-[Rubric optimization evidence](docs/plans/2026-11-30-rubric-optimization.md) · [Live incident agent](examples/incident_agent/README.md) · [External Flagsmith consumer](examples/flagged_consumer/README.md) · [Hosted consumer proof](evidence/dispatch-hosted-rehearsal.json)
+[Rubric optimization evidence](docs/plans/2026-11-30-rubric-optimization.md) · [Live incident agent](examples/incident_agent/README.md) · [External Flagsmith consumer](examples/flagged_consumer/README.md) · [Hosted consumer proof](evidence/dispatch-hosted-rehearsal.json) · [Same-device CPU lab](examples/same_device_cpu/README.md)
 
 [![Explore showing the tilted 3D Maze-Hard board, lime verified route, and coral dead end](docs/media/explore-3d.webp)](https://maze-relay.vercel.app/workspace/)
 
@@ -261,7 +261,7 @@ python -m pip install tiktoken==0.12.0
 python skills/flagsmith-model-rollout/scripts/check_demo.py
 ```
 
-The archived scorecard reproduces **431 → 144 tool-response tokens**, a **66.6% reduction** under `o200k_base`. The live command `docker compose run --rm operator ops.agent footprint` uses two CLI reads and compares their normalized facts. Arm exposure counts, conversions and native inference survive the projection. End-to-end model turn usage is a separate measure. [CLI measurement](evidence/cli-token-footprint.json) · [Skill workflows](skills/flagsmith-model-rollout/references/workflows.md)
+The archived scorecard reproduces **431 → 144 tool-response tokens**, a **66.6% reduction** under `o200k_base`. The live command `docker compose run --rm operator ops.agent footprint` uses two CLI reads and compares their normalized facts. Arm exposure counts, conversions and native inference survive the projection. In two matched pairs of read-only host runs, the discovered skill shrank the evidence response from 3,767 to 301 bytes and recovered identical facts. Median whole-turn input increased from 81,219 to 89,927 tokens. [CLI measurement](evidence/cli-token-footprint.json) · [Hosted trial receipts](evidence/hosted-skill-replay-comparison.json) · [Skill workflows](skills/flagsmith-model-rollout/references/workflows.md)
 
 ## Event evidence and credits
 

@@ -210,11 +210,11 @@ def apply(action,key,approval,*,actor="cli"):
     return audit
 
 
-def traffic(key,base):
+def traffic(key,base,*,timeout=12):
     spec=registered()[key]
     manifest=Ledger().get(spec["seal"])["edition"]
     counts=Counter()
-    with httpx.Client(base_url=base,timeout=12,headers={"Authorization":"Bearer "+settings()["sim_token"]},trust_env=False) as client:
+    with httpx.Client(base_url=base,timeout=timeout,headers={"Authorization":"Bearer "+settings()["sim_token"]},trust_env=False) as client:
         for case in manifest["cases"]:
             result=client.post("/api/eval/serve",json={"study":key,"case":case["id"]})
             result.raise_for_status()

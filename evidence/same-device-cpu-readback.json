@@ -1,0 +1,54 @@
+{
+  "aa_native": {
+    "decision": null,
+    "rollout": 100,
+    "status": "running"
+  },
+  "ab_registered": false,
+  "native_metrics": [
+    {
+      "name": "eval_verified_in_budget",
+      "id": 3,
+      "variants": {
+        "control": {
+          "n": 40,
+          "sum": 0.0,
+          "sum_squares": 0.0
+        },
+        "candidate": {
+          "n": 40,
+          "sum": 0.0,
+          "sum_squares": 0.0
+        }
+      },
+      "inference": {
+        "candidate": null
+      }
+    },
+    {
+      "name": "eval_safe_fallback",
+      "id": 4,
+      "variants": {
+        "control": {
+          "n": 40,
+          "sum": 40.0,
+          "sum_squares": 40.0
+        },
+        "candidate": {
+          "n": 40,
+          "sum": 40.0,
+          "sum_squares": 40.0
+        }
+      },
+      "inference": {
+        "candidate": null
+      }
+    }
+  ],
+  "native_excluded_identities": 0,
+  "relay_boot_ids": [
+    "021a20b946f8"
+  ],
+  "host_cpu": "AMD Ryzen 7 8845HS w/ Radeon 780M Graphics",
+  "architecture": "x86_64"
+}

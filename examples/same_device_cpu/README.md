@@ -1,14 +1,20 @@
 # Same-device Maze comparison
 
-Use a **new disposable Compose project** with the base relay and CPU weights. Omit the evaluation profile so background paired jobs do not interfere with serving. The fixture writes two separate native studies. Its target gain is five percentage points. It always closes at control after a valid diagnostic. A/A must calibrate before A/B starts.
+Use a **new disposable Compose project** with the CPU overlay and pinned weights. Leave the evaluation profile off to reserve the relay for serial serving. The fixture writes two separate native studies. Its target gain is five percentage points. It always closes at control after a valid diagnostic. A/A must calibrate before A/B starts.
 
 From the repository root, start a dedicated project and run the three stages independently.
 
 ```sh
-FLAGS_PORT=8950 RELAY_PORT=8957 docker compose -p relay-cpu-lab up -d --build --wait
-docker compose -p relay-cpu-lab run --rm operator examples.same_device_cpu.study prepare --output /state/cpu-proof --isolated-cpu-lab
-docker compose -p relay-cpu-lab run --rm operator examples.same_device_cpu.study cpu-proof-aa --output /state/cpu-proof --isolated-cpu-lab
-docker compose -p relay-cpu-lab run --rm operator examples.same_device_cpu.study cpu-proof-ab --output /state/cpu-proof --isolated-cpu-lab
+export FLAGS_PORT=8950 RELAY_PORT=8957
+compose_cpu() { docker compose -p relay-cpu-lab -f docker-compose.yml -f examples/same_device_cpu/compose.yml "$@"; }
+compose_cpu up -d --build --wait
+compose_cpu run --rm operator examples.same_device_cpu.study prepare --output /state/cpu-proof --isolated-cpu-lab
+compose_cpu cp relay:/state/cpu-proof/protocol.json ./cpu-protocol.json
+compose_cpu run --rm operator examples.same_device_cpu.study cpu-proof-aa --output /state/cpu-proof --isolated-cpu-lab
+compose_cpu run --rm operator examples.same_device_cpu.study cpu-proof-ab --output /state/cpu-proof --isolated-cpu-lab
+compose_cpu cp relay:/state/cpu-proof/. ./cpu-receipts
 ```
 
-Preserve the protocol before sending traffic. The 80 requests per phase are divided evenly between clean and eight-wall-opened inputs and two initial path-length strata. Both revisions run on the CPU in the same process configuration. A/A uses HRM in both arms. A/B compares HRM and LoopedWSP. Timing includes worker access and any model cold start. It measures a bounded serial synthetic workload. It does not estimate concurrent production performance.
+Preserve the protocol before sending traffic. The 80 requests per phase are divided evenly between clean and eight-wall-opened inputs and two initial path-length strata. Both revisions run on the CPU with one inference thread. A/A uses HRM in both arms. A/B compares HRM and LoopedWSP. Timing includes worker access and any model cold start. The reported timings apply to this serial synthetic workload. A phase interrupted by a client timeout can resume with the same command on the same stack. The relay returns existing terminal receipts and refuses to rerun an exposure that still needs reconciliation.
+
+On the recorded Ryzen 7 8845HS run, both arms assigned HRM and reached 40/40 native exposures. All 80 requests hit the 10-second inference deadline and reached the manual-review fallback. Flagsmith reconciled the verifier and fallback counts with zero excluded identities. With zero verified solves, it returned no Bayesian interval. The A/B command refused the start before drafting an experiment. This establishes the calibration boundary and the outcome for this HRM CPU configuration. [Sealed protocol](../../evidence/same-device-cpu-protocol.json) · [All A/A receipts](../../evidence/same-device-cpu-aa.json) · [Native readback](../../evidence/same-device-cpu-readback.json)

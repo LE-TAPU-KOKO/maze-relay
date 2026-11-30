@@ -32,3 +32,43 @@ The independent audit scored the supplemental repository at commit `eb60d07`. It
 | 1 | A live Codex CLI agent discovered the incident tools, isolated the affected cohort in a proposal, asked for scope on an ambiguous brief, and held on unreconciled evidence. Both exclusion digests were refused. The informed CLI reference reproduced the exact digest in two commands, with a 2,248 ms median machine time against 23,689 ms for the agent. Human time was outside the measurement. The real approval remains pending. [Agent receipt](../../evidence/incident-agent-rehearsal.json) |
 | 2 | GitHub-hosted Linux created an isolated stack in 134 seconds without downloading the Maze checkpoints. The mounted dispatch consumer completed all six worker jobs and proved verified routing, fallback, quarantine before exposure, and restoration on the same relay boot. Both live smoke arms use dispatch-v1. The paired queue verified both registered versions. [Hosted run](https://github.com/LE-TAPU-KOKO/maze-relay/actions/runs/46401591195) · [Runtime receipt](../../evidence/dispatch-hosted-rehearsal.json) |
 | 3 | Four fresh host turns loaded the copied skill through discovery and recovered identical facts about four native lifecycle actions. Projection reduced the evidence response from 3,767 to 301 bytes. Whole-turn median input increased from 81,219 to 89,927 tokens. The host turns reviewed recorded writes through read-only tools. [Trial receipts](../../evidence/hosted-skill-replay-comparison.json) |
+| 3 | The CPU A/A reconciled all 80 sealed cases on one relay boot. Both arms had 40 exposures, zero verified solves, and 40 fallbacks. The native engine returned no interval. The A/B command refused to start before draft, and native readback confirms there is no registered A/B. The disposable A/A remains running with no promotion decision. [Protocol](../../evidence/same-device-cpu-protocol.json) · [All A/A receipts](../../evidence/same-device-cpu-aa.json) · [Native readback](../../evidence/same-device-cpu-readback.json) |
+
+## Independent score history
+
+Scores use four equally weighted criteria. Separate cold reviewers scored each pass. Different scores for the byte-identical film reflect reviewer judgment. The official event outcome and acceptance of these later commits are unverified.
+
+| Track | Baseline | Pass 1 | Pass 2 | Pass 3 | Change from pass 2 |
+|---|---:|---:|---:|---:|---:|
+| 2 · AI Agents and Feature Flags | 34.5 | 36 | 35.5 | 37 | +1.5 |
+| 3 · Build on Open Source Flagsmith | 36 | 36 | 37 | 38 | +1 |
+| 4 · Flagsmith Agent Skills | 36.5 | 36.5 | 36.5 | 37 | +0.5 |
+| 1 · Test Something Real | 38.5 | 38.5 | 38.5 | 39 | +0.5 |
+
+| Track | Flagsmith | Impact | Creativity | Film |
+|---|---:|---:|---:|---:|
+| 2 | 10 | 8.5 | 10 | 8.5 |
+| 3 | 10 | 9.5 | 10 | 8.5 |
+| 4 | 9.5 | 9 | 10 | 8.5 |
+| 1 | 10 | 9.5 | 10 | 9.5 |
+
+## Deductions from the cold pass 3 audit
+
+| Track | Criterion | Lost | Evidence needed |
+|---|---|---:|---|
+| 2 | Impact | 1 | Matched trials from an unknown incident with operator investigation, review, and approval time measured at equivalent correctness. The scripted CLI reference finished faster in the measured steps. |
+| 2 | Impact | 0.5 | A human signs the exact incident proposal. The live proof covers same-boot fencing, continued service for the control and verified restoration. |
+| 2 | Demo video | 1 | An accepted film showing specialist tool discovery and the live proposal, approval and native outcome. |
+| 2 | Demo video | 0.5 | An accepted film showing clarification on the ambiguous incident with an actionable result. |
+| 3 | Impact | 0.5 | A detached consumer set up from public instructions, mounted and verified without editing the core repository. The hosted run proves the adapter supplied with this repository. |
+| 3 | Demo video | 1 | An accepted film showing a fresh Compose startup and selection of an external model revision. |
+| 3 | Demo video | 0.5 | An accepted film showing fallback, quarantine and restoration on the same consumer. |
+| 4 | Use of Flagsmith | 0.5 | One installed agent discovers the skill and drives live CLI draft, activation, rollback and archive, with human approval, readback, stale approval refusal and the Git dependency guard. |
+| 4 | Impact | 0.5 | A lower measured whole-turn input budget with equivalent facts and lifecycle outcomes. |
+| 4 | Impact | 0.5 | More preregistered matched trials using controlled host context and the same input, cache and output counters. |
+| 4 | Demo video | 1 | An accepted film showing a discovered skill driving the actual CLI changes and approval and refusal paths. |
+| 4 | Demo video | 0.5 | An accepted film showing repeated matched whole-turn measurement and its relationship to payload projection. |
+| 1 | Impact | 0.5 | A complete preregistered same-device A/A and A/B with native warehouse reconciliation and per-stratum results. |
+| 1 | Demo video | 0.5 | An accepted film stating which model used the CPU and the GPU and what the measured lift estimates. |
+
+The film's SHA-256 is `c63cdb73d192786d11cdd15064f1f8a379b5d3961778df811dfd94b59c9ae71c`. The independent reviewer reconciled the archived Maze Release counts and verified the hosted consumer artifact against both tracked JSON objects. [Hosted artifact](https://github.com/LE-TAPU-KOKO/maze-relay/actions/runs/46401591195/artifacts/15370665867)

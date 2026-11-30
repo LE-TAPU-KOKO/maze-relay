@@ -116,7 +116,8 @@ def run_phase(study, directory, protocol, ctl, base):
         preview = plan("start",study,ctl)
         apply("start",study,preview["approval"],actor="disposable-cpu-study-fixture")
     if current["status"]!="completed":
-        traffic(study,base)
+        # Transport also covers assignment, worker initialization and receipt persistence.
+        traffic(study,base,timeout=45)
     report = wait_report(study,ctl)
     rows = read_rows(study,spec["native_id"])
     expected = {case["id"]:case["group"] for case in local["edition"]["cases"]}
