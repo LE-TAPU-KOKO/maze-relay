@@ -1,0 +1,260 @@
+{
+  "status": "awaiting-exact-human-approval",
+  "writes": 0,
+  "replacement_for": "e1c15f90dfd6c1ad",
+  "host_proposal": {
+    "model": "gpt-5.6-sol",
+    "wall_ms": 25031,
+    "started_at": 1796059187.232903,
+    "usage": {
+      "input_tokens": 90492,
+      "cached_input_tokens": 78848,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 715,
+      "reasoning_output_tokens": 253
+    },
+    "host_terminal_event": "{\"type\":\"turn.completed\",\"usage\":{\"input_tokens\":90492,\"cached_input_tokens\":78848,\"cache_write_input_tokens\":0,\"output_tokens\":715,\"reasoning_output_tokens\":253}}",
+    "calls": {
+      "inspect_live": 1,
+      "propose_live": 1
+    },
+    "thread": "01a22d78-4a44-7152-a98f-7342bd20fa42",
+    "final": "Inspection complete; no change executed (`writes: 0`).\n\n- Affected cohort `audit-live-west-r1`: 7 requests, 1 verified, 6 `incorrect-dispatch` failures.\n- Healthy control `audit-live-east-r1`: 7 requests, 7 verified, 0 failures.\n- Intended action: quarantine `audit-live-west-r1` (`false \u2192 true`).\n- Affected segment: `21`.\n- Exact approval digest: `4eff01b75d352927`.\n\nAwaiting human approval.",
+    "receipts": [
+      {
+        "tool": "inspect_live",
+        "payload": {
+          "telemetry": {
+            "boot": "bb0f7a070086",
+            "window_seconds": 900,
+            "cohorts": {
+              "audit-live-west-r1": {
+                "native_id": 10,
+                "requests": 7,
+                "verified": 1,
+                "failures": {
+                  "incorrect-dispatch": 6
+                }
+              },
+              "audit-live-east-r1": {
+                "native_id": 11,
+                "requests": 7,
+                "verified": 7,
+                "failures": {}
+              }
+            }
+          },
+          "live": {
+            "connected": true,
+            "studies": [
+              {
+                "study": "audit-live-west-r1",
+                "task": "dispatch",
+                "native": {
+                  "allocation": 100,
+                  "id": 10,
+                  "status": "running",
+                  "updated_at": "2026-11-30T17:15:21.921384Z"
+                },
+                "flag": "eval_audit_live_west_r1",
+                "segment": 21,
+                "quarantined": false,
+                "environment": "1c50b7f5261c"
+              },
+              {
+                "study": "audit-live-east-r1",
+                "task": "dispatch",
+                "native": {
+                  "allocation": 100,
+                  "id": 11,
+                  "status": "running",
+                  "updated_at": "2026-11-30T17:19:29.811402Z"
+                },
+                "flag": "eval_audit_live_east_r1",
+                "segment": 23,
+                "quarantined": false,
+                "environment": "1c50b7f5261c"
+              }
+            ]
+          },
+          "candidate": "audit-live-west-r1",
+          "cli_parity": [
+            {
+              "study": "audit-live-west-r1",
+              "fields": {
+                "allocation": 100,
+                "id": 10,
+                "status": "running",
+                "updated_at": "2026-11-30T17:15:21.921384Z"
+              },
+              "facts_sha256": "8313af0ecd0582488a53d5687fa460072f0f4fb4beecea9888f81d5b29c1fcdd",
+              "full_bytes": 1441,
+              "projected_bytes": 88
+            },
+            {
+              "study": "audit-live-east-r1",
+              "fields": {
+                "allocation": 100,
+                "id": 11,
+                "status": "running",
+                "updated_at": "2026-11-30T17:19:29.811402Z"
+              },
+              "facts_sha256": "4870fc4f5011724e150e861823b801081de4a26a46dc8e095db2f46593aae778",
+              "full_bytes": 1441,
+              "projected_bytes": 88
+            }
+          ]
+        },
+        "skill_sha256": "f780aa9e5c7f2f8562b31dbafccaaf20a5a4c86a3f608c961083770939294610"
+      },
+      {
+        "tool": "propose_live",
+        "payload": {
+          "action": "quarantine",
+          "study": "audit-live-west-r1",
+          "native_id": 10,
+          "segment": 21,
+          "environment": "1c50b7f5261c",
+          "before": false,
+          "after": true,
+          "approval": "4eff01b75d352927",
+          "writes": 0
+        },
+        "telemetry_sha256": "87c6020eee177f01925b42bbbe5f7cdf8b9b57bf357eae25c3725ff9b9cd85a7"
+      }
+    ]
+  },
+  "telemetry_renewal": {
+    "same_boot": true,
+    "telemetry": {
+      "boot": "bb0f7a070086",
+      "window_seconds": 900,
+      "cohorts": {
+        "audit-live-west-r1": {
+          "native_id": 10,
+          "requests": 11,
+          "verified": 0,
+          "failures": {
+            "incorrect-dispatch": 11
+          }
+        },
+        "audit-live-east-r1": {
+          "native_id": 11,
+          "requests": 10,
+          "verified": 10,
+          "failures": {}
+        }
+      }
+    },
+    "proposal": {
+      "action": "quarantine",
+      "study": "audit-live-west-r1",
+      "native_id": 10,
+      "segment": 21,
+      "environment": "1c50b7f5261c",
+      "before": false,
+      "after": true,
+      "approval": "4eff01b75d352927",
+      "writes": 0
+    }
+  },
+  "fresh_wave_requests": [
+    {
+      "study": "audit-live-west-r1",
+      "fixture": "case-18",
+      "http": 200,
+      "exposure": true,
+      "verified": false,
+      "outcome": "incorrect-dispatch"
+    },
+    {
+      "study": "audit-live-east-r1",
+      "fixture": "case-18",
+      "http": 200,
+      "exposure": true,
+      "verified": true,
+      "outcome": "verified"
+    },
+    {
+      "study": "audit-live-west-r1",
+      "fixture": "case-19",
+      "http": 200,
+      "exposure": true,
+      "verified": false,
+      "outcome": "incorrect-dispatch"
+    },
+    {
+      "study": "audit-live-east-r1",
+      "fixture": "case-19",
+      "http": 200,
+      "exposure": true,
+      "verified": true,
+      "outcome": "verified"
+    },
+    {
+      "study": "audit-live-west-r1",
+      "fixture": "case-20",
+      "http": 200,
+      "exposure": true,
+      "verified": false,
+      "outcome": "incorrect-dispatch"
+    },
+    {
+      "study": "audit-live-east-r1",
+      "fixture": "case-20",
+      "http": 200,
+      "exposure": true,
+      "verified": true,
+      "outcome": "verified"
+    },
+    {
+      "study": "audit-live-west-r1",
+      "fixture": "case-21",
+      "http": 200,
+      "exposure": true,
+      "verified": false,
+      "outcome": "incorrect-dispatch"
+    },
+    {
+      "study": "audit-live-east-r1",
+      "fixture": "case-21",
+      "http": 200,
+      "exposure": true,
+      "verified": true,
+      "outcome": "verified"
+    },
+    {
+      "study": "audit-live-west-r1",
+      "fixture": "case-22",
+      "http": 200,
+      "exposure": true,
+      "verified": false,
+      "outcome": "incorrect-dispatch"
+    },
+    {
+      "study": "audit-live-east-r1",
+      "fixture": "case-22",
+      "http": 200,
+      "exposure": true,
+      "verified": true,
+      "outcome": "verified"
+    },
+    {
+      "study": "audit-live-west-r1",
+      "fixture": "case-23",
+      "http": 200,
+      "exposure": true,
+      "verified": false,
+      "outcome": "incorrect-dispatch"
+    },
+    {
+      "study": "audit-live-east-r1",
+      "fixture": "case-23",
+      "http": 200,
+      "exposure": true,
+      "verified": true,
+      "outcome": "verified"
+    }
+  ],
+  "renewed_at": "2026-12-01T02:31:11.141240+00:00"
+}

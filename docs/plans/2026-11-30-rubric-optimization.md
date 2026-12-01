@@ -112,7 +112,7 @@ Track 2 gained credit for the telemetry-driven proposal and pre-change canaries.
 
 ### Human approval and supplemental hosted verification
 
-The operator approved the exact proposal `e1c15f90dfd6c1ad`. The installed-skill session resumed on the original thread and called the mutation tool with that digest. The host denied the tool before execution. The deterministic operator CLI then refused a write because the telemetry aged out, leaving both cohorts open. The new cohort uses the same verification rule and has a separate digest `4eff01b75d352927` awaiting human approval. [Witnessed approval attempt](../../evidence/incident-exact-approval-attempt.json)
+The operator approved the exact proposal `e1c15f90dfd6c1ad`. The installed-skill session resumed on the original thread and called the mutation tool with that digest. The host denied the tool before execution. The deterministic operator CLI then refused a write because the telemetry aged out, leaving both cohorts open. The new cohort uses the same verification rule and has a separate digest `4eff01b75d352927` awaiting human approval. An unused sealed wave renewed telemetry and preserved the exact replacement digest on the same boot. [Witnessed approval attempt](../../evidence/incident-exact-approval-attempt.json) · [Replacement proposal and renewal](../../evidence/incident-replacement-proposal.json)
 
 | Track | Prior independent /30 | Current /30 | Change |
 |---|---:|---:|---:|
