@@ -1,0 +1,266 @@
+{
+  "run": "https://github.com/LE-TAPU-KOKO/maze-relay/actions/runs/46472976201",
+  "artifact": "https://github.com/LE-TAPU-KOKO/maze-relay/actions/runs/46472976201/artifacts/15403677818",
+  "archive_sha256": "31abe6aa87ad030b0e2721c58d9d1df36cda1e7b690f062f0c065e6dcae7a093",
+  "relay_commit": "3edeeaa64f36c8521625cdd55fffd944eb9fca50",
+  "scope": "Separate downstream Git clone built from the relay repository\u2019s example. All requests are synthetic.",
+  "receipt": {
+    "checkout_commit": "bcf01fbaec6a366dcd7aa327525eeabb46bad7ad",
+    "adapter_sha256": "4c3b8acf1279e7b1925642dc8160e961c249b81bcaf0f9aba3136cbfa95033b4",
+    "boot": "d9fa1b9762d8",
+    "source": "Consumer cloned into a sibling checkout and mounted read-only",
+    "studies": {
+      "battery-aa": {
+        "seal": "d735af9d7f05fcec0b3f0784aaa110c3cede0306c0fde1989b857494562f96a5",
+        "native_id": 6,
+        "start": {
+          "action": "start",
+          "approval": "fdb882550b2a0c67",
+          "observed": {
+            "rollout": 100,
+            "status": "running"
+          }
+        },
+        "close": {
+          "action": "close",
+          "approval": "d3e32f29e4827344",
+          "observed": {
+            "decision": "control",
+            "status": "completed"
+          }
+        },
+        "report": {
+          "id": 6,
+          "study": "battery-aa",
+          "task": "battery",
+          "horizon": 144,
+          "arms": {
+            "control": {
+              "exposures": 75,
+              "verified": 75,
+              "fallback": 0,
+              "p95_ms": 0.32
+            },
+            "candidate": {
+              "exposures": 69,
+              "verified": 69,
+              "fallback": 0,
+              "p95_ms": 0.25
+            }
+          },
+          "counts_reconciled": true,
+          "absolute_gain_pp": 0.0,
+          "bayesian": {
+            "lift": 0.0,
+            "ci_low": 0.0,
+            "ci_high": 0.0,
+            "chance_to_win": 0.5
+          },
+          "calibrated": true,
+          "as_of": "2026-11-30T17:27:19.726256Z",
+          "pending_events": 0,
+          "split_check_p": 0.6770697943668329,
+          "native_srm_p": null
+        }
+      },
+      "battery-ab": {
+        "seal": "7c02b0736f29a10dedff89358f000765e88f9870455a8aa0e5770b62f91b6968",
+        "native_id": 7,
+        "start": {
+          "action": "start",
+          "approval": "fb1b37f982c6f165",
+          "observed": {
+            "rollout": 100,
+            "status": "running"
+          }
+        },
+        "close": {
+          "action": "close",
+          "approval": "00a98d2a8ea85df8",
+          "observed": {
+            "decision": "control",
+            "status": "completed"
+          }
+        },
+        "report": {
+          "id": 7,
+          "study": "battery-ab",
+          "task": "battery",
+          "horizon": 144,
+          "arms": {
+            "control": {
+              "exposures": 71,
+              "verified": 34,
+              "fallback": 37,
+              "p95_ms": 0.27
+            },
+            "candidate": {
+              "exposures": 73,
+              "verified": 73,
+              "fallback": 0,
+              "p95_ms": 0.3
+            }
+          },
+          "counts_reconciled": true,
+          "absolute_gain_pp": 52.11,
+          "bayesian": {
+            "lift": 1.088235294117647,
+            "ci_low": 0.5779184467108156,
+            "ci_high": 1.5985521415244783,
+            "chance_to_win": 0.9999853965815951
+          },
+          "calibrated": false,
+          "as_of": "2026-11-30T17:27:45.840480Z",
+          "pending_events": 0,
+          "split_check_p": 0.9336249535488027,
+          "native_srm_p": null
+        }
+      }
+    },
+    "policy": {
+      "native_id": 8,
+      "transitions": [
+        {
+          "action": "start",
+          "approval": "f4d6f4f8735e666e",
+          "observed": {
+            "rollout": 100,
+            "status": "running"
+          }
+        },
+        {
+          "action": "quarantine",
+          "approval": "1268e7257661aa3f",
+          "observed": {
+            "enabled": true
+          }
+        },
+        {
+          "action": "restore",
+          "approval": "fda286b43b20ccc1",
+          "observed": {
+            "enabled": false
+          }
+        }
+      ],
+      "requests": [
+        {
+          "case": "sample-000",
+          "http": 200,
+          "enrolled": true,
+          "assigned": "battery-threshold",
+          "served": "battery-threshold",
+          "verified": true,
+          "verdict": "verified",
+          "fallback": null,
+          "route": {
+            "disposition": "accept"
+          }
+        },
+        {
+          "case": "sample-002",
+          "http": 200,
+          "enrolled": true,
+          "assigned": "battery-threshold",
+          "served": "rescue",
+          "verified": false,
+          "verdict": "disposition-mismatch",
+          "fallback": {
+            "route": "manual-review"
+          },
+          "route": null
+        },
+        {
+          "case": "sample-001",
+          "http": 409,
+          "enrolled": false,
+          "assigned": null,
+          "served": null,
+          "verified": null,
+          "verdict": "Protected cohort is fenced before exposure",
+          "fallback": null,
+          "route": null
+        },
+        {
+          "case": "sample-001",
+          "http": 200,
+          "enrolled": true,
+          "assigned": "battery-threshold",
+          "served": "battery-threshold",
+          "verified": true,
+          "verdict": "verified",
+          "fallback": null,
+          "route": {
+            "disposition": "reject"
+          }
+        }
+      ]
+    },
+    "assignments": [
+      {
+        "arm": "candidate",
+        "assigned": "battery-three-way",
+        "served": "battery-three-way",
+        "n": 73
+      },
+      {
+        "arm": "control",
+        "assigned": "battery-threshold",
+        "served": "battery-threshold",
+        "n": 34
+      },
+      {
+        "arm": "control",
+        "assigned": "battery-threshold",
+        "served": "rescue",
+        "n": 37
+      }
+    ],
+    "candidate_canaries": [
+      {
+        "case": "sample-005",
+        "variant": "candidate",
+        "assigned": "battery-three-way",
+        "served": "battery-three-way",
+        "verified": true,
+        "output": {
+          "disposition": "reject"
+        },
+        "boot": "d9fa1b9762d8"
+      },
+      {
+        "case": "sample-006",
+        "variant": "candidate",
+        "assigned": "battery-three-way",
+        "served": "battery-three-way",
+        "verified": true,
+        "output": {
+          "disposition": "inspect"
+        },
+        "boot": "d9fa1b9762d8"
+      },
+      {
+        "case": "sample-007",
+        "variant": "candidate",
+        "assigned": "battery-three-way",
+        "served": "battery-three-way",
+        "verified": true,
+        "output": {
+          "disposition": "reject"
+        },
+        "boot": "d9fa1b9762d8"
+      },
+      {
+        "case": "sample-010",
+        "variant": "candidate",
+        "assigned": "battery-three-way",
+        "served": "battery-three-way",
+        "verified": true,
+        "output": {
+          "disposition": "inspect"
+        },
+        "boot": "d9fa1b9762d8"
+      }
+    ]
+  }
+}

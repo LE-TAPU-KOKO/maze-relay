@@ -1,0 +1,372 @@
+{
+  "source": "Fresh hosted CPU relay with LoopedWSP default and native HRM strict override",
+  "run": "https://github.com/LE-TAPU-KOKO/maze-relay/actions/runs/46473544931",
+  "artifact": "https://github.com/LE-TAPU-KOKO/maze-relay/actions/runs/46473544931/artifacts/15405495012",
+  "archive_sha256": "11aa8570890475ea1256e434ef3d734947668802a6824ac9d155100a2304002c",
+  "relay_commit": "fe536484929b8a59d6778a0cdc41a4e9529bdd33",
+  "hardware": [
+    "Architecture:                            x86_64",
+    "CPU(s):                                  4",
+    "Vendor ID:                               GenuineIntel",
+    "Model name:                              Intel(R) Xeon(R) 6975P-C"
+  ],
+  "restoration": {
+    "before": {
+      "enabled": true,
+      "value": "hrm"
+    },
+    "restored": {
+      "enabled": true,
+      "value": "hrm"
+    }
+  },
+  "receipt": {
+    "protocol_sha256": "aeab8c6923a269026ff61cfd1a0bb793c95028bfa149eb505db76494e5a70372",
+    "boot": "bd273fadeb7f",
+    "enrolled": 0,
+    "routing": {
+      "1250-clean": {
+        "boot": "bd273fadeb7f",
+        "route": "hrm",
+        "variant": "control",
+        "reason": "flagsmith_route",
+        "traffic": "clean",
+        "sla_ms": 1250
+      },
+      "1250-shifted": {
+        "boot": "bd273fadeb7f",
+        "route": "hrm",
+        "variant": "control",
+        "reason": "flagsmith_route",
+        "traffic": "shifted",
+        "sla_ms": 1250
+      },
+      "20000-clean": {
+        "boot": "bd273fadeb7f",
+        "route": "wsp",
+        "variant": "control",
+        "reason": "flagsmith_route",
+        "traffic": "clean",
+        "sla_ms": 20000
+      },
+      "20000-shifted": {
+        "boot": "bd273fadeb7f",
+        "route": "wsp",
+        "variant": "control",
+        "reason": "flagsmith_route",
+        "traffic": "shifted",
+        "sla_ms": 20000
+      }
+    },
+    "lanes": {
+      "strict": {
+        "count": 12,
+        "p95_ms": 1195.32,
+        "http": {
+          "200": 12
+        },
+        "within_sla_and_valid": 12,
+        "fallbacks": 12
+      },
+      "standard": {
+        "count": 12,
+        "p95_ms": 3871.28,
+        "http": {
+          "200": 12
+        },
+        "within_sla_and_valid": 12,
+        "fallbacks": 0
+      }
+    },
+    "receipts": [
+      {
+        "id": "sla-0-0",
+        "lane": "strict",
+        "traffic": "clean",
+        "http": 200,
+        "http_ms": 1177.83,
+        "within_sla": true,
+        "verified_path": true,
+        "assigned": "hrm",
+        "served": "rescue",
+        "reason": "inference_deadline"
+      },
+      {
+        "id": "sla-0-1",
+        "lane": "strict",
+        "traffic": "clean",
+        "http": 200,
+        "http_ms": 1190.49,
+        "within_sla": true,
+        "verified_path": true,
+        "assigned": "hrm",
+        "served": "rescue",
+        "reason": "inference_deadline"
+      },
+      {
+        "id": "sla-0-2",
+        "lane": "strict",
+        "traffic": "shifted",
+        "http": 200,
+        "http_ms": 1194.9,
+        "within_sla": true,
+        "verified_path": true,
+        "assigned": "hrm",
+        "served": "rescue",
+        "reason": "inference_deadline"
+      },
+      {
+        "id": "sla-0-3",
+        "lane": "strict",
+        "traffic": "shifted",
+        "http": 200,
+        "http_ms": 1195.32,
+        "within_sla": true,
+        "verified_path": true,
+        "assigned": "hrm",
+        "served": "rescue",
+        "reason": "inference_deadline"
+      },
+      {
+        "id": "sla-0-4",
+        "lane": "standard",
+        "traffic": "clean",
+        "http": 200,
+        "http_ms": 1378.72,
+        "within_sla": true,
+        "verified_path": true,
+        "assigned": "wsp",
+        "served": "wsp",
+        "reason": "verified"
+      },
+      {
+        "id": "sla-0-5",
+        "lane": "standard",
+        "traffic": "clean",
+        "http": 200,
+        "http_ms": 2155.46,
+        "within_sla": true,
+        "verified_path": true,
+        "assigned": "wsp",
+        "served": "wsp",
+        "reason": "verified"
+      },
+      {
+        "id": "sla-0-6",
+        "lane": "standard",
+        "traffic": "shifted",
+        "http": 200,
+        "http_ms": 2846.63,
+        "within_sla": true,
+        "verified_path": true,
+        "assigned": "wsp",
+        "served": "wsp",
+        "reason": "verified"
+      },
+      {
+        "id": "sla-0-7",
+        "lane": "standard",
+        "traffic": "shifted",
+        "http": 200,
+        "http_ms": 3871.28,
+        "within_sla": true,
+        "verified_path": true,
+        "assigned": "wsp",
+        "served": "wsp",
+        "reason": "verified"
+      },
+      {
+        "id": "sla-1-0",
+        "lane": "strict",
+        "traffic": "clean",
+        "http": 200,
+        "http_ms": 1183.09,
+        "within_sla": true,
+        "verified_path": true,
+        "assigned": "hrm",
+        "served": "rescue",
+        "reason": "inference_deadline"
+      },
+      {
+        "id": "sla-1-1",
+        "lane": "strict",
+        "traffic": "clean",
+        "http": 200,
+        "http_ms": 1182.26,
+        "within_sla": true,
+        "verified_path": true,
+        "assigned": "hrm",
+        "served": "rescue",
+        "reason": "inference_deadline"
+      },
+      {
+        "id": "sla-1-2",
+        "lane": "strict",
+        "traffic": "shifted",
+        "http": 200,
+        "http_ms": 1184.35,
+        "within_sla": true,
+        "verified_path": true,
+        "assigned": "hrm",
+        "served": "rescue",
+        "reason": "inference_deadline"
+      },
+      {
+        "id": "sla-1-3",
+        "lane": "strict",
+        "traffic": "shifted",
+        "http": 200,
+        "http_ms": 1185.46,
+        "within_sla": true,
+        "verified_path": true,
+        "assigned": "hrm",
+        "served": "rescue",
+        "reason": "inference_deadline"
+      },
+      {
+        "id": "sla-1-4",
+        "lane": "standard",
+        "traffic": "clean",
+        "http": 200,
+        "http_ms": 762.96,
+        "within_sla": true,
+        "verified_path": true,
+        "assigned": "wsp",
+        "served": "wsp",
+        "reason": "verified"
+      },
+      {
+        "id": "sla-1-5",
+        "lane": "standard",
+        "traffic": "clean",
+        "http": 200,
+        "http_ms": 2868.95,
+        "within_sla": true,
+        "verified_path": true,
+        "assigned": "wsp",
+        "served": "wsp",
+        "reason": "verified"
+      },
+      {
+        "id": "sla-1-6",
+        "lane": "standard",
+        "traffic": "shifted",
+        "http": 200,
+        "http_ms": 1414.54,
+        "within_sla": true,
+        "verified_path": true,
+        "assigned": "wsp",
+        "served": "wsp",
+        "reason": "verified"
+      },
+      {
+        "id": "sla-1-7",
+        "lane": "standard",
+        "traffic": "shifted",
+        "http": 200,
+        "http_ms": 2164.63,
+        "within_sla": true,
+        "verified_path": true,
+        "assigned": "wsp",
+        "served": "wsp",
+        "reason": "verified"
+      },
+      {
+        "id": "sla-2-0",
+        "lane": "strict",
+        "traffic": "clean",
+        "http": 200,
+        "http_ms": 1188.14,
+        "within_sla": true,
+        "verified_path": true,
+        "assigned": "hrm",
+        "served": "rescue",
+        "reason": "inference_deadline"
+      },
+      {
+        "id": "sla-2-1",
+        "lane": "strict",
+        "traffic": "clean",
+        "http": 200,
+        "http_ms": 1187.36,
+        "within_sla": true,
+        "verified_path": true,
+        "assigned": "hrm",
+        "served": "rescue",
+        "reason": "inference_deadline"
+      },
+      {
+        "id": "sla-2-2",
+        "lane": "strict",
+        "traffic": "shifted",
+        "http": 200,
+        "http_ms": 1191.12,
+        "within_sla": true,
+        "verified_path": true,
+        "assigned": "hrm",
+        "served": "rescue",
+        "reason": "inference_deadline"
+      },
+      {
+        "id": "sla-2-3",
+        "lane": "strict",
+        "traffic": "shifted",
+        "http": 200,
+        "http_ms": 1189.23,
+        "within_sla": true,
+        "verified_path": true,
+        "assigned": "hrm",
+        "served": "rescue",
+        "reason": "inference_deadline"
+      },
+      {
+        "id": "sla-2-4",
+        "lane": "standard",
+        "traffic": "clean",
+        "http": 200,
+        "http_ms": 1762.24,
+        "within_sla": true,
+        "verified_path": true,
+        "assigned": "wsp",
+        "served": "wsp",
+        "reason": "verified"
+      },
+      {
+        "id": "sla-2-5",
+        "lane": "standard",
+        "traffic": "clean",
+        "http": 200,
+        "http_ms": 3101.33,
+        "within_sla": true,
+        "verified_path": true,
+        "assigned": "wsp",
+        "served": "wsp",
+        "reason": "verified"
+      },
+      {
+        "id": "sla-2-6",
+        "lane": "standard",
+        "traffic": "shifted",
+        "http": 200,
+        "http_ms": 2353.64,
+        "within_sla": true,
+        "verified_path": true,
+        "assigned": "wsp",
+        "served": "wsp",
+        "reason": "verified"
+      },
+      {
+        "id": "sla-2-7",
+        "lane": "standard",
+        "traffic": "shifted",
+        "http": 200,
+        "http_ms": 1128.46,
+        "within_sla": true,
+        "verified_path": true,
+        "assigned": "wsp",
+        "served": "wsp",
+        "reason": "verified"
+      }
+    ]
+  }
+}

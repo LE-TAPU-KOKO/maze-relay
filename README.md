@@ -8,7 +8,7 @@ Maze Relay is a model evaluation and release lab built on Flagsmith. ML engineer
 
 [Rubric optimization evidence](docs/plans/2026-11-30-rubric-optimization.md) · [Live incident agent](examples/incident_agent/README.md) · [External Flagsmith consumer](examples/flagged_consumer/README.md) · [Hosted consumer proof](evidence/dispatch-hosted-rehearsal.json) · [Same-device CPU lab](examples/same_device_cpu/README.md)
 
-The [battery inspection consumer](examples/downstream_consumer/README.md) runs from a separate Git clone in hosted CI. A/A calibrated and native Flagsmith assigned the challenger 62 live requests. All 62 verified, and the threshold-only control verified 38 of 82. [Hosted native receipts](evidence/downstream-battery-native.json)
+The [battery inspection consumer](examples/downstream_consumer/README.md) runs from a separate Git clone in hosted CI. A/A calibrated and native Flagsmith assigned the challenger 62 live requests. All 62 verified, and the threshold-only control verified 38 of 82. A second run verified ordinary acceptance, fallback to manual review, fencing before exposure, and restoration on the same relay boot. [Hosted native receipts](evidence/downstream-battery-native.json) · [Downstream policy receipts](evidence/downstream-battery-policy.json)
 
 [![Explore showing the tilted 3D Maze-Hard board, lime verified route, and coral dead end](docs/media/explore-3d.webp)](https://maze-relay.vercel.app/workspace/)
 
@@ -186,6 +186,8 @@ A separate 144-case same-CPU A/B passed native A/A calibration and reconciled ev
 The final native results and exposure snapshots for the original Maze Release were independently exported after completion. Both native snapshots report `is_final: true` at the experiment end time and reconcile with the archived A/A and A/B CSVs. [Final snapshot and reconciliation](evidence/maze-release-final-native.json)
 
 A separate CPU serving check ran three waves of eight concurrent clients. All 24 paths independently verified with zero experiment enrollments. The 1.25-second lane met **12/12** deadlines through fallback. The 20-second lane met **11/12** deadlines and fell back on **11/12** requests. [Preregistered workload](evidence/cpu-concurrent-sla-protocol.json) · [HTTP and verifier receipts](evidence/cpu-concurrent-sla.json)
+
+The candidate-policy run repeated the same workload on a fresh hosted runner. Flagsmith assigned LoopedWSP to the standard lane and HRM to the strict lane. All **24/24** requests met their deadlines. Standard requests verified without fallback, and strict requests used verified fallback. The disposable flag returned to its original value after the run. [Policy and restoration receipts](evidence/cpu-concurrent-candidate-sla.json)
 
 ### Promotion & strict-latency routing (post-experiment)
 

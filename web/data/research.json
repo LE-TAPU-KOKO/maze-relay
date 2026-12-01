@@ -15,12 +15,13 @@
     },
     {
       "title": "Concurrent CPU serving and SLA",
-      "claim": "Three eight-client bursts returned 24 independently verified shortest paths. The strict lane met 12/12 deadlines through fallback. The standard lane met 11/12 deadlines, with one response 17.91 ms over its 20-second target.",
-      "scope": "A separate simulated serving workload on a fresh CPU relay. Experimental enrollment stayed at zero and all metrics include HTTP time.",
+      "claim": "With the original HRM default, the strict lane met 12/12 deadlines through fallback and the standard lane met 11/12. With LoopedWSP as default and HRM assigned to the strict segment, all 24 requests met their deadlines and all 12 standard requests verified without fallback.",
+      "scope": "The same fixed workload ran on two disposable CPU relays, in three eight-client bursts per run with zero experiment enrollment. All timings include HTTP. The candidate run restored the original flag afterward.",
       "label": "Concurrent serving validation",
       "evidence": [
         "cpu-concurrent-sla-protocol.json",
-        "cpu-concurrent-sla.json"
+        "cpu-concurrent-sla.json",
+        "cpu-concurrent-candidate-sla.json"
       ],
       "observations": []
     },

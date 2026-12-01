@@ -109,3 +109,20 @@ The local installed-skill turn read live verifier and native Flagsmith state, at
 | 4 · Flagsmith Agent Skills | 28.85 | 29.00 | +0.15 |
 
 Track 2 gained credit for the telemetry-driven proposal and pre-change canaries. Human authorization, the write with native and SDK readback, post-change canaries, and a matched human dashboard trial remain pending. Track 4 gained credit for live CLI projection parity. The audit packet reduced whole-turn input on a read-only live audit, and the compact tool response used more provider input than the full tool response. Whole-workflow token savings still require equivalent, human-approved mutation runs.
+
+### Human approval and supplemental hosted verification
+
+The operator approved the exact proposal `e1c15f90dfd6c1ad`. The installed-skill session resumed on the original thread and called the mutation tool with that digest. The host denied the tool before execution. The deterministic operator CLI then refused a write because the telemetry aged out, leaving both cohorts open. The new cohort uses the same verification rule and has a separate digest `4eff01b75d352927` awaiting human approval. [Witnessed approval attempt](../../evidence/incident-exact-approval-attempt.json)
+
+| Track | Prior independent /30 | Current /30 | Change |
+|---|---:|---:|---:|
+| 2 · AI Agents and Feature Flags | 28.30 | 28.50 | +0.20 |
+| 4 · Flagsmith Agent Skills | 29.00 | 29.10 | +0.10 |
+| 1 · Test Something Real | 29.55 | 29.95 | +0.40 |
+| 3 · Build on Open Source Flagsmith | 29.40 | 29.90 | +0.50 |
+
+The two reviewers retained the previous three non-demo criteria and kept the archived film out of scope. Track 2 retains deductions for the applied write and readback (0.40), post-change canaries (0.25), and measured time saved against a matched dashboard trial (0.85). Track 4 retains deductions for a successful same-session write and readback (0.25), whole-workflow token savings (0.40), and repeated coverage (0.25).
+
+Track 1 now has final native snapshots with identical Bayesian inference and 1,000 reconciled archival requests. The concurrent candidate-policy run used the original preregistered burst cases, recorded 24 within-SLA verified paths, captured both SDK route lanes, and restored the disposable default. The remaining 0.05 is for sustained load over a broader hardware class. [Final native snapshots](../../evidence/maze-release-final-native.json) · [Candidate run](../../evidence/cpu-concurrent-candidate-sla.json)
+
+Track 3 reproduced native challenger assignment from a separate downstream Git clone and verified acceptance, fallback, fencing before exposure, and native restoration. The remaining 0.10 is for adoption by an independently originated downstream project. [Downstream native policy](../../evidence/downstream-battery-policy.json)
